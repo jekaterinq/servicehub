@@ -9,9 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebApp.ViewModels;
 
-namespace WebApp.Areas.Root.Controllers;
+namespace WebApp.Controllers;
 
-[Area("Root")]
 [Authorize]
 public class ProfileController : Controller
 {
@@ -22,6 +21,41 @@ public class ProfileController : Controller
     {
         _context = context;
         _userManager = userManager;
+    }
+
+    // GET: /Profile or /Profile/Index - My Office
+    public async Task<IActionResult> Index()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        var profile = await _context.Profiles
+            .Include(p => p.Services)
+            .FirstOrDefaultAsync(p => p.AppUserId == user.Id);
+
+        // Create profile if it doesn't exist
+        if (profile == null)
+        {
+            profile = new Profile
+            {
+                AppUserId = user.Id,
+                FirstName = string.Empty,
+                LastName = string.Empty
+            };
+            _context.Profiles.Add(profile);
+            await _context.SaveChangesAsync();
+        }
+
+        // Count services for the user
+        var servicesCount = await _context.Services
+            .CountAsync(s => s.ProviderId == user.Id);
+
+        ViewData["ServicesCount"] = servicesCount;
+        
+        return View();
     }
 
     [HttpGet]
