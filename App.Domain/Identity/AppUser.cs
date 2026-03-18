@@ -6,4 +6,6 @@ public class AppUser : IdentityUser<Guid>, IBaseEntity
 {
     public ICollection<AppRefreshToken>? RefreshTokens { get; set; }
 
+    public Profile Profile { get; set; } = new Profile();
+
 }

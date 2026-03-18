@@ -1,4 +1,5 @@
-﻿﻿using App.Domain.Identity;
+﻿using App.Domain;
+using App.Domain.Identity;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<AppRefreshToken> RefreshTokens { get; set; }
     public DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
     
+    // Service Platform Entities
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Service> Services { get; set; }
+    public DbSet<AvailabilitySlot> AvailabilitySlots { get; set; }
+    public DbSet<Booking> Bookings { get; set; }
+    public DbSet<Review> Reviews { get; set; }
+    public DbSet<Profile> Profiles { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
