@@ -7,28 +7,6 @@
     <div class="col-12">
         <h2>@ViewData["Title"]</h2>
         <hr />
-        
-        <!-- Tabs Navigation -->
-        <ul class="nav nav-tabs" id="myOfficeTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <a class="nav-link" id="profile-tab" data-bs-toggle="tab" 
-                   href="@Url.Action("Edit", "Profile")" role="tab">
-                    <i class="bi bi-person"></i> Edit Profile
-                </a>
-            </li>
-            <li class="nav-item" role="presentation">
-                <a class="nav-link" id="services-tab" data-bs-toggle="tab" 
-                   href="@Url.Action("Index", "MyServices")" role="tab">
-                    <i class="bi bi-briefcase"></i> My Services
-                    @if ((int)servicesCount > 0)
-                    {
-                        <span class="badge bg-primary rounded-pill">@servicesCount</span>
-                    }
-                </a>
-            </li>
-        </ul>
-        
-        <!-- Tab Content -->
         <div class="tab-content pt-4" id="myOfficeTabContent">
             <div class="tab-pane fade show active" id="overview" role="tabpanel">
                 <div class="row">
@@ -41,7 +19,7 @@
                                 <p class="card-text">
                                     Update your personal information, including your name and description.
                                 </p>
-                                <a asp-action="Edit" class="btn btn-primary">
+                                <a asp-controller="Profile" asp-action="Edit" class="btn btn-primary">
                                     <i class="bi bi-pencil"></i> Edit Profile
                                 </a>
                             </div>

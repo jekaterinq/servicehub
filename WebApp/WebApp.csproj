@@ -11,17 +11,18 @@
         <PackageReference Include="Asp.Versioning.Mvc" Version="8.1.1" />
         <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" Version="8.1.1" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
-        <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.3"/>
-        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.3"/>
-        <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.3"/>
+        <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.3" />
+        <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.3" />
+        <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="10.0.3" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.3"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.3" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.3"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.3" />
         <PackageReference Include="Microsoft.OpenApi" Version="3.4.0" />
+        <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
         <PackageReference Include="Npgsql" Version="10.0.1" />
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
         <PackageReference Include="NuGet.Packaging" Version="7.3.0" />
@@ -33,6 +34,28 @@
       <ProjectReference Include="..\App.DAL.EF\App.DAL.EF.csproj" />
       <ProjectReference Include="..\App.DTO\App.DTO.csproj" />
       <ProjectReference Include="..\App.Resources\App.Resources.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <AdditionalFiles Include="Views\MyOffice\MyServices\Create.cshtml" />
+      <AdditionalFiles Include="Views\MyOffice\MyServices\Delete.cshtml" />
+      <AdditionalFiles Include="Views\MyOffice\MyServices\Details.cshtml" />
+      <AdditionalFiles Include="Views\MyOffice\MyServices\Edit.cshtml" />
+      <AdditionalFiles Include="Views\MyOffice\MyServices\Index.cshtml" />
+      <AdditionalFiles Include="Views\MyOffice\Profile\Edit.cshtml" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="Views\Categories\Create.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Categories\Delete.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Categories\Details.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Categories\Edit.cshtml" />
+      <_ContentIncludedByDefault Remove="Views\Categories\Index.cshtml" />
+      <_ContentIncludedByDefault Remove="Areas\Root\Views\Categories\Create.cshtml" />
+      <_ContentIncludedByDefault Remove="Areas\Root\Views\Categories\Delete.cshtml" />
+      <_ContentIncludedByDefault Remove="Areas\Root\Views\Categories\Details.cshtml" />
+      <_ContentIncludedByDefault Remove="Areas\Root\Views\Categories\Edit.cshtml" />
+      <_ContentIncludedByDefault Remove="Areas\Root\Views\Categories\Index.cshtml" />
     </ItemGroup>
 
 </Project>

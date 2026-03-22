@@ -15,5 +15,5 @@ public class Category : BaseEntity
 
     public bool IsActive { get; set; } = true;
 
-    public ICollection<Service> Services { get; set; } = default!;
+    public ICollection<Service>? Services { get; set; }
 }

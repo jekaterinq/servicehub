@@ -20,7 +20,7 @@ public class Service : BaseEntity
     public bool IsActive { get; set; } = true;
     
     
-    public string ImageUrl { get; set; } = default!;
+    public string ImageUrl { get; set; } = "";
     
     public Guid ProviderId { get; set; }
     public AppUser? Provider { get; set; }

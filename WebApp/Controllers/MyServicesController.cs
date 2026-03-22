@@ -37,7 +37,7 @@ public class MyServicesController : Controller
             .Where(s => s.ProviderId == user.Id)
             .ToListAsync();
 
-        return View(services);
+        return View("~/Views/MyOffice/MyServices/Index.cshtml", services);
     }
 
     // GET: /MyServices/Create
@@ -50,7 +50,7 @@ public class MyServicesController : Controller
         }
 
         var viewModel = await LoadCategoriesForViewModel(new ServiceViewModel(), user.Id);
-        return View(viewModel);
+        return View("~/Views/MyOffice/MyServices/Create.cshtml", viewModel);
     }
 
     // POST: /MyServices/Create
@@ -67,7 +67,7 @@ public class MyServicesController : Controller
         if (!ModelState.IsValid)
         {
             viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
-            return View(viewModel);
+            return View("~/Views/MyOffice/MyServices/Create.cshtml", viewModel);
         }
 
         var service = new Service
@@ -77,7 +77,6 @@ public class MyServicesController : Controller
             Price = viewModel.Price,
             DurationMinutes = viewModel.DurationMinutes,
             IsActive = viewModel.IsActive,
-            ImageUrl = viewModel.ImageUrl,
             ProviderId = user.Id,
             CategoryId = viewModel.CategoryId
         };
@@ -86,7 +85,7 @@ public class MyServicesController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Service created successfully.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "MyServices");
     }
 
     // GET: /MyServices/Edit/5
@@ -119,13 +118,12 @@ public class MyServicesController : Controller
             Price = service.Price,
             DurationMinutes = service.DurationMinutes,
             IsActive = service.IsActive,
-            ImageUrl = service.ImageUrl,
             ProviderId = service.ProviderId,
             CategoryId = service.CategoryId
         };
 
         viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
-        return View(viewModel);
+        return View("~/Views/MyOffice/MyServices/Edit.cshtml", viewModel);
     }
 
     // POST: /MyServices/Edit/5
@@ -147,7 +145,7 @@ public class MyServicesController : Controller
         if (!ModelState.IsValid)
         {
             viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
-            return View(viewModel);
+            return View("~/Views/MyOffice/MyServices/Edit.cshtml", viewModel);
         }
 
         var service = await _context.Services
@@ -163,14 +161,13 @@ public class MyServicesController : Controller
         service.Price = viewModel.Price;
         service.DurationMinutes = viewModel.DurationMinutes;
         service.IsActive = viewModel.IsActive;
-        service.ImageUrl = viewModel.ImageUrl;
         service.CategoryId = viewModel.CategoryId;
 
         _context.Services.Update(service);
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Service updated successfully.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "MyServices");
     }
 
     // GET: /MyServices/Delete/5
@@ -196,7 +193,7 @@ public class MyServicesController : Controller
             return NotFound();
         }
 
-        return View(service);
+        return View("~/Views/MyOffice/MyServices/Delete.cshtml", service);
     }
 
     // POST: /MyServices/Delete/5
@@ -222,7 +219,7 @@ public class MyServicesController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Service deleted successfully.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction("Index", "MyServices");
     }
 
     // GET: /MyServices/Details/5
@@ -248,7 +245,7 @@ public class MyServicesController : Controller
             return NotFound();
         }
 
-        return View(service);
+        return View("~/Views/MyOffice/MyServices/Details.cshtml", service);
     }
 
     private async Task<ServiceViewModel> LoadCategoriesForViewModel(ServiceViewModel viewModel, Guid userId)

@@ -8,13 +8,14 @@
     <div class="col-md-8 mx-auto">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2>@ViewData["Title"]</h2>
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> Back to My Office
+            <a asp-controller="MyServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to My Services
             </a>
         </div>
         <hr />
         
-        <form asp-action="Edit" method="post">
+        <form asp-controller="MyServices" asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             
             <input asp-for="Id" type="hidden" />
@@ -69,13 +70,7 @@
                 </div>
             </div>
             
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="ImageUrl" class="form-label"></label>
-                    <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
-                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
-                </div>
-            </div>
+
             
             <div class="mb-3 form-check">
                 <input asp-for="IsActive" class="form-check-input" type="checkbox" />
@@ -86,7 +81,7 @@
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check-lg"></i> Save Changes
                 </button>
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
     </div>

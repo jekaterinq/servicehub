@@ -30,9 +30,6 @@ public class ServiceViewModel
     [Display(Name = "Active")]
     public bool IsActive { get; set; } = true;
     
-    [Display(Name = "Image URL")]
-    public string ImageUrl { get; set; } = default!;
-    
     public Guid ProviderId { get; set; }
     
     [Required]

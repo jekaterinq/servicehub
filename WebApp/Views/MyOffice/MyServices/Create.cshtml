@@ -8,23 +8,24 @@
     <div class="col-md-8 mx-auto">
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2>@ViewData["Title"]</h2>
-            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> Back to My Office
+            <a asp-controller="MyServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to My Services
             </a>
         </div>
         <hr />
         
-        <form asp-action="Create" method="post">
+        <form asp-controller="MyServices" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            
+
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Title" class="form-label"></label>
-                    <input asp-for="Title" class="form-control" />
+                    <input asp-for="Title" class="form-control"/>
                     <span asp-validation-for="Title" class="text-danger"></span>
                 </div>
             </div>
-            
+
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="Description" class="form-label"></label>
@@ -32,13 +33,13 @@
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
             </div>
-            
+
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="form-group">
                         <label asp-for="Price" class="form-label"></label>
                         <div class="input-group">
-                            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" />
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0"/>
                             <span class="input-group-text">€</span>
                         </div>
                         <span asp-validation-for="Price" class="text-danger"></span>
@@ -48,14 +49,14 @@
                     <div class="form-group">
                         <label asp-for="DurationMinutes" class="form-label"></label>
                         <div class="input-group">
-                            <input asp-for="DurationMinutes" class="form-control" type="number" min="1" />
+                            <input asp-for="DurationMinutes" class="form-control" type="number" min="1"/>
                             <span class="input-group-text">min</span>
                         </div>
                         <span asp-validation-for="DurationMinutes" class="text-danger"></span>
                     </div>
                 </div>
             </div>
-            
+
             <div class="mb-3">
                 <div class="form-group">
                     <label asp-for="CategoryId" class="form-label"></label>
@@ -65,25 +66,19 @@
                     <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
             </div>
-            
-            <div class="mb-3">
-                <div class="form-group">
-                    <label asp-for="ImageUrl" class="form-label"></label>
-                    <input asp-for="ImageUrl" class="form-control" placeholder="https://example.com/image.jpg" />
-                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
-                </div>
-            </div>
-            
+
+
+
             <div class="mb-3 form-check">
-                <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                <input asp-for="IsActive" class="form-check-input" type="checkbox"/>
                 <label asp-for="IsActive" class="form-check-label"></label>
             </div>
-            
+
             <div class="mb-3">
                 <button type="submit" class="btn btn-primary">
                     <i class="bi bi-check-lg"></i> Create Service
                 </button>
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
     </div>

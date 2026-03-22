@@ -55,7 +55,7 @@ public class ProfileController : Controller
 
         ViewData["ServicesCount"] = servicesCount;
         
-        return View();
+        return View("~/Views/MyOffice/Index.cshtml");
     }
 
     [HttpGet]
@@ -92,7 +92,7 @@ public class ProfileController : Controller
             Description = profile.Description
         };
 
-        return View(viewModel);
+        return View("~/Views/MyOffice/Profile/Edit.cshtml", viewModel);
     }
 
     [HttpPost]
@@ -101,7 +101,7 @@ public class ProfileController : Controller
     {
         if (!ModelState.IsValid)
         {
-            return View(viewModel);
+            return View("~/Views/MyOffice/Profile/Edit.cshtml", viewModel);
         }
 
         var user = await _userManager.GetUserAsync(User);
@@ -128,6 +128,6 @@ public class ProfileController : Controller
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Profile updated successfully.";
-        return RedirectToAction(nameof(Edit));
+        return RedirectToAction("Edit", "Profile");
     }
 }
