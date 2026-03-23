@@ -103,4 +103,42 @@ public class UsersController : Controller
         return View(vm);
     }
 
+    // GET: Users/Delete/5
+    public async Task<IActionResult> Delete(Guid? id)
+    {
+        if (id == null)
+        {
+            return NotFound();
+        }
+
+        var user = await _userManager.FindByIdAsync(id.Value.ToString());
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        return View(user);
+    }
+
+    // POST: Users/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(Guid id)
+    {
+        var user = await _userManager.FindByIdAsync(id.ToString());
+        if (user != null)
+        {
+            // Reload user to refresh concurrency token
+            await _context.Entry(user).ReloadAsync();
+            
+            var result = await _userManager.DeleteAsync(user);
+            if (!result.Succeeded)
+            {
+                return RedirectToAction("Index", new { error = result.Errors.Select(e => e.Description).First() });
+            }
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
 }

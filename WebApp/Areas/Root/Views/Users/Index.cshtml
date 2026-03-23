@@ -49,7 +49,8 @@
                 </ul>
             </td>
             <td>
-                <a asp-action="PasswordLink" asp-route-id="@item.Id">Reset PWD</a>
+                <a asp-action="PasswordLink" asp-route-id="@item.Id">Reset PWD</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
             </td>
         </tr>
     }

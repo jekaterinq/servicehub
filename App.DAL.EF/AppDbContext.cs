@@ -34,6 +34,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         {
             relationship.DeleteBehavior = DeleteBehavior.Restrict;
         }
+
+        // Configure AppUser -> Profile to use Cascade delete
+        builder.Entity<AppUser>()
+            .HasOne(u => u.Profile)
+            .WithOne(p => p.AppUser)
+            .HasForeignKey<Profile>(p => p.AppUserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Configure Service -> AppUser (Provider) to use Cascade delete
+        builder.Entity<Service>()
+            .HasOne(s => s.Provider)
+            .WithMany()
+            .HasForeignKey(s => s.ProviderId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
     
     /// <summary>
