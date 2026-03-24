@@ -17,41 +17,111 @@ public class AllServicesController : Controller
         _context = context;
     }
 
-    // GET: /Services or /Services/Index - All services page with pagination
+    // GET: /Services or /Services/Index - All services page with pagination and filters
     [Route("Index")]
     [Route("")]
-    public async Task<IActionResult> Index(int page = 1, int pageSize = 30)
+    public async Task<IActionResult> Index(
+        int page = 1, 
+        int pageSize = 30,
+        string? search = null,
+        Guid? categoryId = null,
+        string? providerName = null,
+        decimal? minPrice = null,
+        decimal? maxPrice = null,
+        int? minDuration = null,
+        int? maxDuration = null)
     {
         // Validate pagination parameters
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 30;
         if (pageSize > 30) pageSize = 30; // Max 30 per page as requested
 
-        // Get total count for pagination
-        var totalServices = await _context.Services
+        // Base query
+        var servicesQuery = _context.Services
+            .Include(s => s.Category)
+            .Include(s => s.Provider!)
+                .ThenInclude(u => u.Profile)
             .Where(s => s.IsActive)
-            .CountAsync();
+            .AsQueryable();
+
+        // Apply search filter (title contains search term)
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            servicesQuery = servicesQuery.Where(s => s.Title.Contains(search) || s.Description.Contains(search));
+        }
+
+        // Apply category filter
+        if (categoryId.HasValue)
+        {
+            servicesQuery = servicesQuery.Where(s => s.CategoryId == categoryId.Value);
+        }
+
+        // Apply provider name filter (search in Profile FirstName and LastName)
+        if (!string.IsNullOrWhiteSpace(providerName))
+        {
+            servicesQuery = servicesQuery.Where(s => 
+                s.Provider!.Profile != null && 
+                (s.Provider.Profile.FirstName.Contains(providerName) || 
+                 s.Provider.Profile.LastName.Contains(providerName)));
+        }
+
+        // Apply price range filter
+        if (minPrice.HasValue)
+        {
+            servicesQuery = servicesQuery.Where(s => s.Price >= minPrice.Value);
+        }
+        if (maxPrice.HasValue)
+        {
+            servicesQuery = servicesQuery.Where(s => s.Price <= maxPrice.Value);
+        }
+
+        // Apply duration range filter (in minutes)
+        if (minDuration.HasValue)
+        {
+            servicesQuery = servicesQuery.Where(s => s.DurationMinutes >= minDuration.Value);
+        }
+        if (maxDuration.HasValue)
+        {
+            servicesQuery = servicesQuery.Where(s => s.DurationMinutes <= maxDuration.Value);
+        }
+
+        // Get total count for pagination
+        var totalServices = await servicesQuery.CountAsync();
 
         // Calculate pagination values
         var totalPages = (int)System.Math.Ceiling(totalServices / (double)pageSize);
         if (page > totalPages && totalPages > 0) page = totalPages;
 
         // Get paginated services with related data
-        var services = await _context.Services
-            .Include(s => s.Category)
-            .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-            .Where(s => s.IsActive)
+        var services = await servicesQuery
             .OrderBy(s => s.Title)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
 
-        // Set ViewData for pagination
+        // Get all categories for filter dropdown
+        var categories = await _context.Categories
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Name)
+            .ToListAsync();
+
+        // Set ViewData for pagination and filters
         ViewData["CurrentPage"] = page;
         ViewData["PageSize"] = pageSize;
         ViewData["TotalPages"] = totalPages;
         ViewData["TotalServices"] = totalServices;
+        
+        // Preserve filter values
+        ViewData["Search"] = search;
+        ViewData["CategoryId"] = categoryId;
+        ViewData["ProviderName"] = providerName;
+        ViewData["MinPrice"] = minPrice;
+        ViewData["MaxPrice"] = maxPrice;
+        ViewData["MinDuration"] = minDuration;
+        ViewData["MaxDuration"] = maxDuration;
+        
+        // Pass categories to view
+        ViewData["Categories"] = categories;
 
         return View(services);
     }

@@ -6,159 +6,282 @@
     var pageSize = (int)(ViewData["PageSize"] ?? 30);
     var totalPages = (int)(ViewData["TotalPages"] ?? 0);
     var totalServices = (int)(ViewData["TotalServices"] ?? 0);
+    
+    var categories = ViewData["Categories"] as IEnumerable<App.Domain.Category> ?? Enumerable.Empty<App.Domain.Category>();
+    var selectedCategoryId = ViewData["CategoryId"] as Guid?;
+    var searchTerm = ViewData["Search"] as string;
+    var providerName = ViewData["ProviderName"] as string;
+    var minPrice = ViewData["MinPrice"] as decimal?;
+    var maxPrice = ViewData["MaxPrice"] as decimal?;
+    var minDuration = ViewData["MinDuration"] as int?;
+    var maxDuration = ViewData["MaxDuration"] as int?;
 }
 
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2>@ViewData["Title"]</h2>
-            <p class="text-muted mb-0">Browse all available services</p>
+            <p class="text-muted mb-0">Browse and filter services</p>
         </div>
         <div class="text-end">
-            <span class="badge bg-primary fs-6">@totalServices services available</span>
+            <span class="badge bg-primary fs-6">@totalServices services found</span>
         </div>
     </div>
 
-    @if (!Model.Any())
-    {
-        <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i> No services available at the moment. Check back soon!
-        </div>
-    }
-    else
-    {
-        <!-- Services Grid -->
-        <div class="row g-4">
-            @foreach (var service in Model)
-            {
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 border-0 shadow-sm service-card">
-                        @if (!string.IsNullOrEmpty(service.ImageUrl))
-                        {
-                            <img src="@service.ImageUrl" class="card-img-top" alt="@service.Title" style="height: 180px; object-fit: cover;">
-                        }
-                        else
-                        {
-                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
-                                <i class="bi bi-briefcase display-4 text-muted"></i>
-                            </div>
-                        }
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <span class="badge bg-secondary">@(service.Category?.Name ?? "Uncategorized")</span>
-                                <span class="fw-bold text-primary">@service.Price.ToString("F2") €</span>
-                            </div>
-                            <h5 class="card-title">@service.Title</h5>
-                            <p class="card-text text-muted small">@service.Description</p>
-                            <div class="d-flex align-items-center text-muted small mb-3">
-                                <i class="bi bi-clock me-1"></i> @service.DurationMinutes min
-                            </div>
-                            @if (service.Provider?.Profile != null)
-                            {
-                                <div class="d-flex align-items-center border-top pt-3">
-                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
-                                        @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) ? "?" : service.Provider.Profile.FirstName[0])
-                                    </div>
-                                    <div>
-                                        <small class="fw-medium">
-                                            @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
-                                                ? "Service Provider" 
-                                                : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
-                                        </small>
-                                    </div>
-                                </div>
-                            }
+    <div class="row">
+        <!-- Left Sidebar - Filters -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 20px; z-index: 1;">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-funnel"></i> Filters</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-controller="AllServices" asp-action="Index" method="get">
+                        <!-- Search by title/description -->
+                        <div class="mb-3">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" class="form-control form-control-sm" id="search" name="search" placeholder="Title or description..." value="@searchTerm">
                         </div>
-                        <div class="card-footer bg-transparent border-0">
-                            <a asp-controller="AllServices" asp-action="Details" asp-route-id="@service.Id" class="btn btn-outline-primary w-100">
-                                <i class="bi bi-info-circle"></i> View Details
+                        
+                        <!-- Search by provider name -->
+                        <div class="mb-3">
+                            <label for="providerName" class="form-label">Provider</label>
+                            <input type="text" class="form-control form-control-sm" id="providerName" name="providerName" placeholder="Provider name..." value="@providerName">
+                        </div>
+                        
+                        <!-- Category dropdown -->
+                        <div class="mb-3">
+                            <label for="categoryId" class="form-label">Category</label>
+                            <select class="form-select form-select-sm" id="categoryId" name="categoryId">
+                                <option value="">All Categories</option>
+                                @foreach (var category in categories)
+                                {
+                                    <option value="@category.Id" selected="@(selectedCategoryId == category.Id)">@category.Name</option>
+                                }
+                            </select>
+                        </div>
+                        
+                        <!-- Price range -->
+                        <div class="mb-3">
+                            <label class="form-label">Price (€)</label>
+                            <div class="row g-1">
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" id="minPrice" name="minPrice" placeholder="Min" min="0" step="0.01" value="@(minPrice.HasValue ? minPrice.Value.ToString("F2") : "")">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" id="maxPrice" name="maxPrice" placeholder="Max" min="0" step="0.01" value="@(maxPrice.HasValue ? maxPrice.Value.ToString("F2") : "")">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Duration range -->
+                        <div class="mb-3">
+                            <label class="form-label">Duration (min)</label>
+                            <div class="row g-1">
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" id="minDuration" name="minDuration" placeholder="Min" min="0" value="@(minDuration.HasValue ? minDuration.Value.ToString() : "")">
+                                </div>
+                                <div class="col-6">
+                                    <input type="number" class="form-control form-control-sm" id="maxDuration" name="maxDuration" placeholder="Max" min="0" value="@(maxDuration.HasValue ? maxDuration.Value.ToString() : "")">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Filter buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="bi bi-search"></i> Apply Filters
+                            </button>
+                            <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-x-circle"></i> Clear Filters
                             </a>
                         </div>
-                    </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Content - Services Grid -->
+        <div class="col-lg-9">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> No services found matching your criteria. Try adjusting your filters.
                 </div>
             }
+            else
+            {
+                <!-- Services Grid -->
+                <div class="row g-4">
+                    @foreach (var service in Model)
+                    {
+                        <div class="col-md-6 col-xl-4">
+                            <div class="card h-100 border-0 shadow-sm service-card">
+                                @if (!string.IsNullOrEmpty(service.ImageUrl))
+                                {
+                                    <img src="@service.ImageUrl" class="card-img-top" alt="@service.Title" style="height: 160px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 160px;">
+                                        <i class="bi bi-briefcase display-4 text-muted"></i>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge bg-secondary">@(service.Category?.Name ?? "Uncategorized")</span>
+                                        <span class="fw-bold text-primary">@service.Price.ToString("F2") €</span>
+                                    </div>
+                                    <h6 class="card-title">@service.Title</h6>
+                                    <p class="card-text text-muted small text-truncate">@service.Description</p>
+                                    <div class="d-flex align-items-center text-muted small mb-2">
+                                        <i class="bi bi-clock me-1"></i> @service.DurationMinutes min
+                                    </div>
+                                    @if (service.Provider?.Profile != null)
+                                    {
+                                        <div class="d-flex align-items-center border-top pt-2">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px; font-size: 12px;">
+                                                @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) ? "?" : service.Provider.Profile.FirstName[0])
+                                            </div>
+                                            <div>
+                                                <small class="fw-medium">
+                                                    @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
+                                                        ? "Provider" 
+                                                        : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
+                                                </small>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="card-footer bg-transparent border-0">
+                                    <a asp-controller="AllServices" asp-action="Details" asp-route-id="@service.Id" class="btn btn-outline-primary btn-sm w-100">
+                                        <i class="bi bi-info-circle"></i> View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <!-- Pagination -->
+                @if (totalPages > 1)
+                {
+                    <nav aria-label="Services pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <!-- Previous Page -->
+                            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-controller="AllServices" asp-action="Index" 
+                                   asp-route-page="@(currentPage - 1)" 
+                                   asp-route-search="@searchTerm"
+                                   asp-route-categoryId="@selectedCategoryId"
+                                   asp-route-providerName="@providerName"
+                                   asp-route-minPrice="@minPrice"
+                                   asp-route-maxPrice="@maxPrice"
+                                   asp-route-minDuration="@minDuration"
+                                   asp-route-maxDuration="@maxDuration">
+                                    <i class="bi bi-chevron-left"></i> Previous
+                                </a>
+                            </li>
+
+                            <!-- Page Numbers -->
+                            @{
+                                var startPage = Math.Max(1, currentPage - 2);
+                                var endPage = Math.Min(totalPages, currentPage + 2);
+                                
+                                if (endPage - startPage < 4)
+                                {
+                                    if (startPage == 1)
+                                    {
+                                        endPage = Math.Min(totalPages, startPage + 4);
+                                    }
+                                    else if (endPage == totalPages)
+                                    {
+                                        startPage = Math.Max(1, endPage - 4);
+                                    }
+                                }
+                            }
+
+                            @if (startPage > 1)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="1"
+                                       asp-route-search="@searchTerm"
+                                       asp-route-categoryId="@selectedCategoryId"
+                                       asp-route-providerName="@providerName"
+                                       asp-route-minPrice="@minPrice"
+                                       asp-route-maxPrice="@maxPrice"
+                                       asp-route-minDuration="@minDuration"
+                                       asp-route-maxDuration="@maxDuration">1</a>
+                                </li>
+                                @if (startPage > 2)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                            }
+
+                            @for (var i = startPage; i <= endPage; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@i"
+                                       asp-route-search="@searchTerm"
+                                       asp-route-categoryId="@selectedCategoryId"
+                                       asp-route-providerName="@providerName"
+                                       asp-route-minPrice="@minPrice"
+                                       asp-route-maxPrice="@maxPrice"
+                                       asp-route-minDuration="@minDuration"
+                                       asp-route-maxDuration="@maxDuration">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            @if (endPage < totalPages)
+                            {
+                                @if (endPage < totalPages - 1)
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                }
+                                <li class="page-item">
+                                    <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@totalPages"
+                                       asp-route-search="@searchTerm"
+                                       asp-route-categoryId="@selectedCategoryId"
+                                       asp-route-providerName="@providerName"
+                                       asp-route-minPrice="@minPrice"
+                                       asp-route-maxPrice="@maxPrice"
+                                       asp-route-minDuration="@minDuration"
+                                       asp-route-maxDuration="@maxDuration">@totalPages</a>
+                                </li>
+                            }
+
+                            <!-- Next Page -->
+                            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                <a class="page-link" asp-controller="AllServices" asp-action="Index" 
+                                   asp-route-page="@(currentPage + 1)"
+                                   asp-route-search="@searchTerm"
+                                   asp-route-categoryId="@selectedCategoryId"
+                                   asp-route-providerName="@providerName"
+                                   asp-route-minPrice="@minPrice"
+                                   asp-route-maxPrice="@maxPrice"
+                                   asp-route-minDuration="@minDuration"
+                                   asp-route-maxDuration="@maxDuration">
+                                    Next <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                    
+                    <!-- Page Info -->
+                    <div class="text-center text-muted small">
+                        Showing @(((currentPage - 1) * pageSize) + 1) - @Math.Min(currentPage * pageSize, totalServices) of @totalServices services
+                    </div>
+                }
+            }
         </div>
-
-        <!-- Pagination -->
-        @if (totalPages > 1)
-        {
-            <nav aria-label="Services pagination" class="mt-4">
-                <ul class="pagination justify-content-center">
-                    <!-- Previous Page -->
-                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
-                        <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-pageSize="@pageSize">
-                            <i class="bi bi-chevron-left"></i> Previous
-                        </a>
-                    </li>
-
-                    <!-- Page Numbers -->
-                    @{
-                        var startPage = Math.Max(1, currentPage - 2);
-                        var endPage = Math.Min(totalPages, currentPage + 2);
-                        
-                        if (endPage - startPage < 4)
-                        {
-                            if (startPage == 1)
-                            {
-                                endPage = Math.Min(totalPages, startPage + 4);
-                            }
-                            else if (endPage == totalPages)
-                            {
-                                startPage = Math.Max(1, endPage - 4);
-                            }
-                        }
-                    }
-
-                    @if (startPage > 1)
-                    {
-                        <li class="page-item">
-                            <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="1" asp-route-pageSize="@pageSize">1</a>
-                        </li>
-                        @if (startPage > 2)
-                        {
-                            <li class="page-item disabled">
-                                <span class="page-link">...</span>
-                            </li>
-                        }
-                    }
-
-                    @for (var i = startPage; i <= endPage; i++)
-                    {
-                        <li class="page-item @(i == currentPage ? "active" : "")">
-                            <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">
-                                @i
-                            </a>
-                        </li>
-                    }
-
-                    @if (endPage < totalPages)
-                    {
-                        @if (endPage < totalPages - 1)
-                        {
-                            <li class="page-item disabled">
-                                <span class="page-link">...</span>
-                            </li>
-                        }
-                        <li class="page-item">
-                            <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@totalPages" asp-route-pageSize="@pageSize">@totalPages</a>
-                        </li>
-                    }
-
-                    <!-- Next Page -->
-                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
-                        <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-pageSize="@pageSize">
-                            Next <i class="bi bi-chevron-right"></i>
-                        </a>
-                    </li>
-                </ul>
-            </nav>
-            
-            <!-- Page Info -->
-            <div class="text-center text-muted small">
-                Showing @(((currentPage - 1) * pageSize) + 1) - @Math.Min(currentPage * pageSize, totalServices) of @totalServices services
-            </div>
-        }
-    }
+    </div>
 </div>
 
 <style>
