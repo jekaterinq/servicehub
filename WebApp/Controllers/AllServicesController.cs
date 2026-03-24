@@ -25,6 +25,7 @@ public class AllServicesController : Controller
         int pageSize = 30,
         string? search = null,
         Guid? categoryId = null,
+        string? category = null, // Category slug from home page
         string? providerName = null,
         decimal? minPrice = null,
         decimal? maxPrice = null,
@@ -35,6 +36,17 @@ public class AllServicesController : Controller
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 30;
         if (pageSize > 30) pageSize = 30; // Max 30 per page as requested
+
+        // If category slug is provided, look up the category ID
+        if (!categoryId.HasValue && !string.IsNullOrWhiteSpace(category))
+        {
+            var cat = await _context.Categories
+                .FirstOrDefaultAsync(c => c.Slug == category && c.IsActive);
+            if (cat != null)
+            {
+                categoryId = cat.Id;
+            }
+        }
 
         // Base query
         var servicesQuery = _context.Services
@@ -114,6 +126,7 @@ public class AllServicesController : Controller
         // Preserve filter values
         ViewData["Search"] = search;
         ViewData["CategoryId"] = categoryId;
+        ViewData["CategorySlug"] = category;
         ViewData["ProviderName"] = providerName;
         ViewData["MinPrice"] = minPrice;
         ViewData["MaxPrice"] = maxPrice;
