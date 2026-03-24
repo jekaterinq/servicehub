@@ -1,0 +1,115 @@
+@model App.Domain.Service
+
+@{
+    ViewData["Title"] = "Service Details";
+}
+
+<div class="container py-4">
+    <div class="mb-3">
+        <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Services
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" class="card-img-top" alt="@Model.Title" style="height: 400px; object-fit: cover;">
+                }
+                else
+                {
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 400px;">
+                        <i class="bi bi-briefcase display-1 text-muted"></i>
+                    </div>
+                }
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-secondary fs-6">@(Model.Category?.Name ?? "Uncategorized")</span>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactive</span>
+                        }
+                    </div>
+                    
+                    <h2 class="card-title mb-3">@Model.Title</h2>
+                    
+                    <div class="d-flex gap-4 mb-4">
+                        <div>
+                            <i class="bi bi-currency-euro text-primary"></i>
+                            <span class="fw-bold fs-4">@Model.Price.ToString("F2") €</span>
+                        </div>
+                        <div>
+                            <i class="bi bi-clock text-primary"></i>
+                            <span class="fs-5">@Model.DurationMinutes min</span>
+                        </div>
+                    </div>
+                    
+                    <h5>Description</h5>
+                    <p class="card-text">@Model.Description</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Provider Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Service Provider</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Provider?.Profile != null)
+                    {
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; font-size: 24px;">
+                                @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) ? "?" : Model.Provider.Profile.FirstName[0])
+                            </div>
+                            <div>
+                                <h6 class="mb-0">
+                                    @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) && string.IsNullOrEmpty(Model.Provider.Profile.LastName) 
+                                        ? "Service Provider" 
+                                        : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
+                                </h6>
+                                @if (!string.IsNullOrEmpty(Model.Provider.Profile.Description))
+                                {
+                                    <small class="text-muted">@Model.Provider.Profile.Description</small>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Provider information not available</p>
+                    }
+                </div>
+            </div>
+            
+            <!-- Booking Card (placeholder) -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Book This Service</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Ready to book this service? Contact the provider to schedule an appointment.</p>
+                    @if (User.Identity?.IsAuthenticated ?? false)
+                    {
+                        <button class="btn btn-primary w-100">
+                            <i class="bi bi-calendar-check"></i> Book Now
+                        </button>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary w-100">
+                            <i class="bi bi-box-arrow-in-right"></i> Login to Book
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

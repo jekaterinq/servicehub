@@ -1,0 +1,177 @@
+@model IEnumerable<App.Domain.Service>
+
+@{
+    ViewData["Title"] = "All Services";
+    var currentPage = (int)(ViewData["CurrentPage"] ?? 1);
+    var pageSize = (int)(ViewData["PageSize"] ?? 30);
+    var totalPages = (int)(ViewData["TotalPages"] ?? 0);
+    var totalServices = (int)(ViewData["TotalServices"] ?? 0);
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>@ViewData["Title"]</h2>
+            <p class="text-muted mb-0">Browse all available services</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-primary fs-6">@totalServices services available</span>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No services available at the moment. Check back soon!
+        </div>
+    }
+    else
+    {
+        <!-- Services Grid -->
+        <div class="row g-4">
+            @foreach (var service in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm service-card">
+                        @if (!string.IsNullOrEmpty(service.ImageUrl))
+                        {
+                            <img src="@service.ImageUrl" class="card-img-top" alt="@service.Title" style="height: 180px; object-fit: cover;">
+                        }
+                        else
+                        {
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                                <i class="bi bi-briefcase display-4 text-muted"></i>
+                            </div>
+                        }
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-secondary">@(service.Category?.Name ?? "Uncategorized")</span>
+                                <span class="fw-bold text-primary">@service.Price.ToString("F2") €</span>
+                            </div>
+                            <h5 class="card-title">@service.Title</h5>
+                            <p class="card-text text-muted small">@service.Description</p>
+                            <div class="d-flex align-items-center text-muted small mb-3">
+                                <i class="bi bi-clock me-1"></i> @service.DurationMinutes min
+                            </div>
+                            @if (service.Provider?.Profile != null)
+                            {
+                                <div class="d-flex align-items-center border-top pt-3">
+                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                                        @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) ? "?" : service.Provider.Profile.FirstName[0])
+                                    </div>
+                                    <div>
+                                        <small class="fw-medium">
+                                            @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
+                                                ? "Service Provider" 
+                                                : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
+                                        </small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer bg-transparent border-0">
+                            <a asp-controller="AllServices" asp-action="Details" asp-route-id="@service.Id" class="btn btn-outline-primary w-100">
+                                <i class="bi bi-info-circle"></i> View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Services pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <!-- Previous Page -->
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@(currentPage - 1)" asp-route-pageSize="@pageSize">
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </a>
+                    </li>
+
+                    <!-- Page Numbers -->
+                    @{
+                        var startPage = Math.Max(1, currentPage - 2);
+                        var endPage = Math.Min(totalPages, currentPage + 2);
+                        
+                        if (endPage - startPage < 4)
+                        {
+                            if (startPage == 1)
+                            {
+                                endPage = Math.Min(totalPages, startPage + 4);
+                            }
+                            else if (endPage == totalPages)
+                            {
+                                startPage = Math.Max(1, endPage - 4);
+                            }
+                        }
+                    }
+
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="1" asp-route-pageSize="@pageSize">1</a>
+                        </li>
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                    }
+
+                    @for (var i = startPage; i <= endPage; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@pageSize">
+                                @i
+                            </a>
+                        </li>
+                    }
+
+                    @if (endPage < totalPages)
+                    {
+                        @if (endPage < totalPages - 1)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                        <li class="page-item">
+                            <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@totalPages" asp-route-pageSize="@pageSize">@totalPages</a>
+                        </li>
+                    }
+
+                    <!-- Next Page -->
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" asp-controller="AllServices" asp-action="Index" asp-route-page="@(currentPage + 1)" asp-route-pageSize="@pageSize">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- Page Info -->
+            <div class="text-center text-muted small">
+                Showing @(((currentPage - 1) * pageSize) + 1) - @Math.Min(currentPage * pageSize, totalServices) of @totalServices services
+            </div>
+        }
+    }
+</div>
+
+<style>
+    .service-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .service-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
+    
+    .service-card:hover .card-title {
+        color: var(--bs-primary);
+    }
+</style>

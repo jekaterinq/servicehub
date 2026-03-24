@@ -21,7 +21,7 @@
                             <i class="bi bi-person-plus"></i> Get Started
                         </a>
                     }
-                    <a asp-controller="MyOffice" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-secondary btn-lg">
                         <i class="bi bi-search"></i> Browse Services
                     </a>
                 </div>
@@ -100,7 +100,7 @@
                 @foreach (var category in Model)
                 {
                     <div class="col-sm-6 col-lg-4">
-                        <a asp-controller="MyOffice" asp-action="Index" asp-route-category="@category.Slug" 
+                        <a asp-controller="AllServices" asp-action="Index" asp-route-category="@category.Slug" 
                            class="text-decoration-none">
                             <div class="card category-card h-100 border-0 shadow-sm">
                                 <div class="card-body">
@@ -144,8 +144,8 @@
         }
         else
         {
-            <a asp-controller="MyOffice" asp-action="Index" class="btn btn-light btn-lg">
-                <i class="bi bi-briefcase"></i> Go to My Office
+            <a asp-controller="AllServices" asp-action="Index" class="btn btn-light btn-lg">
+                <i class="bi bi-briefcase"></i> Browse All Services
             </a>
         }
     </div>
