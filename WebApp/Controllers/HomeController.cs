@@ -1,10 +1,12 @@
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Threading.Tasks;
 using App.DAL.EF;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using WebApp.ViewModels;
 
@@ -24,7 +26,12 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Index()
     {
-        return View();
+        var categories = _context.Categories
+            .Include(c => c.Services)
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Name)
+            .ToList();
+        return View(categories);
     }
 
     public async Task<string> HtmxClicked()

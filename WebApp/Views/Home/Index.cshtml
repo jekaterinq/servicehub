@@ -1,18 +1,178 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<App.Domain.Category>
+
+@{
+    ViewData["Title"] = "ServiceHub - Find and Offer Services";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-    
-    <div x-data="{ count: 0 }">
-        <button x-on:click="count++">Alpinejs counter</button>
-        <span x-text="count"></span>
+<!-- Hero Section -->
+<section class="hero-section bg-light py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-3">ServiceHub</h1>
+                <p class="lead mb-4">
+                    Your trusted platform for finding and offering professional services. 
+                    Connect with skilled service providers in your area or showcase your expertise to potential clients.
+                </p>
+                <div class="d-flex gap-3">
+                    @if (!User.Identity?.IsAuthenticated ?? true)
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
+                            <i class="bi bi-person-plus"></i> Get Started
+                        </a>
+                    }
+                    <a asp-controller="MyOffice" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-search"></i> Browse Services
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="bi bi-briefcase display-1 text-primary opacity-50"></i>
+            </div>
+        </div>
     </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section mb-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-search display-5 text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Find Services</h5>
+                        <p class="card-text text-muted">
+                            Search through various service categories to find exactly what you need.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-calendar-check display-5 text-success"></i>
+                        </div>
+                        <h5 class="card-title">Easy Booking</h5>
+                        <p class="card-text text-muted">
+                            Book services instantly with real-time availability slots and scheduling.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="feature-icon mb-3">
+                            <i class="bi bi-star display-5 text-warning"></i>
+                        </div>
+                        <h5 class="card-title">Trusted Reviews</h5>
+                        <p class="card-text text-muted">
+                            Read authentic reviews from verified clients to make informed decisions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="categories-section mb-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold">Browse by Category</h2>
+            <p class="text-muted">Explore our service categories to find what you need</p>
+        </div>
+        
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> No categories available yet. Check back soon!
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var category in Model)
+                {
+                    <div class="col-sm-6 col-lg-4">
+                        <a asp-controller="MyOffice" asp-action="Index" asp-route-category="@category.Slug" 
+                           class="text-decoration-none">
+                            <div class="card category-card h-100 border-0 shadow-sm">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center mb-3">
+                                        <div class="category-icon me-3">
+                                            <i class="bi bi-folder display-6 text-primary"></i>
+                                        </div>
+                                        <div>
+                                            <h5 class="card-title mb-0 text-dark">@category.Name</h5>
+                                            <small class="text-muted">@category.Services?.Count services</small>
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted mb-0">@category.Description</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-0">
+                                    <small class="text-primary">
+                                        Browse services <i class="bi bi-arrow-right"></i>
+                                    </small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Become a Service Provider</h2>
+        <p class="lead mb-4">
+            Join our community of professionals and start offering your services today.
+        </p>
+        @if (!User.Identity?.IsAuthenticated ?? true)
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">
+                <i class="bi bi-person-plus"></i> Register Now
+            </a>
+        }
+        else
+        {
+            <a asp-controller="MyOffice" asp-action="Index" class="btn btn-light btn-lg">
+                <i class="bi bi-briefcase"></i> Go to My Office
+            </a>
+        }
+    </div>
+</section>
+
+<style>
+    .category-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+    }
     
-    <button hx-post="/home/htmxclicked" hx-swap="innerHTML">
-        Click Me
-    </button>
+    .category-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important;
+    }
     
-</div>
+    .category-card:hover .card-title {
+        color: var(--bs-primary)!important;
+    }
+    
+    .category-icon {
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--bs-light);
+        border-radius: 10px;
+    }
+</style>
