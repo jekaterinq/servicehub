@@ -68,7 +68,6 @@ namespace WebApp.Areas.Identity.Pages.Account
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
             [Required]
-            [EmailAddress]
             public string Email { get; set; }
 
             /// <summary>
@@ -112,7 +111,7 @@ namespace WebApp.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                // Try to find user by email first, then by username
+                // Try to find user by email first, then by username - login with either
                 var user = await _userManager.FindByEmailAsync(Input.Email);
                 if (user == null)
                 {
