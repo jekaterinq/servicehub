@@ -87,6 +87,7 @@ public class ProfileController : Controller
         {
             Id = profile.Id,
             AppUserId = profile.AppUserId,
+            Username = user.UserName ?? string.Empty,
             FirstName = profile.FirstName,
             LastName = profile.LastName,
             Description = profile.Description
@@ -125,6 +126,21 @@ public class ProfileController : Controller
         profile.Description = viewModel.Description;
 
         _context.Profiles.Update(profile);
+        
+        // Update username if changed
+        if (!string.Equals(user.UserName, viewModel.Username, StringComparison.OrdinalIgnoreCase))
+        {
+            var result = await _userManager.SetUserNameAsync(user, viewModel.Username);
+            if (!result.Succeeded)
+            {
+                foreach (var error in result.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                return View("~/Views/MyOffice/Profile/Edit.cshtml", viewModel);
+            }
+        }
+        
         await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Profile updated successfully.";

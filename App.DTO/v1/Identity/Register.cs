@@ -4,6 +4,18 @@ namespace App.DTO.v1.Identity;
 
 public class Register
 {
+    [MaxLength(100)]
+    [Required]
+    public string FirstName { get; set; } = default!;
+    
+    [MaxLength(100)]
+    [Required]
+    public string LastName { get; set; } = default!;
+    
+    [MaxLength(256)]
+    [Required]
+    public string Username { get; set; } = default!;
+        
     [MaxLength(256)]
     [EmailAddress]
     [Required]

@@ -28,6 +28,14 @@
             <input asp-for="Id" type="hidden" />
             <input asp-for="AppUserId" type="hidden" />
             
+            <div class="mb-3">
+                <div class="form-group">
+                    <label asp-for="Username" class="form-label"></label>
+                    <input asp-for="Username" class="form-control" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+            </div>
+            
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="form-group">

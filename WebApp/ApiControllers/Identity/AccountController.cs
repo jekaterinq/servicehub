@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using App.DAL.EF;
+using App.Domain;
 using App.Domain.Identity;
 using App.DTO.v1;
 using App.DTO.v1.Identity;
@@ -178,7 +179,13 @@ public class AccountController : ControllerBase
         appUser = new AppUser()
         {
             Email = registerModel.Email,
-            UserName = registerModel.Email,
+            UserName = registerModel.Username,
+            
+            Profile = new Profile
+            {
+                FirstName = registerModel.FirstName,
+                LastName = registerModel.LastName
+            },
 
             RefreshTokens = new List<AppRefreshToken>()
             {

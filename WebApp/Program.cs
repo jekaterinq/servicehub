@@ -1,7 +1,13 @@
 using WebApp.Helpers;
 using WebApp.Setup;
+using App.DAL.EF;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Database is configured in AddAppDatabase() in DatabaseExtensions.cs
+// Identity is configured in AddAppIdentity() in IdentitySetupExtensions.cs
 
 // Service registration
 builder.Services.AddAppDatabase(builder.Configuration, builder.Environment);

@@ -10,6 +10,11 @@ public class ProfileEditViewModel
     
     [Required]
     [MaxLength(100)]
+    [Display(Name = "Username")]
+    public string Username { get; set; } = default!;
+    
+    [Required]
+    [MaxLength(100)]
     [Display(Name = "First Name")]
     public string FirstName { get; set; } = default!;
     
