@@ -89,21 +89,27 @@
                 </div>
             </div>
             
-            <!-- Booking Card (placeholder) -->
+            <!-- Booking Card -->
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
                     <h5 class="mb-0">Book This Service</h5>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted">Ready to book this service? Contact the provider to schedule an appointment.</p>
                     @if (User.Identity?.IsAuthenticated ?? false)
                     {
-                        <button class="btn btn-primary w-100">
+                        <a asp-controller="Booking" asp-action="Create" asp-route-serviceId="@Model.Id" class="btn btn-primary w-100">
                             <i class="bi bi-calendar-check"></i> Book Now
-                        </button>
+                        </a>
+                        <hr class="my-3">
+                        <div class="d-grid gap-2">
+                            <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-list"></i> View My Bookings
+                            </a>
+                        </div>
                     }
                     else
                     {
+                        <p class="text-muted">Login to book this service and manage your appointments.</p>
                         <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary w-100">
                             <i class="bi bi-box-arrow-in-right"></i> Login to Book
                         </a>

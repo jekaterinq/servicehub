@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using App.DAL.EF;
 using App.Domain;
+using App.Domain.Enums;
 using App.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -26,7 +27,6 @@ public class MyOfficeController : Controller
 
     // GET: /MyOffice or /MyOffice/Index - My Office main page
     [Route("Index")]
-    [Route("")]
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -62,16 +62,9 @@ public class MyOfficeController : Controller
         return View();
     }
 
-    // GET: /MyOffice/Profile - Redirect to Profile controller Index
-    [Route("Profile")]
-    public IActionResult Profile()
-    {
-        return RedirectToAction("Index", "Profile");
-    }
-
-    [HttpGet]
-    [Route("Edit")]
-    public async Task<IActionResult> Edit()
+    // GET: /MyOffice/Schedule - View schedule and bookings
+    [Route("Schedule")]
+    public async Task<IActionResult> Schedule()
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
@@ -79,67 +72,144 @@ public class MyOfficeController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var profile = await _context.Profiles
-            .FirstOrDefaultAsync(p => p.AppUserId == user.Id);
+        // Get user's services
+        var services = await _context.Services
+            .Where(s => s.ProviderId == user.Id && s.IsActive)
+            .ToListAsync();
 
-        if (profile == null)
+        // Get upcoming bookings for user's services
+        var now = DateTime.UtcNow;
+        
+        // Auto-complete bookings that have passed their end time and are paid
+        var paidBookingsToComplete = await _context.Bookings
+            .Include(b => b.Service)
+            .Where(b => b.ProviderId == user.Id 
+                && b.Status == BookingStatus.Paid 
+                && b.ScheduledAt.AddMinutes(b.Service!.DurationMinutes) < now)
+            .ToListAsync();
+
+        foreach (var booking in paidBookingsToComplete)
         {
-            // Create a new profile if it doesn't exist
-            profile = new Profile
-            {
-                AppUserId = user.Id,
-                FirstName = string.Empty,
-                LastName = string.Empty
-            };
-            _context.Profiles.Add(profile);
+            booking.Status = BookingStatus.Completed;
+            booking.CompletedAt = now;
+        }
+
+        if (paidBookingsToComplete.Any())
+        {
             await _context.SaveChangesAsync();
         }
 
-        var viewModel = new ProfileEditViewModel
-        {
-            Id = profile.Id,
-            AppUserId = profile.AppUserId,
-            FirstName = profile.FirstName,
-            LastName = profile.LastName,
-            Description = profile.Description
-        };
+        var upcomingBookings = await _context.Bookings
+            .Include(b => b.Service)
+            .Include(b => b.Client)
+            .Where(b => b.ProviderId == user.Id && b.ScheduledAt >= now)
+            .Where(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider && b.Status != BookingStatus.Completed)
+            .OrderBy(b => b.ScheduledAt)
+            .ToListAsync();
 
-        return View(viewModel);
-    }
+        // Get past bookings (last 6 months)
+        var sixMonthsAgo = now.AddMonths(-6);
+        var pastBookings = await _context.Bookings
+            .Include(b => b.Service)
+            .Include(b => b.Client)
+            .Where(b => b.ProviderId == user.Id && b.ScheduledAt >= sixMonthsAgo)
+            .Where(b => b.Status == BookingStatus.Completed || b.Status == BookingStatus.CancelledByClient || b.Status == BookingStatus.CancelledByProvider)
+            .OrderByDescending(b => b.ScheduledAt)
+            .Take(50)
+            .ToListAsync();
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(ProfileEditViewModel viewModel)
-    {
-        if (!ModelState.IsValid)
+        // Get availability slots for the next 30 days
+        var startDate = DateTime.UtcNow.Date;
+        var endDate = startDate.AddDays(30);
+
+        var availabilitySlots = await _context.AvailabilitySlots
+            .Include(s => s.Service)
+            .Include(s => s.Bookings)
+            .Where(s => s.ProviderId == user.Id && s.StartTime >= startDate && s.StartTime <= endDate)
+            .OrderBy(s => s.StartTime)
+            .ToListAsync();
+
+        // Update IsAvailable based on bookings
+        foreach (var slot in availabilitySlots)
         {
-            return View(viewModel);
+            slot.IsAvailable = !slot.Bookings.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider);
         }
 
+        ViewData["Services"] = services;
+        ViewData["UpcomingBookings"] = upcomingBookings;
+        ViewData["PastBookings"] = pastBookings;
+        ViewData["AvailabilitySlots"] = availabilitySlots;
+
+        return View();
+    }
+
+    // POST: /MyOffice/CreateAvailabilitySlot
+    [HttpPost]
+    [Route("CreateAvailabilitySlot")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateAvailabilitySlot(Guid serviceId, DateTime startTime, string notes)
+    {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
             return RedirectToAction("Index", "Home");
         }
 
-        var profile = await _context.Profiles
-            .FirstOrDefaultAsync(p => p.Id == viewModel.Id);
+        // Verify the service belongs to the user
+        var service = await _context.Services
+            .FirstOrDefaultAsync(s => s.Id == serviceId && s.ProviderId == user.Id);
 
-        if (profile == null)
+        if (service == null)
         {
-            ModelState.AddModelError(string.Empty, "Profile not found.");
-            return View(viewModel);
+            TempData["ErrorMessage"] = "Service not found.";
+            return RedirectToAction(nameof(Schedule));
         }
 
-        // Update profile
-        profile.FirstName = viewModel.FirstName;
-        profile.LastName = viewModel.LastName;
-        profile.Description = viewModel.Description;
+        // Calculate end time based on service duration
+        var endTime = startTime.AddMinutes(service.DurationMinutes);
 
-        _context.Profiles.Update(profile);
+        var slot = new AvailabilitySlot
+        {
+            ServiceId = serviceId,
+            ProviderId = user.Id,
+            StartTime = startTime,
+            EndTime = endTime,
+            Notes = notes ?? string.Empty,
+            IsAvailable = true
+        };
+
+        _context.AvailabilitySlots.Add(slot);
         await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = $"Created time slot: {startTime.ToString("HH:mm")} - {endTime.ToString("HH:mm")} for {service.Title}.";
 
-        TempData["SuccessMessage"] = "Profile updated successfully.";
-        return RedirectToAction(nameof(Edit));
+        return RedirectToAction(nameof(Schedule));
+    }
+
+    // POST: /MyOffice/DeleteAvailabilitySlot
+    [HttpPost]
+    [Route("DeleteAvailabilitySlot")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteAvailabilitySlot(Guid slotId)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        var slot = await _context.AvailabilitySlots
+            .FirstOrDefaultAsync(s => s.Id == slotId && s.ProviderId == user.Id);
+
+        if (slot == null)
+        {
+            TempData["ErrorMessage"] = "Slot not found.";
+            return RedirectToAction(nameof(Schedule));
+        }
+
+        _context.AvailabilitySlots.Remove(slot);
+        await _context.SaveChangesAsync();
+        TempData["SuccessMessage"] = "Availability slot deleted.";
+
+        return RedirectToAction(nameof(Schedule));
     }
 }

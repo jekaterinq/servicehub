@@ -1,0 +1,209 @@
+@model App.Domain.Service
+
+@{
+    ViewData["Title"] = "Book Service";
+    var slotsByDate = (Dictionary<DateTime, List<App.Domain.AvailabilitySlot>>)ViewData["SlotsByDate"]!;
+    var availableDates = (List<DateTime>)ViewData["AvailableDates"]!;
+}
+
+<div class="container py-4">
+    <div class="mb-3">
+        <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Service Details
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">Book: @Model.Title</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="d-flex gap-4">
+                                <div>
+                                    <i class="bi bi-currency-euro text-primary"></i>
+                                    <span class="fw-bold fs-5">@Model.Price.ToString("F2") €</span>
+                                </div>
+                                <div>
+                                    <i class="bi bi-clock text-primary"></i>
+                                    <span class="fs-5">@Model.DurationMinutes min</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <span class="badge bg-secondary fs-6">@(Model.Category?.Name ?? "Uncategorized")</span>
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    @if (availableDates.Any())
+                    {
+                        <h5 class="mb-3">Select a Time Slot</h5>
+                        
+                        <form asp-controller="Booking" asp-action="Create"  method="post" onsubmit="return validateForm()">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="serviceId" value="@Model.Id" />
+                            <script>
+                                function validateForm() {
+                                    var slotId = document.querySelector('input[name="slotId"]:checked');
+                                    if (!slotId) {
+                                        alert('Please select a time slot');
+                                        return false;
+                                    }
+                                    console.log('Form submitting with slotId:', slotId.value);
+                                    return true;
+                                }
+                            </script>
+                            
+                            <!-- Date Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Available Dates</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var date in availableDates)
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="selectedDate" 
+                                                   id="date_@date.ToString("yyyyMMdd")" value="@date.ToString("yyyy-MM-dd")" 
+                                                   onclick="showTimeSlots('@date.ToString("yyyy-MM-dd")')">
+                                            <label class="form-check-label" for="date_@date.ToString("yyyyMMdd")">
+                                                @date.ToString("ddd, MMM d")
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Time Slots for Selected Date -->
+                            @foreach (var dateGroup in slotsByDate)
+                            {
+                                <div class="mb-4 time-slots-group" id="slots_@dateGroup.Key.ToString("yyyy-MM-dd")" style="display: none;">
+                                    <label class="form-label fw-bold">Available Times for @dateGroup.Key.ToString("MMMM d, yyyy")</label>
+                                    <div class="row g-2">
+                                        @foreach (var slot in dateGroup.Value)
+                                        {
+                                            <div class="col-6 col-md-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" name="slotId" 
+                                                           id="slot_@slot.Id" value="@slot.Id">
+                                                    <label class="form-check-label" for="slot_@slot.Id">
+                                                        <i class="bi bi-clock"></i> @slot.StartTime.ToString("HH:mm")
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Booking Summary -->
+                            <div class="card bg-light mb-4">
+                                <div class="card-body">
+                                    <h6 class="card-title">Booking Summary</h6>
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <small class="text-muted">Service:</small><br />
+                                            <strong>@Model.Title</strong>
+                                        </div>
+                                        <div class="col-6 text-end">
+                                            <small class="text-muted">Total Price:</small><br />
+                                            <strong class="text-primary fs-5">@Model.Price.ToString("F2") €</strong>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg" onclick="console.log('Button clicked!');">
+                                    <i class="bi bi-calendar-check"></i> Confirm Booking
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 
+                            No available time slots at the moment. Please check back later or contact the service provider directly.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Provider Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Service Provider</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Provider?.Profile != null)
+                    {
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; font-size: 24px;">
+                                @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) ? "?" : Model.Provider.Profile.FirstName[0])
+                            </div>
+                            <div>
+                                <h6 class="mb-0">
+                                    @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) && string.IsNullOrEmpty(Model.Provider.Profile.LastName) 
+                                        ? "Service Provider" 
+                                        : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
+                                </h6>
+                                @if (!string.IsNullOrEmpty(Model.Provider.Profile.Description))
+                                {
+                                    <small class="text-muted">@Model.Provider.Profile.Description</small>
+                                }
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Provider information not available</p>
+                    }
+                </div>
+            </div>
+
+            <!-- Booking Info Card -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Booking Information</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <small>Free cancellation up to 24 hours before the appointment</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <small>Instant booking confirmation</small>
+                        </li>
+                        <li>
+                            <i class="bi bi-check-circle text-success"></i>
+                            <small>Secure online payment</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTimeSlots(date) {
+        // Hide all time slot groups
+        document.querySelectorAll('.time-slots-group').forEach(function(el) {
+            el.style.display = 'none';
+        });
+        
+        // Show the selected date's time slots
+        var slotsDiv = document.getElementById('slots_' + date);
+        if (slotsDiv) {
+            slotsDiv.style.display = 'block';
+        }
+    }
+</script>

@@ -19,7 +19,6 @@ public class AllServicesController : Controller
 
     // GET: /Services or /Services/Index - All services page with pagination and filters
     [Route("Index")]
-    [Route("")]
     public async Task<IActionResult> Index(
         int page = 1, 
         int pageSize = 30,

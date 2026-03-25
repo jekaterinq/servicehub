@@ -10,7 +10,7 @@ public class Review : BaseEntity
     [MaxLength(100)]
     public string? Comment { get; set; }
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public new DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public DateTime? RespondedAt { get; set; }
 

@@ -13,25 +13,20 @@ public enum BookingStatus
     /// <summary>
     /// Booking has been confirmed by the service provider
     /// </summary>
-    Confirmed = 1,
+    ConfirmedByProvider = 1,
+    
+    CancelledByClient = 2,
 
-    /// <summary>
-    /// Booking has been cancelled
-    /// </summary>
-    Cancelled = 2,
-
-    /// <summary>
-    /// Service has been completed
-    /// </summary>
-    Completed = 3,
-
+    CancelledByProvider = 3,
+    
     /// <summary>
     /// Payment has been processed (simulated)
     /// </summary>
     Paid = 4,
-
+    
     /// <summary>
-    /// Booking was not attended by the client
+    /// Service has been completed automatically after payment and after booking ending time
     /// </summary>
-    NoShow = 5
+    Completed = 5
+    
 }

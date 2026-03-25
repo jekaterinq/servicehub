@@ -29,6 +29,11 @@
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Booking" asp-action="MyBookings">
+                                <i class="bi bi-calendar-check"></i> My Bookings
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="MyOffice" asp-action="Index">
                                 <i class="bi bi-briefcase"></i> My Office
                             </a>
