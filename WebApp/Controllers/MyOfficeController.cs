@@ -13,7 +13,6 @@ using WebApp.ViewModels;
 namespace WebApp.Controllers;
 
 [Authorize]
-[Route("MyOffice")]
 public class MyOfficeController : Controller
 {
     private readonly AppDbContext _context;
@@ -26,7 +25,6 @@ public class MyOfficeController : Controller
     }
 
     // GET: /MyOffice or /MyOffice/Index - My Office main page
-    [Route("Index")]
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -63,7 +61,6 @@ public class MyOfficeController : Controller
     }
 
     // GET: /MyOffice/Schedule - View schedule and bookings
-    [Route("Schedule")]
     public async Task<IActionResult> Schedule()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -145,7 +142,6 @@ public class MyOfficeController : Controller
 
     // POST: /MyOffice/CreateAvailabilitySlot
     [HttpPost]
-    [Route("CreateAvailabilitySlot")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateAvailabilitySlot(Guid serviceId, DateTime startTime, string notes)
     {
@@ -187,7 +183,6 @@ public class MyOfficeController : Controller
 
     // POST: /MyOffice/DeleteAvailabilitySlot
     [HttpPost]
-    [Route("DeleteAvailabilitySlot")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteAvailabilitySlot(Guid slotId)
     {
