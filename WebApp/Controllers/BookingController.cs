@@ -2,12 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
+using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 
 namespace WebApp.Controllers;
@@ -15,12 +14,12 @@ namespace WebApp.Controllers;
 [Authorize]
 public class BookingController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly BookingService _bookingService;
     private readonly UserManager<App.Domain.Identity.AppUser> _userManager;
 
-    public BookingController(AppDbContext context, UserManager<App.Domain.Identity.AppUser> userManager)
+    public BookingController(BookingService bookingService, UserManager<App.Domain.Identity.AppUser> userManager)
     {
-        _context = context;
+        _bookingService = bookingService;
         _userManager = userManager;
     }
 
@@ -28,37 +27,21 @@ public class BookingController : Controller
     [HttpGet]
     public async Task<IActionResult> Create(Guid serviceId)
     {
-        var service = await _context.Services
-            .Include(s => s.Category)
-            .Include(s => s.Provider!)
-            .ThenInclude(u => u.Profile)
-            .Include(s => s.AvailabilitySlots).ThenInclude(availabilitySlot => availabilitySlot.Bookings!)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
     
         if (service == null)
         {
             return NotFound();
         }
     
-        // Get current user
         var currentUser = await _userManager.GetUserAsync(User);
         if (currentUser == null)
         {
             return Challenge();
         }
     
-        // Get available slots (future slots that are available and not already booked)
-        var availableSlots = service.AvailabilitySlots
-            .Where(s => s.IsAvailable && s.StartTime > DateTime.Now)
-            .Where(s => !s.Bookings!.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider))
-            .OrderBy(s => s.StartTime)
-            .ToList();
-    
-        // Group slots by date
-        var slotsByDate = availableSlots
-            .GroupBy(s => s.StartTime.Date)
-            .OrderBy(g => g.Key)
-            .ToDictionary(g => g.Key, g => g.ToList());
+        var availableSlots = BookingService.GetAvailableSlots(service);
+        var slotsByDate = BookingService.GetSlotsByDate(availableSlots);
     
         ViewData["SlotsByDate"] = slotsByDate;
         ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
@@ -71,9 +54,7 @@ public class BookingController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Guid serviceId, Guid? slotId, DateTime? selectedDateTime)
     {
-        var service = await _context.Services
-            .Include(s => s.Provider)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var service = await _bookingService.GetServiceForCreateAsync(serviceId);
 
         if (service == null)
         {
@@ -91,9 +72,7 @@ public class BookingController : Controller
         
         if (slotId.HasValue)
         {
-            selectedSlot = await _context.AvailabilitySlots
-                .Include(s => s.Bookings)
-                .FirstOrDefaultAsync(s => s.Id == slotId && s.ServiceId == serviceId);
+            selectedSlot = await _bookingService.GetSlotWithBookingsAsync(slotId.Value, serviceId);
             
             // Check if slot has a non-cancelled booking
             if (selectedSlot != null && selectedSlot.Bookings != null && 
@@ -108,23 +87,10 @@ public class BookingController : Controller
             ModelState.AddModelError("", "Please select a valid time slot.");
             
             // Reload service data for the view
-            service = await _context.Services
-                .Include(s => s.Category)
-                .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-                .Include(s => s.AvailabilitySlots).ThenInclude(availabilitySlot => availabilitySlot.Bookings!)
-                .FirstOrDefaultAsync(s => s.Id == serviceId);
+            service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
 
-            var availableSlots = service!.AvailabilitySlots
-                .Where(s => s.IsAvailable && s.StartTime > DateTime.Now)
-                .Where(s => !s.Bookings!.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider))
-                .OrderBy(s => s.StartTime)
-                .ToList();
-
-            var slotsByDate = availableSlots
-                .GroupBy(s => s.StartTime.Date)
-                .OrderBy(g => g.Key)
-                .ToDictionary(g => g.Key, g => g.ToList());
+            var availableSlots = BookingService.GetAvailableSlots(service!);
+            var slotsByDate = BookingService.GetSlotsByDate(availableSlots);
 
             ViewData["SlotsByDate"] = slotsByDate;
             ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
@@ -138,23 +104,10 @@ public class BookingController : Controller
             ModelState.AddModelError("", "This time slot is no longer available.");
             
             // Reload service data
-            service = await _context.Services
-                .Include(s => s.Category)
-                .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-                .Include(s => s.AvailabilitySlots).ThenInclude(availabilitySlot => availabilitySlot.Bookings!)
-                .FirstOrDefaultAsync(s => s.Id == serviceId);
+            service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
 
-            var reloadedSlots = service!.AvailabilitySlots
-                .Where(s => s.IsAvailable && s.StartTime > DateTime.Now)
-                .Where(s => !s.Bookings!.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider))
-                .OrderBy(s => s.StartTime)
-                .ToList();
-
-            var reloadedSlotsByDate = reloadedSlots
-                .GroupBy(s => s.StartTime.Date)
-                .OrderBy(g => g.Key)
-                .ToDictionary(g => g.Key, g => g.ToList());
+            var reloadedSlots = BookingService.GetAvailableSlots(service!);
+            var reloadedSlotsByDate = BookingService.GetSlotsByDate(reloadedSlots);
 
             ViewData["SlotsByDate"] = reloadedSlotsByDate;
             ViewData["AvailableDates"] = reloadedSlotsByDate.Keys.OrderBy(d => d).ToList();
@@ -163,23 +116,12 @@ public class BookingController : Controller
         }
 
         // Create the booking
-        var booking = new Booking
-        {
-            Id = Guid.NewGuid(),
-            ServiceId = serviceId,
-            ProviderId = service.ProviderId,
-            ClientId = currentUser.Id,
-            AvailabilitySlotId = selectedSlot.Id,
-            ScheduledAt = selectedSlot.StartTime,
-            TotalPrice = service.Price,
-            Status = BookingStatus.Pending
-        };
-
-        // Mark slot as unavailable
-        selectedSlot.IsAvailable = false;
-
-        _context.Bookings.Add(booking);
-        await _context.SaveChangesAsync();
+        await _bookingService.CreateBookingAsync(
+            serviceId, 
+            service.ProviderId, 
+            currentUser.Id, 
+            selectedSlot, 
+            service.Price);
 
         TempData["SuccessMessage"] = "Booking created successfully! The provider will confirm your appointment.";
         return RedirectToAction(nameof(MyBookings));
@@ -195,49 +137,8 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        // Auto-complete bookings that have passed their end time and are paid
-        var now = DateTime.UtcNow;
-        var paidBookingsToComplete = await _context.Bookings
-            .Where(b => b.ClientId == currentUser.Id 
-                && b.Status == BookingStatus.Paid 
-                && b.ScheduledAt.AddMinutes(b.Service!.DurationMinutes) < now)
-            .ToListAsync();
-
-        foreach (var booking in paidBookingsToComplete)
-        {
-            booking.Status = BookingStatus.Completed;
-            booking.CompletedAt = now;
-        }
-
-        if (paidBookingsToComplete.Any())
-        {
-            await _context.SaveChangesAsync();
-        }
-
-        // Get all bookings from last 6 months
-        var sixMonthsAgo = now.AddMonths(-6);
-        var allBookings = await _context.Bookings
-            .Include(b => b.Service)
-                .ThenInclude(s => s!.Category)
-            .Include(b => b.Provider)
-                .ThenInclude(u => u!.Profile)
-            .Where(b => b.ClientId == currentUser.Id && b.ScheduledAt >= sixMonthsAgo)
-            .OrderByDescending(b => b.ScheduledAt)
-            .ToListAsync();
-
-        // Split into upcoming and past (last 6 months)
-        var upcomingBookings = allBookings
-            .Where(b => b.ScheduledAt >= now)
-            .OrderBy(b => b.ScheduledAt)
-            .AsEnumerable();
-
-        var pastBookings = allBookings
-            .Where(b => b.ScheduledAt < now)
-            .OrderByDescending(b => b.ScheduledAt)
-            .AsEnumerable();
-
-        // Create a tuple to pass both lists
-        var viewModel = (Upcoming: upcomingBookings, Past: pastBookings);
+        var (upcoming, past) = await _bookingService.GetClientBookingsAsync(currentUser.Id);
+        var viewModel = (Upcoming: upcoming, Past: past);
         return View(viewModel);
     }
 
@@ -251,16 +152,7 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var booking = await _context.Bookings
-            .Include(b => b.Service)
-                .ThenInclude(s => s!.Category)
-            .Include(b => b.Service)
-                .ThenInclude(s => s!.Reviews)
-                    .ThenInclude(r => r.Client)
-            .Include(b => b.Provider)
-                .ThenInclude(u => u!.Profile)
-            .Include(b => b.AvailabilitySlot)
-            .FirstOrDefaultAsync(b => b.Id == id && (b.ClientId == currentUser.Id || b.ProviderId == currentUser.Id));
+        var booking = await _bookingService.GetBookingDetailsAsync(id, currentUser.Id);
 
         if (booking == null)
         {
@@ -272,7 +164,6 @@ public class BookingController : Controller
 
     // POST: /Booking/Cancel/{id}
     [HttpPost]
-    [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ClientCancel(Guid id)
     {
@@ -282,60 +173,21 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        try
+        var success = await _bookingService.ClientCancelAsync(id, currentUser.Id);
+        
+        if (success)
         {
-            var booking = await _context.Bookings
-                .FirstOrDefaultAsync(b => b.Id == id && b.ClientId == currentUser.Id);
-
-            if (booking == null)
-            {
-                TempData["ErrorMessage"] = "Booking not found.";
-                return RedirectToAction(nameof(MyBookings));
-            }
-
-            // Only allow cancellation of pending or confirmedbyprovider bookings (before payment)
-            if (booking.Status != BookingStatus.Pending)
-            {
-                TempData["ErrorMessage"] = $"This booking cannot be cancelled. Current status: {booking.Status}";
-                return RedirectToAction(nameof(MyBookings));
-            }
-
-            // Re-release the availability slot
-            if (booking.AvailabilitySlotId != null)
-            {
-                await _context.Database.ExecuteSqlRawAsync(
-                    "UPDATE \"AvailabilitySlots\" SET \"IsAvailable\" = {0} WHERE \"Id\" = {1}",
-                    true,
-                    booking.AvailabilitySlotId!);
-            }
-
-            // Use direct SQL update
-            var rowsAffected = await _context.Database
-                .ExecuteSqlRawAsync(
-                    "UPDATE \"Bookings\" SET \"Status\" = {0}, \"CancelledAt\" = {1} WHERE \"Id\" = {2}",
-                    (int)BookingStatus.CancelledByClient,
-                    DateTime.UtcNow,
-                    id);
-
-            if (rowsAffected > 0)
-            {
-                TempData["SuccessMessage"] = "Booking cancelled successfully.";
-            }
-            else
-            {
-                TempData["ErrorMessage"] = "Failed to cancel booking.";
-            }
+            TempData["SuccessMessage"] = "Booking cancelled successfully.";
         }
-        catch (Exception ex)
+        else
         {
-            TempData["ErrorMessage"] = $"Error cancelling booking: {ex.Message}";
+            TempData["ErrorMessage"] = "Booking not found or cannot be cancelled.";
         }
 
         return RedirectToAction(nameof(MyBookings));
     }
 
     // POST: just for simulation (NO NEED NOW)
-    [HttpPost]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Pay(Guid id)
@@ -346,36 +198,15 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ClientId == currentUser.Id);
+        var success = await _bookingService.PayAsync(id, currentUser.Id);
 
-        if (booking == null)
-        {
-            return NotFound();
-        }
-
-        // Only allow payment for confirmedbyprovider bookings
-        if (booking.Status != BookingStatus.ConfirmedByProvider)
-        {
-            TempData["ErrorMessage"] = "This booking cannot be paid for. It must be confirmed by the provider first.";
-            return RedirectToAction(nameof(MyBookings));
-        }
-
-        // Process payment (simulated) - use direct SQL update
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"PaidAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.Paid,
-                DateTime.UtcNow,
-                id);
-
-        if (rowsAffected > 0)
+        if (success)
         {
             TempData["SuccessMessage"] = "Payment successful! Your booking is confirmed.";
         }
         else
         {
-            TempData["ErrorMessage"] = "Payment failed.";
+            TempData["ErrorMessage"] = "Payment failed. The booking may not be confirmed yet.";
         }
 
         return RedirectToAction(nameof(MyBookings));
@@ -393,46 +224,15 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var booking = await _context.Bookings
-            .Include(b => b.AvailabilitySlot)
-            .FirstOrDefaultAsync(b => b.Id == id && b.ProviderId == currentUser.Id);
+        var success = await _bookingService.ProviderCancelAsync(id, currentUser.Id);
 
-        if (booking == null)
-        {
-            return NotFound();
-        }
-
-        // Provider can only cancel pending or confirmedbyprovider bookings (before payment)
-        if (booking.Status != BookingStatus.Pending && booking.Status != BookingStatus.ConfirmedByProvider)
-        {
-            TempData["ErrorMessage"] = "This booking cannot be cancelled. It may already be paid.";
-            return RedirectToAction("Schedule", "MyOffice");
-        }
-
-        // Re-release the availability slot
-        if (booking.AvailabilitySlotId != null)
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "UPDATE \"AvailabilitySlots\" SET \"IsAvailable\" = {0} WHERE \"Id\" = {1}",
-                true,
-                booking.AvailabilitySlotId!);
-        }
-
-        // Use direct SQL update
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"CancelledAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.CancelledByProvider,
-                DateTime.UtcNow,
-                id);
-
-        if (rowsAffected > 0)
+        if (success)
         {
             TempData["SuccessMessage"] = "Booking cancelled successfully.";
         }
         else
         {
-            TempData["ErrorMessage"] = "Failed to cancel booking.";
+            TempData["ErrorMessage"] = "Booking not found or cannot be cancelled.";
         }
 
         return RedirectToAction("Schedule", "MyOffice");
@@ -450,37 +250,15 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        // Check current status first
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ProviderId == currentUser.Id);
+        var success = await _bookingService.ProviderConfirmAsync(id, currentUser.Id);
 
-        if (booking == null)
-        {
-            TempData["ErrorMessage"] = "Booking not found.";
-            return RedirectToAction("Schedule", "MyOffice");
-        }
-
-        // Only allow confirmation of pending bookings
-        if (booking.Status != BookingStatus.Pending)
-        {
-            TempData["ErrorMessage"] = $"This booking cannot be confirmed. Current status: {booking.Status}";
-            return RedirectToAction("Schedule", "MyOffice");
-        }
-
-        // Use direct SQL update
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
-                (int)BookingStatus.ConfirmedByProvider,
-                id);
-
-        if (rowsAffected > 0)
+        if (success)
         {
             TempData["SuccessMessage"] = "Booking confirmed successfully.";
         }
         else
         {
-            TempData["ErrorMessage"] = "Failed to confirm booking.";
+            TempData["ErrorMessage"] = "Booking not found or cannot be confirmed.";
         }
 
         return RedirectToAction("Schedule", "MyOffice");
@@ -498,37 +276,15 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        // Use direct SQL to check and update
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ProviderId == currentUser.Id);
+        var success = await _bookingService.ProviderCompleteAsync(id, currentUser.Id);
 
-        if (booking == null)
-        {
-            TempData["ErrorMessage"] = "Booking not found.";
-            return RedirectToAction("Schedule", "MyOffice");
-        }
-
-        // Only allow completion for paid bookings
-        if (booking.Status != BookingStatus.Paid)
-        {
-            TempData["ErrorMessage"] = "Only paid bookings can be marked as completed.";
-            return RedirectToAction("Schedule", "MyOffice");
-        }
-
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"CompletedAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.Completed,
-                DateTime.UtcNow,
-                id);
-
-        if (rowsAffected > 0)
+        if (success)
         {
             TempData["SuccessMessage"] = "Booking marked as completed.";
         }
         else
         {
-            TempData["ErrorMessage"] = "Failed to complete booking.";
+            TempData["ErrorMessage"] = "Booking not found or cannot be completed.";
         }
 
         return RedirectToAction("Schedule", "MyOffice");

@@ -1,12 +1,10 @@
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
-using App.Domain;
+using App.BLL.Services;
 using App.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
@@ -14,12 +12,12 @@ namespace WebApp.Controllers;
 [Authorize]
 public class ProfileController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ProfileService _profileService;
     private readonly UserManager<AppUser> _userManager;
 
-    public ProfileController(AppDbContext context, UserManager<AppUser> userManager)
+    public ProfileController(ProfileService profileService, UserManager<AppUser> userManager)
     {
-        _context = context;
+        _profileService = profileService;
         _userManager = userManager;
     }
 
@@ -32,26 +30,9 @@ public class ProfileController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var profile = await _context.Profiles
-            .Include(p => p.Services)
-            .FirstOrDefaultAsync(p => p.AppUserId == user.Id);
+        await _profileService.GetOrCreateProfileAsync(user.Id);
 
-        // Create profile if it doesn't exist
-        if (profile == null)
-        {
-            profile = new Profile
-            {
-                AppUserId = user.Id,
-                FirstName = string.Empty,
-                LastName = string.Empty
-            };
-            _context.Profiles.Add(profile);
-            await _context.SaveChangesAsync();
-        }
-
-        // Count services for the user
-        var servicesCount = await _context.Services
-            .CountAsync(s => s.ProviderId == user.Id);
+        var servicesCount = await _profileService.GetUserServicesCountAsync(user.Id);
 
         ViewData["ServicesCount"] = servicesCount;
         
@@ -67,20 +48,11 @@ public class ProfileController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var profile = await _context.Profiles
-            .FirstOrDefaultAsync(p => p.AppUserId == user.Id);
+        var profile = await _profileService.GetUserProfileAsync(user.Id);
 
         if (profile == null)
         {
-            // Create a new profile if it doesn't exist
-            profile = new Profile
-            {
-                AppUserId = user.Id,
-                FirstName = string.Empty,
-                LastName = string.Empty
-            };
-            _context.Profiles.Add(profile);
-            await _context.SaveChangesAsync();
+            profile = await _profileService.GetOrCreateProfileAsync(user.Id);
         }
 
         var viewModel = new ProfileEditViewModel
@@ -111,8 +83,7 @@ public class ProfileController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var profile = await _context.Profiles
-            .FirstOrDefaultAsync(p => p.Id == viewModel.Id);
+        var profile = await _profileService.GetProfileByIdAsync(viewModel.Id);
 
         if (profile == null)
         {
@@ -125,7 +96,7 @@ public class ProfileController : Controller
         profile.LastName = viewModel.LastName;
         profile.Description = viewModel.Description;
 
-        _context.Profiles.Update(profile);
+        await _profileService.UpdateProfileAsync(profile);
         
         // Update username if changed
         if (!string.Equals(user.UserName, viewModel.Username, StringComparison.OrdinalIgnoreCase))
@@ -140,8 +111,6 @@ public class ProfileController : Controller
                 return View("~/Views/MyOffice/Profile/Edit.cshtml", viewModel);
             }
         }
-        
-        await _context.SaveChangesAsync();
 
         TempData["SuccessMessage"] = "Profile updated successfully.";
         return RedirectToAction("Edit", "Profile");

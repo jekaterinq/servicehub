@@ -1,12 +1,10 @@
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
+using App.BLL.Services;
 using App.Domain;
-using App.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using App.Domain.Identity;
 
 namespace WebApp.Controllers;
@@ -14,12 +12,12 @@ namespace WebApp.Controllers;
 [Route("Services/{serviceId}/[controller]")]
 public class ServiceReviewsController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly ReviewService _reviewService;
     private readonly UserManager<AppUser> _userManager;
 
-    public ServiceReviewsController(AppDbContext context, UserManager<AppUser> userManager)
+    public ServiceReviewsController(ReviewService reviewService, UserManager<AppUser> userManager)
     {
-        _context = context;
+        _reviewService = reviewService;
         _userManager = userManager;
     }
 
@@ -27,39 +25,21 @@ public class ServiceReviewsController : Controller
     [Route("Index")]
     public async Task<IActionResult> Index(Guid serviceId)
     {
-        var service = await _context.Services
-            .Include(s => s.Provider!)
-                .ThenInclude(p => p.Profile)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var service = await _reviewService.GetServiceWithProviderAsync(serviceId);
 
         if (service == null)
         {
             return NotFound("Service not found");
         }
 
-        var reviews = await _context.Reviews
-            .Include(r => r.Client!)
-                .ThenInclude(c => c.Profile)
-            .Where(r => r.ServiceId == serviceId)
-            .OrderByDescending(r => r.CreatedAt)
-            .ToListAsync();
+        var reviews = await _reviewService.GetServiceReviewsAsync(serviceId);
 
-        // Calculate average rating
-        var averageRating = reviews.Any() ? reviews.Average(r => r.Rating) : 0;
+        // Calculate average rating and distribution
+        var (averageRating, ratingDistribution) = ReviewService.CalculateRatingStats(reviews);
         
         ViewData["Service"] = service;
-        ViewData["AverageRating"] = Math.Round(averageRating, 1);
-        ViewData["TotalReviews"] = reviews.Count;
-        
-        // Calculate rating distribution
-        var ratingDistribution = new int[5];
-        foreach (var review in reviews)
-        {
-            if (review.Rating >= 1 && review.Rating <= 5)
-            {
-                ratingDistribution[review.Rating - 1]++;
-            }
-        }
+        ViewData["AverageRating"] = averageRating;
+        ViewData["TotalReviews"] = reviews.Count();
         ViewData["RatingDistribution"] = ratingDistribution;
 
         return View(reviews);
@@ -70,10 +50,7 @@ public class ServiceReviewsController : Controller
     [Authorize]
     public async Task<IActionResult> Create(Guid serviceId)
     {
-        var service = await _context.Services
-            .Include(s => s.Provider!)
-                .ThenInclude(p => p.Profile)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var service = await _reviewService.GetServiceWithProviderAsync(serviceId);
 
         if (service == null)
         {
@@ -89,8 +66,7 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user already reviewed this service
-        var existingReview = await _context.Reviews
-            .FirstOrDefaultAsync(r => r.ServiceId == serviceId && r.ClientId.ToString() == userId);
+        var existingReview = await _reviewService.GetExistingReviewAsync(serviceId, userId!);
 
         if (existingReview != null)
         {
@@ -99,10 +75,7 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user has completed booking for this service
-        var hasCompletedBooking = await _context.Bookings
-            .AnyAsync(b => b.ServiceId == serviceId 
-                && b.ClientId.ToString() == userId 
-                && b.Status == BookingStatus.Completed);
+        var hasCompletedBooking = await _reviewService.HasCompletedBookingAsync(serviceId, userId!);
 
         ViewData["Service"] = service;
         ViewData["HasCompletedBooking"] = hasCompletedBooking;
@@ -117,8 +90,7 @@ public class ServiceReviewsController : Controller
     [Authorize]
     public async Task<IActionResult> Create(Guid serviceId, [Bind("Rating,Comment")] Review review)
     {
-        var service = await _context.Services
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var service = await _reviewService.GetServiceWithProviderAsync(serviceId);
 
         if (service == null)
         {
@@ -134,8 +106,7 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user already reviewed this service
-        var existingReview = await _context.Reviews
-            .FirstOrDefaultAsync(r => r.ServiceId == serviceId && r.ClientId.ToString() == userId);
+        var existingReview = await _reviewService.GetExistingReviewAsync(serviceId, userId!);
 
         if (existingReview != null)
         {
@@ -156,17 +127,13 @@ public class ServiceReviewsController : Controller
             review.ClientId = Guid.Parse(userId);
             review.CreatedAt = DateTime.UtcNow;
 
-            _context.Reviews.Add(review);
-            await _context.SaveChangesAsync();
+            await _reviewService.CreateReviewAsync(review);
 
             TempData["Success"] = "Thank you for your review!";
             return RedirectToAction(nameof(Index), new { serviceId });
         }
 
-        var serviceWithProvider = await _context.Services
-            .Include(s => s.Provider!)
-                .ThenInclude(p => p.Profile)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var serviceWithProvider = await _reviewService.GetServiceWithProviderAsync(serviceId);
         
         ViewData["Service"] = serviceWithProvider;
         return View(review);

@@ -1,12 +1,10 @@
 using System;
 using System.Diagnostics;
-using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
+using App.BLL.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using WebApp.ViewModels;
 
@@ -15,22 +13,18 @@ namespace WebApp.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
-    private readonly AppDbContext _context;
+    private readonly CategoryService _categoryService;
     private static int _counter = 0;
 
-    public HomeController(AppDbContext context, ILogger<HomeController> logger)
+    public HomeController(CategoryService categoryService, ILogger<HomeController> logger)
     {
         _logger = logger;
-        _context = context;
+        _categoryService = categoryService;
     }
 
     public async Task<IActionResult> Index()
     {
-        var categories = _context.Categories
-            .Include(c => c.Services)
-            .Where(c => c.IsActive)
-            .OrderBy(c => c.Name)
-            .ToList();
+        var categories = await _categoryService.GetCategoriesWithServicesAsync();
         return View(categories);
     }
 

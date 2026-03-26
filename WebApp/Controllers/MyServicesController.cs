@@ -1,12 +1,11 @@
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
+using App.BLL.Services;
 using App.Domain;
 using App.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
@@ -14,12 +13,12 @@ namespace WebApp.Controllers;
 [Authorize]
 public class MyServicesController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly MyServicesService _myServicesService;
     private readonly UserManager<AppUser> _userManager;
 
-    public MyServicesController(AppDbContext context, UserManager<AppUser> userManager)
+    public MyServicesController(MyServicesService myServicesService, UserManager<AppUser> userManager)
     {
-        _context = context;
+        _myServicesService = myServicesService;
         _userManager = userManager;
     }
 
@@ -32,10 +31,7 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var services = await _context.Services
-            .Include(s => s.Category)
-            .Where(s => s.ProviderId == user.Id)
-            .ToListAsync();
+        var services = await _myServicesService.GetUserServicesAsync(user.Id);
 
         return View("~/Views/MyOffice/MyServices/Index.cshtml", services);
     }
@@ -81,8 +77,7 @@ public class MyServicesController : Controller
             CategoryId = viewModel.CategoryId
         };
 
-        _context.Services.Add(service);
-        await _context.SaveChangesAsync();
+        await _myServicesService.CreateServiceAsync(service);
 
         TempData["SuccessMessage"] = "Service created successfully.";
         return RedirectToAction("Index", "MyServices");
@@ -102,8 +97,7 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var service = await _context.Services
-            .FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == user.Id);
+        var service = await _myServicesService.GetServiceAsync(id.Value, user.Id);
 
         if (service == null)
         {
@@ -148,8 +142,7 @@ public class MyServicesController : Controller
             return View("~/Views/MyOffice/MyServices/Edit.cshtml", viewModel);
         }
 
-        var service = await _context.Services
-            .FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == user.Id);
+        var service = await _myServicesService.GetServiceAsync(id, user.Id);
 
         if (service == null)
         {
@@ -163,8 +156,7 @@ public class MyServicesController : Controller
         service.IsActive = viewModel.IsActive;
         service.CategoryId = viewModel.CategoryId;
 
-        _context.Services.Update(service);
-        await _context.SaveChangesAsync();
+        await _myServicesService.UpdateServiceAsync(service);
 
         TempData["SuccessMessage"] = "Service updated successfully.";
         return RedirectToAction("Index", "MyServices");
@@ -184,9 +176,7 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var service = await _context.Services
-            .Include(s => s.Category)
-            .FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == user.Id);
+        var service = await _myServicesService.GetServiceWithCategoryAsync(id.Value, user.Id);
 
         if (service == null)
         {
@@ -207,16 +197,7 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var service = await _context.Services
-            .FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == user.Id);
-
-        if (service == null)
-        {
-            return NotFound();
-        }
-
-        _context.Services.Remove(service);
-        await _context.SaveChangesAsync();
+        await _myServicesService.DeleteServiceAsync(id, user.Id);
 
         TempData["SuccessMessage"] = "Service deleted successfully.";
         return RedirectToAction("Index", "MyServices");
@@ -236,9 +217,7 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var service = await _context.Services
-            .Include(s => s.Category)
-            .FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == user.Id);
+        var service = await _myServicesService.GetServiceWithCategoryAsync(id.Value, user.Id);
 
         if (service == null)
         {
@@ -250,9 +229,7 @@ public class MyServicesController : Controller
 
     private async Task<ServiceViewModel> LoadCategoriesForViewModel(ServiceViewModel viewModel, Guid userId)
     {
-        var categories = await _context.Categories
-            .Where(c => c.IsActive)
-            .ToListAsync();
+        var categories = await _myServicesService.GetCategoriesAsync();
 
         viewModel.Categories = categories
             .Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem

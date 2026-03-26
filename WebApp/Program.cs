@@ -1,6 +1,7 @@
 using WebApp.Helpers;
 using WebApp.Setup;
 using App.DAL.EF;
+using App.BLL;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,6 +21,7 @@ builder.Services.AddAppCors();
 builder.Services.AddAppApiVersioning();
 builder.Services.AddAppSwagger();
 builder.Services.AddAppLocalization(builder.Configuration);
+builder.Services.AddAppBllServices();
 
 // Build and configure pipeline
 var app = builder.Build();
