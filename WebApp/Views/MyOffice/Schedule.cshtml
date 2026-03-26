@@ -107,6 +107,11 @@
                                                     Actions
                                                 </button>
                                                 <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a asp-controller="Booking" asp-action="Details" asp-route-id="@booking.Id" class="dropdown-item">
+                                                            <i class="bi bi-eye"></i> Details
+                                                        </a>
+                                                    </li>
                                                     @if ((int)booking.Status == 0) // Pending
                                                     {
                                                         <li>
@@ -202,6 +207,11 @@
                                             <span class="badge @GetStatusBadgeClass(booking.Status)">
                                                 @booking.Status
                                             </span>
+                                        </td>
+                                        <td>
+                                            <a asp-controller="Booking" asp-action="Details" asp-route-id="@booking.Id" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-eye"></i> Details
+                                            </a>
                                         </td>
                                     </tr>
                                 }

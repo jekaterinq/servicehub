@@ -214,9 +214,9 @@ public class BookingController : Controller
             await _context.SaveChangesAsync();
         }
 
-        // Get bookings from last 6 months
+        // Get all bookings from last 6 months
         var sixMonthsAgo = now.AddMonths(-6);
-        var bookings = await _context.Bookings
+        var allBookings = await _context.Bookings
             .Include(b => b.Service)
                 .ThenInclude(s => s!.Category)
             .Include(b => b.Provider)
@@ -225,7 +225,20 @@ public class BookingController : Controller
             .OrderByDescending(b => b.ScheduledAt)
             .ToListAsync();
 
-        return View(bookings);
+        // Split into upcoming and past (last 6 months)
+        var upcomingBookings = allBookings
+            .Where(b => b.ScheduledAt >= now)
+            .OrderBy(b => b.ScheduledAt)
+            .AsEnumerable();
+
+        var pastBookings = allBookings
+            .Where(b => b.ScheduledAt < now)
+            .OrderByDescending(b => b.ScheduledAt)
+            .AsEnumerable();
+
+        // Create a tuple to pass both lists
+        var viewModel = (Upcoming: upcomingBookings, Past: pastBookings);
+        return View(viewModel);
     }
 
     // GET: /Booking/Details/{id}
@@ -244,7 +257,7 @@ public class BookingController : Controller
             .Include(b => b.Provider)
                 .ThenInclude(u => u!.Profile)
             .Include(b => b.AvailabilitySlot)
-            .FirstOrDefaultAsync(b => b.Id == id && b.ClientId == currentUser.Id);
+            .FirstOrDefaultAsync(b => b.Id == id && (b.ClientId == currentUser.Id || b.ProviderId == currentUser.Id));
 
         if (booking == null)
         {
