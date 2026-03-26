@@ -152,6 +152,7 @@ public class AllServicesController : Controller
             .Include(s => s.Provider!)
                 .ThenInclude(u => u.Profile)
             .Include(s => s.Reviews)
+                .ThenInclude(r => r.Client)
             .FirstOrDefaultAsync(s => s.Id == id);
 
         if (service == null)

@@ -71,6 +71,9 @@
             <a asp-controller="MyServices" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
                 <i class="bi bi-pencil"></i> Edit
             </a>
+            <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+                <i class="bi bi-eye"></i> View Public Page
+            </a>
             <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">Back to List</a>
         </div>
     </div>

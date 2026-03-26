@@ -300,6 +300,9 @@ namespace App.DAL.EF.Migrations
                     b.Property<Guid?>("BookingId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("BookingId1")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("ClientId")
                         .HasColumnType("uuid");
 
@@ -328,6 +331,8 @@ namespace App.DAL.EF.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("BookingId");
+
+                    b.HasIndex("BookingId1");
 
                     b.HasIndex("ClientId");
 
@@ -594,9 +599,13 @@ namespace App.DAL.EF.Migrations
             modelBuilder.Entity("App.Domain.Review", b =>
                 {
                     b.HasOne("App.Domain.Booking", "Booking")
-                        .WithMany("Reviews")
+                        .WithMany()
                         .HasForeignKey("BookingId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("App.Domain.Booking", null)
+                        .WithMany("Reviews")
+                        .HasForeignKey("BookingId1");
 
                     b.HasOne("App.Domain.Identity.AppUser", "Client")
                         .WithMany()
@@ -618,7 +627,7 @@ namespace App.DAL.EF.Migrations
                     b.HasOne("App.Domain.Service", "Service")
                         .WithMany("Reviews")
                         .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Booking");
@@ -722,8 +731,7 @@ namespace App.DAL.EF.Migrations
 
             modelBuilder.Entity("App.Domain.Identity.AppUser", b =>
                 {
-                    b.Navigation("Profile")
-                        .IsRequired();
+                    b.Navigation("Profile");
 
                     b.Navigation("RefreshTokens");
                 });

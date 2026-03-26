@@ -254,6 +254,9 @@ public class BookingController : Controller
         var booking = await _context.Bookings
             .Include(b => b.Service)
                 .ThenInclude(s => s!.Category)
+            .Include(b => b.Service)
+                .ThenInclude(s => s!.Reviews)
+                    .ThenInclude(r => r.Client)
             .Include(b => b.Provider)
                 .ThenInclude(u => u!.Profile)
             .Include(b => b.AvailabilitySlot)

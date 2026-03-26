@@ -48,6 +48,34 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .WithMany()
             .HasForeignKey(s => s.ProviderId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Configure Review -> Service (Cascade delete)
+        builder.Entity<Review>()
+            .HasOne(r => r.Service)
+            .WithMany(s => s.Reviews)
+            .HasForeignKey(r => r.ServiceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Configure Review -> AppUser (Client) - Client can exist without reviews
+        builder.Entity<Review>()
+            .HasOne(r => r.Client)
+            .WithMany()
+            .HasForeignKey(r => r.ClientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Configure Review -> AppUser (Provider)
+        builder.Entity<Review>()
+            .HasOne(r => r.Provider)
+            .WithMany()
+            .HasForeignKey(r => r.ProviderId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        // Configure Review -> Booking (optional)
+        builder.Entity<Review>()
+            .HasOne(r => r.Booking)
+            .WithMany()
+            .HasForeignKey(r => r.BookingId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
     
     /// <summary>
