@@ -4,6 +4,7 @@ using App.DAL.EF;
 using App.Domain;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace WebApp.Controllers;
 
@@ -11,10 +12,12 @@ namespace WebApp.Controllers;
 public class AllServicesController : Controller
 {
     private readonly AppDbContext _context;
+    private readonly UserManager<App.Domain.Identity.AppUser> _userManager;
 
-    public AllServicesController(AppDbContext context)
+    public AllServicesController(AppDbContext context, UserManager<App.Domain.Identity.AppUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
     }
 
     // GET: /Services or /Services/Index - All services page with pagination and filters
@@ -159,6 +162,11 @@ public class AllServicesController : Controller
         {
             return NotFound();
         }
+
+        // Check if current user is the provider of this service
+        var currentUser = await _userManager.GetUserAsync(User);
+        var isProvider = currentUser != null && service.ProviderId == currentUser.Id;
+        ViewData["IsServiceProvider"] = isProvider;
 
         return View(service);
     }
