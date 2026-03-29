@@ -1,18 +1,20 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
 using App.Domain;
-using Microsoft.EntityFrameworkCore;
+using Contracts.DAL;
+using Contracts.DAL.Repositories;
 
 namespace App.BLL.Services;
 
 public class ServiceService
 {
-    private readonly AppDbContext _context;
+    private readonly IUnitOfWork _uow;
 
-    public ServiceService(AppDbContext context)
+    public ServiceService(IUnitOfWork uow)
     {
-        _context = context;
+        _uow = uow;
     }
 
     public async Task<(IEnumerable<Service> Services, int TotalCount, int TotalPages)> GetServicesAsync(
@@ -34,26 +36,29 @@ public class ServiceService
         // If category slug is provided, look up the category ID
         if (!categoryId.HasValue && !string.IsNullOrWhiteSpace(category))
         {
-            var cat = await _context.Categories
-                .FirstOrDefaultAsync(c => c.Slug == category && c.IsActive);
+            var categories = await _uow.Categories.FindAsync(c => c.Slug == category && c.IsActive);
+            var cat = categories.FirstOrDefault();
             if (cat != null)
             {
                 categoryId = cat.Id;
             }
         }
 
-        // Base query
-        var servicesQuery = _context.Services
-            .Include(s => s.Category)
-            .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-            .Where(s => s.IsActive)
-            .AsQueryable();
+        // Get all active services with includes
+        var servicesWithIncludes = await _uow.Services.GetAllAsync(
+            s => s.Category!,
+            s => s.Provider!,
+            s => s.Provider!.Profile!);
+
+        var servicesQuery = servicesWithIncludes.Where(s => s.IsActive).AsQueryable();
 
         // Apply search filter
         if (!string.IsNullOrWhiteSpace(search))
         {
-            servicesQuery = servicesQuery.Where(s => s.Title.Contains(search) || s.Description.Contains(search));
+            var searchLower = search.ToLower();
+            servicesQuery = servicesQuery.Where(s => 
+                (s.Title != null && s.Title.ToLower().Contains(searchLower)) || 
+                (s.Description != null && s.Description.ToLower().Contains(searchLower)));
         }
 
         // Apply category filter
@@ -62,13 +67,18 @@ public class ServiceService
             servicesQuery = servicesQuery.Where(s => s.CategoryId == categoryId.Value);
         }
 
-        // Apply provider name filter
+        // Apply provider name filter - access through navigation
         if (!string.IsNullOrWhiteSpace(providerName))
         {
+            var searchLower = providerName.ToLower();
             servicesQuery = servicesQuery.Where(s =>
-                s.Provider!.Profile != null &&
-                (s.Provider.Profile.FirstName.Contains(providerName) ||
-                 s.Provider.Profile.LastName.Contains(providerName)));
+                s.Provider != null && (
+                    (s.Provider.Profile != null && (
+                        (s.Provider.Profile.FirstName != null && s.Provider.Profile.FirstName.ToLower().Contains(searchLower)) ||
+                        (s.Provider.Profile.LastName != null && s.Provider.Profile.LastName.ToLower().Contains(searchLower))
+                    )) ||
+                    (s.Provider.UserName != null && s.Provider.UserName.ToLower().Contains(searchLower))
+                ));
         }
 
         // Apply price range filter
@@ -92,38 +102,35 @@ public class ServiceService
         }
 
         // Get total count
-        var totalServices = await servicesQuery.CountAsync();
+        var totalServices = servicesQuery.Count();
 
         // Calculate pagination
         var totalPages = (int)Math.Ceiling(totalServices / (double)pageSize);
         if (page > totalPages && totalPages > 0) page = totalPages;
 
         // Get paginated services
-        var services = await servicesQuery
+        var services = servicesQuery
             .OrderBy(s => s.Title)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync();
+            .ToList();
 
         return (services, totalServices, totalPages);
     }
 
     public async Task<IEnumerable<Category>> GetCategoriesAsync()
     {
-        return await _context.Categories
-            .Where(c => c.IsActive)
-            .OrderBy(c => c.Name)
-            .ToListAsync();
+        return await _uow.Categories.FindAsync(c => c.IsActive);
     }
 
     public async Task<Service?> GetServiceDetailsAsync(Guid id)
     {
-        return await _context.Services
-            .Include(s => s.Category)
-            .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-            .Include(s => s.Reviews)
-                .ThenInclude(r => r.Client)
-            .FirstOrDefaultAsync(s => s.Id == id);
+        var services = await _uow.Services.GetAllAsync(
+            s => s.Category!,
+            s => s.Provider!,
+            s => s.Provider!.Profile!,
+            s => s.Reviews!);
+        
+        return services.FirstOrDefault(s => s.Id == id);
     }
 }

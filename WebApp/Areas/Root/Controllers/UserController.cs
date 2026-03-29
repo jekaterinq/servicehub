@@ -3,8 +3,8 @@ using System.Linq;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
-using App.DAL.EF;
 using App.Domain.Identity;
+using Contracts.DAL;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -20,18 +20,18 @@ namespace WebApp.Areas.Root.Controllers;
 public class UsersController : Controller
 {
     private readonly ILogger<UsersController> _logger;
-    private readonly AppDbContext _context;
     private readonly UserManager<AppUser> _userManager;
     private readonly RoleManager<AppRole> _roleManager;
+    private readonly IUnitOfWork _unitOfWork;
 
 
-    public UsersController(ILogger<UsersController> logger, AppDbContext context, UserManager<AppUser> userManager,
-        RoleManager<AppRole> roleManager)
+    public UsersController(ILogger<UsersController> logger, UserManager<AppUser> userManager,
+        RoleManager<AppRole> roleManager, IUnitOfWork unitOfWork)
     {
         _logger = logger;
-        _context = context;
         _userManager = userManager;
         _roleManager = roleManager;
+        _unitOfWork = unitOfWork;
     }
 
     public async Task<IActionResult> Index()
@@ -128,9 +128,18 @@ public class UsersController : Controller
         var user = await _userManager.FindByIdAsync(id.ToString());
         if (user != null)
         {
-            // Reload user to refresh concurrency token
-            await _context.Entry(user).ReloadAsync();
-            
+            // Delete related reviews where user is Client or Provider
+            var reviews = await _unitOfWork.Reviews.FindAsync(r => r.ClientId == user.Id || r.ProviderId == user.Id);
+            _unitOfWork.Reviews.RemoveRange(reviews);
+
+            // Delete related bookings where user is Client or Provider
+            var bookings = await _unitOfWork.Bookings.FindAsync(b => b.ClientId == user.Id || b.ProviderId == user.Id);
+            _unitOfWork.Bookings.RemoveRange(bookings);
+
+            // Save changes to delete related entities
+            await _unitOfWork.SaveChangesAsync();
+
+            // Now delete the user (this will cascade delete Profile, Services, and AvailabilitySlots)
             var result = await _userManager.DeleteAsync(user);
             if (!result.Succeeded)
             {

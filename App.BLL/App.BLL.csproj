@@ -14,4 +14,8 @@
         <ProjectReference Include="..\App.Domain\App.Domain.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\Contracts.DAL\Contracts.DAL.csproj" />
+    </ItemGroup>
+
 </Project>

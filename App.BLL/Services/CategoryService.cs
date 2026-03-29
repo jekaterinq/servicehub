@@ -1,35 +1,30 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
 using App.Domain;
-using Microsoft.EntityFrameworkCore;
+using Contracts.DAL;
+using Contracts.DAL.Repositories;
 
 namespace App.BLL.Services;
 
 public class CategoryService
 {
-    private readonly AppDbContext _context;
+    private readonly IUnitOfWork _uow;
 
-    public CategoryService(AppDbContext context)
+    public CategoryService(IUnitOfWork uow)
     {
-        _context = context;
+        _uow = uow;
     }
 
     public async Task<IEnumerable<Category>> GetCategoriesWithServicesAsync()
     {
-        return await _context.Categories
-            .Include(c => c.Services)
-            .Where(c => c.IsActive)
-            .OrderBy(c => c.Name)
-            .ToListAsync();
+        var categories = await _uow.Categories.GetAllAsync(c => c.Services!);
+        return categories.Where(c => c.IsActive).OrderBy(c => c.Name);
     }
 
     public async Task<IEnumerable<Category>> GetActiveCategoriesAsync()
     {
-        return await _context.Categories
-            .Where(c => c.IsActive)
-            .OrderBy(c => c.Name)
-            .ToListAsync();
+        var categories = await _uow.Categories.FindAsync(c => c.IsActive);
+        return categories.OrderBy(c => c.Name);
     }
 }

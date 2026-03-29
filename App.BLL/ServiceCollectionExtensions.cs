@@ -1,4 +1,7 @@
 using App.BLL.Services;
+using App.DAL.EF;
+using Contracts.DAL;
+using Contracts.DAL.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace App.BLL;
@@ -7,6 +10,10 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddAppBllServices(this IServiceCollection services)
     {
+        // Register Unit of Work
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        
+        // Register Services
         services.AddScoped<ServiceService>();
         services.AddScoped<BookingService>();
         services.AddScoped<MyServicesService>();

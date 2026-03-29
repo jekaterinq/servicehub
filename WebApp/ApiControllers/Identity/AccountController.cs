@@ -4,7 +4,6 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using App.DAL.EF;
 using App.Domain;
 using App.Domain.Identity;
 using App.DTO.v1;
@@ -12,12 +11,11 @@ using App.DTO.v1.Identity;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Contracts.DAL;
 using WebApp.Helpers;
 
 namespace WebApp.ApiControllers.Identity;
@@ -35,7 +33,7 @@ public class AccountController : ControllerBase
     private readonly ILogger<AccountController> _logger;
     private readonly SignInManager<AppUser> _signInManager;
     private readonly Random _random = new Random();
-    private readonly AppDbContext _context;
+    private readonly IUnitOfWork _uow;
 
     private const string UserPassProblem = "User/Password problem";
     private const int RandomDelayMin = 500;
@@ -53,13 +51,13 @@ public class AccountController : ControllerBase
     /// Constructor
     /// </summary>
     public AccountController(IConfiguration configuration, UserManager<AppUser> userManager,
-        SignInManager<AppUser> signInManager, ILogger<AccountController> logger, AppDbContext context)
+        SignInManager<AppUser> signInManager, ILogger<AccountController> logger, IUnitOfWork uow)
     {
         _configuration = configuration;
         _userManager = userManager;
         _signInManager = signInManager;
         _logger = logger;
-        _context = context;
+        _uow = uow;
     }
 
     /// <summary>
@@ -103,17 +101,13 @@ public class AccountController : ControllerBase
         }
 
         var claimsPrincipal = await _signInManager.CreateUserPrincipalAsync(appUser);
-        if (!_context.Database.ProviderName!.Contains("InMemory"))
+        
+        // Delete expired refresh tokens
+        var expiredTokens = await _uow.RefreshTokens.FindAsync(
+            t => t.UserId == appUser.Id && t.Expiration < DateTime.UtcNow);
+        if (expiredTokens.Any())
         {
-            var deletedRows = await _context
-                .RefreshTokens
-                .Where(t => t.UserId == appUser.Id && t.Expiration < DateTime.UtcNow)
-                .ExecuteDeleteAsync();
-            _logger.LogInformation("Deleted {} refresh tokens", deletedRows);
-        }
-        else
-        {
-            //TODO: inMemory delete for testing
+            _uow.RefreshTokens.RemoveRange(expiredTokens);
         }
 
         var refreshToken = new AppRefreshToken()
@@ -121,8 +115,8 @@ public class AccountController : ControllerBase
             UserId = appUser.Id,
             Expiration = GetExpirationDateTime(refreshTokenExpiresInSeconds, SettingsJWTRefreshTokenExpiresInSeconds)
         };
-        _context.RefreshTokens.Add(refreshToken);
-        await _context.SaveChangesAsync();
+        await _uow.RefreshTokens.AddAsync(refreshToken);
+        await _uow.SaveChangesAsync();
 
 
         var jwt = IdentityExtensions.GenerateJwt(
@@ -282,26 +276,19 @@ public class AccountController : ControllerBase
 
         // load and compare refresh tokens
 
-        await _context.Entry(appUser).Collection(u => u.RefreshTokens!)
-            .Query()
-            .Where(x =>
-                (x.RefreshToken == refreshTokenModel.RefreshToken && x.Expiration > DateTime.UtcNow) ||
-                (x.PreviousRefreshToken == refreshTokenModel.RefreshToken &&
-                 x.PreviousExpiration > DateTime.UtcNow)
-            )
-            .ToListAsync();
+        var validTokens = await _uow.RefreshTokens.FindAsync(
+            t => t.UserId == appUser.Id &&
+            ((t.RefreshToken == refreshTokenModel.RefreshToken && t.Expiration > DateTime.UtcNow) ||
+             (t.PreviousRefreshToken == refreshTokenModel.RefreshToken && t.PreviousExpiration > DateTime.UtcNow)));
 
-        if (appUser.RefreshTokens == null)
-        {
-            return Problem("RefreshTokens collection is null");
-        }
+        var validTokenList = validTokens.ToList();
 
-        if (appUser.RefreshTokens.Count == 0)
+        if (validTokenList.Count == 0)
         {
             return Problem("RefreshTokens collection is empty, no valid refresh tokens found");
         }
 
-        if (appUser.RefreshTokens.Count != 1)
+        if (validTokenList.Count != 1)
         {
             return Problem("More than one valid refresh token found.");
         }
@@ -321,7 +308,7 @@ public class AccountController : ControllerBase
         );
 
         // make new refresh token, obsolete old ones
-        var refreshToken = appUser.RefreshTokens.First();
+        var refreshToken = validTokenList.First();
         if (refreshToken.RefreshToken == refreshTokenModel.RefreshToken)
         {
             refreshToken.PreviousRefreshToken = refreshToken.RefreshToken;
@@ -331,7 +318,8 @@ public class AccountController : ControllerBase
             refreshToken.Expiration =
                 GetExpirationDateTime(refreshTokenExpiresInSeconds, SettingsJWTRefreshTokenExpiresInSeconds);
 
-            await _context.SaveChangesAsync();
+            _uow.RefreshTokens.Update(refreshToken);
+            await _uow.SaveChangesAsync();
         }
 
         var res = new JWTResponse()
@@ -354,31 +342,18 @@ public class AccountController : ControllerBase
         // We do not invalidate the jwt on serverside - that would require pipeline modification and checking against db on every request
         // so client can actually continue to use the jwt until it expires (keep the jwt expiration time short ~1 min)
 
-        var appUser = await _context.Users
-            .Where(u => u.Id == User.UserId())
-            .SingleOrDefaultAsync();
-        if (appUser == null)
+        var userId = User.UserId();
+        var tokensToDelete = await _uow.RefreshTokens.FindAsync(
+            t => t.UserId == userId &&
+            (t.RefreshToken == logout.RefreshToken || t.PreviousRefreshToken == logout.RefreshToken));
+
+        var tokenList = tokensToDelete.ToList();
+        if (tokenList.Any())
         {
-            return NotFound(
-                new App.Dto.v1.Message(UserPassProblem)
-            );
+            _uow.RefreshTokens.RemoveRange(tokenList);
         }
 
-        await _context.Entry(appUser)
-            .Collection(u => u.RefreshTokens!)
-            .Query()
-            .Where(x =>
-                (x.RefreshToken == logout.RefreshToken) ||
-                (x.PreviousRefreshToken == logout.RefreshToken)
-            )
-            .ToListAsync();
-
-        foreach (var appRefreshToken in appUser.RefreshTokens!)
-        {
-            _context.RefreshTokens.Remove(appRefreshToken);
-        }
-
-        var deleteCount = await _context.SaveChangesAsync();
+        var deleteCount = await _uow.SaveChangesAsync();
 
         return Ok(new { TokenDeleteCount = deleteCount });
     }

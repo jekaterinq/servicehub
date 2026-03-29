@@ -1,0 +1,64 @@
+using System;
+using System.Threading.Tasks;
+using App.DAL.EF.Repositories;
+using App.Domain;
+using App.Domain.Identity;
+using Contracts.DAL;
+using Contracts.DAL.Repositories;
+using Microsoft.EntityFrameworkCore;
+
+namespace App.DAL.EF;
+
+public class UnitOfWork : IUnitOfWork
+{
+    private readonly AppDbContext _context;
+    
+    private IRepository<Category>? _categories;
+    private IRepository<Service>? _services;
+    private IRepository<AvailabilitySlot>? _availabilitySlots;
+    private IRepository<Booking>? _bookings;
+    private IRepository<Review>? _reviews;
+    private IRepository<Profile>? _profiles;
+    private IRepository<AppRefreshToken>? _refreshTokens;
+
+    public UnitOfWork(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public IRepository<Category> Categories => 
+        _categories ??= new Repository<Category>(_context);
+    
+    public IRepository<Service> Services => 
+        _services ??= new Repository<Service>(_context);
+    
+    public IRepository<AvailabilitySlot> AvailabilitySlots => 
+        _availabilitySlots ??= new Repository<AvailabilitySlot>(_context);
+    
+    public IRepository<Booking> Bookings => 
+        _bookings ??= new Repository<Booking>(_context);
+    
+    public IRepository<Review> Reviews => 
+        _reviews ??= new Repository<Review>(_context);
+    
+    public IRepository<Profile> Profiles => 
+        _profiles ??= new Repository<Profile>(_context);
+
+    public IRepository<AppRefreshToken> RefreshTokens =>
+        _refreshTokens ??= new Repository<AppRefreshToken>(_context);
+
+    public async Task<int> SaveChangesAsync()
+    {
+        return await _context.SaveChangesAsync();
+    }
+
+    public async Task<int> SaveChangesAsync(System.Threading.CancellationToken cancellationToken)
+    {
+        return await _context.SaveChangesAsync(cancellationToken);
+    }
+    
+    public async Task<int> ExecuteSqlRawAsync(string sql, params object[] parameters)
+    {
+        return await _context.Database.ExecuteSqlRawAsync(sql, parameters);
+    }
+}

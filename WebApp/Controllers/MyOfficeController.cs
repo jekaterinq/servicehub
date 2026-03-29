@@ -56,10 +56,10 @@ public class MyOfficeController : Controller
         // Get bookings and slots
         var (upcomingBookings, pastBookings, availabilitySlots) = await _bookingService.GetProviderScheduleAsync(user.Id);
 
-        ViewData["Services"] = services;
-        ViewData["UpcomingBookings"] = upcomingBookings;
-        ViewData["PastBookings"] = pastBookings;
-        ViewData["AvailabilitySlots"] = availabilitySlots;
+        ViewData["Services"] = services.ToList();
+        ViewData["UpcomingBookings"] = upcomingBookings.ToList();
+        ViewData["PastBookings"] = pastBookings.ToList();
+        ViewData["AvailabilitySlots"] = availabilitySlots.ToList();
 
         return View();
     }
@@ -82,9 +82,10 @@ public class MyOfficeController : Controller
             var endTime = startTime.AddMinutes(service?.DurationMinutes ?? 60);
             TempData["SuccessMessage"] = $"Created time slot: {startTime.ToString("HH:mm")} - {endTime.ToString("HH:mm")} for {service?.Title}.";
         }
-        catch
+        catch (Exception ex)
         {
-            TempData["ErrorMessage"] = "Service not found.";
+            var innerMsg = ex.InnerException?.Message ?? "No inner exception";
+            TempData["ErrorMessage"] = "Service not found. Error: " + ex.Message + " | Inner: " + innerMsg;
         }
 
         return RedirectToAction(nameof(Schedule));
@@ -113,5 +114,27 @@ public class MyOfficeController : Controller
         }
 
         return RedirectToAction(nameof(Schedule));
+    }
+
+    // GET: /MyOffice/ScheduleDetails/{id}
+    public async Task<IActionResult> ScheduleDetails(Guid id)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Get the booking details - only allow providers to view their own bookings
+        var (upcomingBookings, pastBookings, _) = await _bookingService.GetProviderScheduleAsync(user.Id);
+        var allBookings = upcomingBookings.Concat(pastBookings);
+        var booking = allBookings.FirstOrDefault(b => b.Id == id);
+
+        if (booking == null)
+        {
+            return NotFound("Booking not found or you don't have access to it.");
+        }
+
+        return View(booking);
     }
 }

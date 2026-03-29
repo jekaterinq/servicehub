@@ -112,10 +112,26 @@ namespace WebApp.Areas.Identity.Pages.Account
             if (ModelState.IsValid)
             {
                 // Try to find user by email first, then by username - login with either
-                var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user == null)
+                // Using UserManager which is properly configured for ASP.NET Identity
+                AppUser user = null;
+                
+                try
                 {
-                    user = await _userManager.FindByNameAsync(Input.Email);
+                    // First try by email
+                    user = await _userManager.FindByEmailAsync(Input.Email);
+                    
+                    // If not found by email, try by username
+                    if (user == null)
+                    {
+                        user = await _userManager.FindByNameAsync(Input.Email);
+                    }
+                }
+                catch (InvalidOperationException ex)
+                {
+                    // Handle case where multiple users are found
+                    _logger.LogError(ex, "Error finding user by email or username");
+                    ModelState.AddModelError(string.Empty, "System error: multiple accounts found. Please contact support.");
+                    return Page();
                 }
                 
                 if (user != null)

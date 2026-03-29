@@ -1,4 +1,5 @@
 ﻿using App.DAL.EF;
+using Contracts.DAL;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,13 +10,13 @@ namespace WebApp.Areas.Root.Controllers;
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
-    private readonly AppDbContext _context;
+    private readonly IUnitOfWork _uow;
 
 
-    public HomeController(ILogger<HomeController> logger, AppDbContext context)
+    public HomeController(ILogger<HomeController> logger, IUnitOfWork uow)
     {
         _logger = logger;
-        _context = context;
+        _uow = uow;
     }
 
     public IActionResult Index()

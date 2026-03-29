@@ -2,49 +2,52 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
 using App.Domain;
 using App.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
+using Contracts.DAL;
+using Contracts.DAL.Repositories;
 
 namespace App.BLL.Services;
 
 public class BookingService
 {
-    private readonly AppDbContext _context;
+    private readonly IUnitOfWork _uow;
 
-    public BookingService(AppDbContext context)
+    public BookingService(IUnitOfWork uow)
     {
-        _context = context;
+        _uow = uow;
     }
 
     public async Task<Service?> GetServiceWithSlotsAsync(Guid serviceId)
     {
-        return await _context.Services
-            .Include(s => s.Category)
-            .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-            .Include(s => s.AvailabilitySlots)
-                .ThenInclude(availabilitySlot => availabilitySlot.Bookings!)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var services = await _uow.Services.GetAllAsync(
+            s => s.Category!,
+            s => s.Provider!,
+            s => s.AvailabilitySlots!);
+        
+        return services.FirstOrDefault(s => s.Id == serviceId);
     }
 
     public async Task<Service?> GetServiceForCreateAsync(Guid serviceId)
     {
-        return await _context.Services
-            .Include(s => s.Category)
-            .Include(s => s.Provider!)
-                .ThenInclude(u => u.Profile)
-            .Include(s => s.AvailabilitySlots)
-                .ThenInclude(availabilitySlot => availabilitySlot.Bookings!)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var services = await _uow.Services.GetAllAsync(
+            s => s.Category!,
+            s => s.Provider!,
+            s => s.AvailabilitySlots!);
+        
+        return services.FirstOrDefault(s => s.Id == serviceId);
     }
 
     public static List<AvailabilitySlot> GetAvailableSlots(Service service)
     {
+        if (service.AvailabilitySlots == null)
+        {
+            return new List<AvailabilitySlot>();
+        }
+        
         return service.AvailabilitySlots
             .Where(s => s.IsAvailable && s.StartTime > DateTime.Now)
-            .Where(s => !s.Bookings!.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider))
+            .Where(s => s.Bookings == null || !s.Bookings.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider))
             .OrderBy(s => s.StartTime)
             .ToList();
     }
@@ -59,9 +62,11 @@ public class BookingService
 
     public async Task<AvailabilitySlot?> GetSlotWithBookingsAsync(Guid slotId, Guid serviceId)
     {
-        return await _context.AvailabilitySlots
-            .Include(s => s.Bookings)
-            .FirstOrDefaultAsync(s => s.Id == slotId && s.ServiceId == serviceId);
+        var services = await _uow.Services.GetAllAsync(
+            s => s.AvailabilitySlots!);
+        
+        var service = services.FirstOrDefault(s => s.Id == serviceId);
+        return service?.AvailabilitySlots.FirstOrDefault(slot => slot.Id == slotId);
     }
 
     public async Task<Booking> CreateBookingAsync(Guid serviceId, Guid providerId, Guid clientId, AvailabilitySlot selectedSlot, decimal totalPrice)
@@ -81,8 +86,8 @@ public class BookingService
         // Mark slot as unavailable
         selectedSlot.IsAvailable = false;
 
-        _context.Bookings.Add(booking);
-        await _context.SaveChangesAsync();
+        await _uow.Bookings.AddAsync(booking);
+        await _uow.SaveChangesAsync();
 
         return booking;
     }
@@ -92,317 +97,350 @@ public class BookingService
         var now = DateTime.UtcNow;
 
         // Auto-complete bookings that have passed their end time and are paid
-        var paidBookingsToComplete = await _context.Bookings
-            .Where(b => b.ClientId == clientId
-                && b.Status == BookingStatus.Paid
-                && b.ScheduledAt.AddMinutes(b.Service!.DurationMinutes) < now)
-            .ToListAsync();
-
-        foreach (var booking in paidBookingsToComplete)
+        var allBookings = await _uow.Bookings.FindAsync(b => b.ClientId == clientId, b => b.Service!);
+        var bookingsList = allBookings.ToList();
+        
+        foreach (var booking in bookingsList.Where(b => 
+            b.Status == BookingStatus.Paid && 
+            b.ScheduledAt.AddMinutes(b.Service!.DurationMinutes) < now))
         {
             booking.Status = BookingStatus.Completed;
-            booking.CompletedAt = now;
         }
 
-        if (paidBookingsToComplete.Any())
+        var paidBookings = bookingsList.Where(b => b.Status == BookingStatus.Paid).ToList();
+        if (paidBookings.Any())
         {
-            await _context.SaveChangesAsync();
+            await _uow.SaveChangesAsync();
         }
 
-        // Get all bookings from last 6 months
-        var sixMonthsAgo = now.AddMonths(-6);
-        var allBookings = await _context.Bookings
-            .Include(b => b.Service)
-                .ThenInclude(s => s!.Category)
-            .Include(b => b.Provider)
-                .ThenInclude(u => u!.Profile)
-            .Where(b => b.ClientId == clientId && b.ScheduledAt >= sixMonthsAgo)
-            .OrderByDescending(b => b.ScheduledAt)
-            .ToListAsync();
+        var upcoming = bookingsList
+            .Where(b => b.ScheduledAt > now && 
+                   b.Status != BookingStatus.CancelledByClient && 
+                   b.Status != BookingStatus.CancelledByProvider)
+            .OrderBy(b => b.ScheduledAt);
 
-        // Split into upcoming and past
-        var upcomingBookings = allBookings
-            .Where(b => b.ScheduledAt >= now)
-            .OrderBy(b => b.ScheduledAt)
-            .AsEnumerable();
+        var past = bookingsList
+            .Where(b => b.ScheduledAt <= now || 
+                   b.Status == BookingStatus.CancelledByClient || 
+                   b.Status == BookingStatus.CancelledByProvider)
+            .OrderByDescending(b => b.ScheduledAt);
 
-        var pastBookings = allBookings
-            .Where(b => b.ScheduledAt < now)
-            .OrderByDescending(b => b.ScheduledAt)
-            .AsEnumerable();
-
-        return (upcomingBookings, pastBookings);
+        return (upcoming, past);
     }
 
-    public async Task<Booking?> GetBookingDetailsAsync(Guid id, Guid userId)
+    public async Task<Booking?> GetBookingWithDetailsAsync(Guid bookingId, Guid userId)
     {
-        return await _context.Bookings
-            .Include(b => b.Service)
-                .ThenInclude(s => s!.Category)
-            .Include(b => b.Service)
-                .ThenInclude(s => s!.Reviews)
-                    .ThenInclude(r => r.Client)
-            .Include(b => b.Provider)
-                .ThenInclude(u => u!.Profile)
-            .Include(b => b.AvailabilitySlot)
-            .FirstOrDefaultAsync(b => b.Id == id && (b.ClientId == userId || b.ProviderId == userId));
+        var bookings = await _uow.Bookings.FindAsync(b => b.Id == bookingId && b.ClientId == userId);
+        return bookings.FirstOrDefault();
     }
 
-    public async Task<bool> ClientCancelAsync(Guid id, Guid clientId)
+    public async Task<bool> CancelBookingAsync(Guid bookingId, Guid userId, bool asProvider = false)
     {
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ClientId == clientId);
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null) return false;
 
-        if (booking == null)
+        BookingStatus newStatus;
+        if (asProvider)
         {
-            return false;
+            if (booking.ProviderId != userId) return false;
+            newStatus = BookingStatus.CancelledByProvider;
+        }
+        else
+        {
+            if (booking.ClientId != userId) return false;
+            newStatus = BookingStatus.CancelledByClient;
         }
 
-        if (booking.Status != BookingStatus.Pending)
+        // Make the slot available again
+        if (booking.AvailabilitySlotId.HasValue)
         {
-            return false;
-        }
-
-        // Re-release the availability slot
-        if (booking.AvailabilitySlotId != null)
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "UPDATE \"AvailabilitySlots\" SET \"IsAvailable\" = {0} WHERE \"Id\" = {1}",
-                true,
-                booking.AvailabilitySlotId!);
+            var slot = await _uow.AvailabilitySlots.GetByIdAsync(booking.AvailabilitySlotId.Value);
+            if (slot != null)
+            {
+                slot.IsAvailable = true;
+                _uow.AvailabilitySlots.Update(slot);
+            }
         }
 
         // Use direct SQL update
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"CancelledAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.CancelledByClient,
-                DateTime.UtcNow,
-                id);
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)newStatus,
+            bookingId);
 
-        return rowsAffected > 0;
+        return true;
     }
 
-    public async Task<bool> PayAsync(Guid id, Guid clientId)
+    public async Task<bool> ConfirmBookingAsync(Guid bookingId, Guid providerId)
     {
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ClientId == clientId);
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null || booking.ProviderId != providerId) return false;
 
-        if (booking == null)
-        {
-            return false;
-        }
+        // Use direct SQL update
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.ConfirmedByProvider,
+            bookingId);
 
-        if (booking.Status != BookingStatus.ConfirmedByProvider)
-        {
-            return false;
-        }
-
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"PaidAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.Paid,
-                DateTime.UtcNow,
-                id);
-
-        return rowsAffected > 0;
+        return true;
     }
 
-    public async Task<bool> ProviderCancelAsync(Guid id, Guid providerId)
+    public async Task<bool> MarkAsPaidAsync(Guid bookingId, Guid clientId)
     {
-        var booking = await _context.Bookings
-            .Include(b => b.AvailabilitySlot)
-            .FirstOrDefaultAsync(b => b.Id == id && b.ProviderId == providerId);
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null || booking.ClientId != clientId) return false;
 
-        if (booking == null)
-        {
-            return false;
-        }
+        // Use direct SQL update
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.Paid,
+            bookingId);
 
-        if (booking.Status != BookingStatus.Pending && booking.Status != BookingStatus.ConfirmedByProvider)
-        {
-            return false;
-        }
-
-        // Re-release the availability slot
-        if (booking.AvailabilitySlotId != null)
-        {
-            await _context.Database.ExecuteSqlRawAsync(
-                "UPDATE \"AvailabilitySlots\" SET \"IsAvailable\" = {0} WHERE \"Id\" = {1}",
-                true,
-                booking.AvailabilitySlotId!);
-        }
-
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"CancelledAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.CancelledByProvider,
-                DateTime.UtcNow,
-                id);
-
-        return rowsAffected > 0;
+        return true;
     }
 
-    public async Task<bool> ProviderConfirmAsync(Guid id, Guid providerId)
+    // Provider: Get services owned by the provider
+    #pragma warning disable CS8603
+    public async Task<IEnumerable<Service>> GetProviderServicesAsync(Guid providerId)
     {
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ProviderId == providerId);
-
-        if (booking == null)
-        {
-            return false;
-        }
-
-        if (booking.Status != BookingStatus.Pending)
-        {
-            return false;
-        }
-
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
-                (int)BookingStatus.ConfirmedByProvider,
-                id);
-
-        return rowsAffected > 0;
+        var services = await _uow.Services.GetAllAsync(s => s.Category!);
+        return services.Where(s => s.ProviderId == providerId).ToList();
     }
+    #pragma warning restore CS8603
 
-    public async Task<bool> ProviderCompleteAsync(Guid id, Guid providerId)
-    {
-        var booking = await _context.Bookings
-            .FirstOrDefaultAsync(b => b.Id == id && b.ProviderId == providerId);
-
-        if (booking == null)
-        {
-            return false;
-        }
-
-        if (booking.Status != BookingStatus.Paid)
-        {
-            return false;
-        }
-
-        var rowsAffected = await _context.Database
-            .ExecuteSqlRawAsync(
-                "UPDATE \"Bookings\" SET \"Status\" = {0}, \"CompletedAt\" = {1} WHERE \"Id\" = {2}",
-                (int)BookingStatus.Completed,
-                DateTime.UtcNow,
-                id);
-
-        return rowsAffected > 0;
-    }
-
-    // Provider methods for schedule view
-    public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past, IEnumerable<AvailabilitySlot> Slots)> 
-        GetProviderScheduleAsync(Guid providerId)
+    // Provider: Get schedule with upcoming/past bookings and availability slots
+    #pragma warning disable CS8603
+    public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past, IEnumerable<AvailabilitySlot> Slots)> GetProviderScheduleAsync(Guid providerId)
     {
         var now = DateTime.UtcNow;
 
-        // Auto-complete bookings that have passed their end time and are paid
-        var paidBookingsToComplete = await _context.Bookings
-            .Include(b => b.Service)
-            .Where(b => b.ProviderId == providerId
-                && b.Status == BookingStatus.Paid
-                && b.ScheduledAt.AddMinutes(b.Service!.DurationMinutes) < now)
-            .ToListAsync();
+        // Get bookings for this provider's services
+        var allBookings = await _uow.Bookings.GetAllAsync(
+            b => b.Service!,
+            b => b.Client!.Profile,
+            b => b.AvailabilitySlot!);
+            
+        var bookingsList = allBookings.Where(b => b.Service!.ProviderId == providerId).ToList();
 
-        foreach (var booking in paidBookingsToComplete)
+        // Auto-complete bookings
+        foreach (var booking in bookingsList.Where(b => 
+            b.Status == BookingStatus.Paid && 
+            b.ScheduledAt.AddMinutes(b.Service!.DurationMinutes) < now))
         {
             booking.Status = BookingStatus.Completed;
-            booking.CompletedAt = now;
         }
 
-        if (paidBookingsToComplete.Any())
+        var paidBookings = bookingsList.Where(b => b.Status == BookingStatus.Paid).ToList();
+        if (paidBookings.Any())
         {
-            await _context.SaveChangesAsync();
+            await _uow.SaveChangesAsync();
         }
 
-        var upcomingBookings = await _context.Bookings
-            .Include(b => b.Service)
-            .Include(b => b.Client)
-            .Where(b => b.ProviderId == providerId && b.ScheduledAt >= now)
-            .Where(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider && b.Status != BookingStatus.Completed)
-            .OrderBy(b => b.ScheduledAt)
-            .ToListAsync();
+        var upcoming = bookingsList
+            .Where(b => b.ScheduledAt > now && 
+                   b.Status != BookingStatus.CancelledByClient && 
+                   b.Status != BookingStatus.CancelledByProvider)
+            .OrderBy(b => b.ScheduledAt);
 
-        // Get past bookings (last 6 months)
-        var sixMonthsAgo = now.AddMonths(-6);
-        var pastBookings = await _context.Bookings
-            .Include(b => b.Service)
-            .Include(b => b.Client)
-            .Where(b => b.ProviderId == providerId && b.ScheduledAt >= sixMonthsAgo)
-            .Where(b => b.Status == BookingStatus.Completed || b.Status == BookingStatus.CancelledByClient || b.Status == BookingStatus.CancelledByProvider)
-            .OrderByDescending(b => b.ScheduledAt)
-            .Take(50)
-            .ToListAsync();
+        var past = bookingsList
+            .Where(b => b.ScheduledAt <= now || 
+                   b.Status == BookingStatus.CancelledByClient || 
+                   b.Status == BookingStatus.CancelledByProvider)
+            .OrderByDescending(b => b.ScheduledAt);
 
-        // Get availability slots for the next 30 days
-        var startDate = DateTime.UtcNow.Date;
-        var endDate = startDate.AddDays(30);
-
-        var availabilitySlots = await _context.AvailabilitySlots
-            .Include(s => s.Service)
-            .Include(s => s.Bookings)
-            .Where(s => s.ProviderId == providerId && s.StartTime >= startDate && s.StartTime <= endDate)
+        // Get booked slot IDs from all bookings (not cancelled)
+        var bookedSlotIds = allBookings
+            .Where(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider)
+            .Select(b => b.AvailabilitySlotId)
+            .Where(id => id != null)
+            .ToHashSet();
+        
+        var services = await _uow.Services.GetAllAsync(s => s.AvailabilitySlots!);
+        var providerServices = services.Where(s => s.ProviderId == providerId).ToList();
+        var slots = providerServices
+            .SelectMany(s => s.AvailabilitySlots!)
+            .Where(s => s.IsAvailable && s.StartTime > now && !bookedSlotIds.Contains(s.Id))
             .OrderBy(s => s.StartTime)
-            .ToListAsync();
+            .ToList();
 
-        // Update IsAvailable based on bookings
-        foreach (var slot in availabilitySlots)
-        {
-            slot.IsAvailable = !slot.Bookings.Any(b => b.Status != BookingStatus.CancelledByClient && b.Status != BookingStatus.CancelledByProvider);
-        }
-
-        return (upcomingBookings, pastBookings, availabilitySlots);
+        return (upcoming, past, slots);
     }
+    #pragma warning restore CS8603
 
-    public async Task<IEnumerable<Service>> GetProviderServicesAsync(Guid providerId)
+    // Provider: Create availability slot for a service
+    public async Task<AvailabilitySlot> CreateAvailabilitySlotAsync(Guid serviceId, Guid providerId, DateTime startTime, string? notes)
     {
-        return await _context.Services
-            .Where(s => s.ProviderId == providerId && s.IsActive)
-            .ToListAsync();
-    }
-
-    public async Task<AvailabilitySlot> CreateAvailabilitySlotAsync(Guid serviceId, Guid providerId, DateTime startTime, string notes)
-    {
-        var service = await _context.Services
-            .FirstOrDefaultAsync(s => s.Id == serviceId && s.ProviderId == providerId);
-
+        // Use FirstOrDefaultAsync to get a tracked entity
+        var service = await _uow.Services.FirstOrDefaultAsync(
+            s => s.Id == serviceId && s.ProviderId == providerId);
+        
         if (service == null)
         {
-            throw new InvalidOperationException("Service not found.");
+            throw new InvalidOperationException("Service not found or access denied");
         }
-
-        var endTime = startTime.AddMinutes(service.DurationMinutes);
 
         var slot = new AvailabilitySlot
         {
+            Id = Guid.NewGuid(),
             ServiceId = serviceId,
             ProviderId = providerId,
             StartTime = startTime,
-            EndTime = endTime,
-            Notes = notes ?? string.Empty,
-            IsAvailable = true
+            EndTime = startTime.AddMinutes(service.DurationMinutes),
+            IsAvailable = true,
+            Notes = notes ?? string.Empty
         };
 
-        _context.AvailabilitySlots.Add(slot);
-        await _context.SaveChangesAsync();
-
+        await _uow.AvailabilitySlots.AddAsync(slot);
+        await _uow.SaveChangesAsync();
+        
         return slot;
     }
 
+    // Provider: Delete availability slot
     public async Task<bool> DeleteAvailabilitySlotAsync(Guid slotId, Guid providerId)
     {
-        var slot = await _context.AvailabilitySlots
-            .FirstOrDefaultAsync(s => s.Id == slotId && s.ProviderId == providerId);
+        var services = await _uow.Services.GetAllAsync(s => s.AvailabilitySlots!);
+        var providerServices = services.Where(s => s.ProviderId == providerId).ToList();
+        var serviceIds = providerServices.Select(s => s.Id).ToList();
 
-        if (slot == null)
+        var slots = await _uow.AvailabilitySlots.FindAsync(s => s.Id == slotId && serviceIds.Contains(s.ServiceId));
+        var slot = slots.FirstOrDefault();
+
+        if (slot == null) return false;
+
+        _uow.AvailabilitySlots.Remove(slot);
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    // Get booking details for client
+    #pragma warning disable CS8603
+    public async Task<Booking?> GetBookingDetailsAsync(Guid bookingId, Guid clientId)
+    {
+        var bookings = await _uow.Bookings.GetAllAsync(
+            b => b.Service!,
+            b => b.Service!.Category,
+            b => b.Provider!.Profile,
+            b => b.Client!.Profile,
+            b => b.AvailabilitySlot!);
+        
+        return bookings.FirstOrDefault(b => b.Id == bookingId && b.ClientId == clientId);
+    }
+    #pragma warning restore CS8603
+
+    // Client cancels their booking
+    public async Task<bool> ClientCancelAsync(Guid bookingId, Guid clientId)
+    {
+        // Verify booking belongs to client
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null || booking.ClientId != clientId) return false;
+
+        // Make the slot available again before cancelling
+        if (booking.AvailabilitySlotId.HasValue)
         {
-            return false;
+            var slot = await _uow.AvailabilitySlots.GetByIdAsync(booking.AvailabilitySlotId.Value);
+            if (slot != null)
+            {
+                slot.IsAvailable = true;
+                _uow.AvailabilitySlots.Update(slot);
+            }
         }
 
-        _context.AvailabilitySlots.Remove(slot);
-        await _context.SaveChangesAsync();
+        // Use direct SQL update
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.CancelledByClient,
+            bookingId);
+
+        return true;
+    }
+
+    // Client makes payment (simulated)
+    public async Task<bool> PayAsync(Guid bookingId, Guid clientId)
+    {
+        // Verify booking belongs to client
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null || booking.ClientId != clientId) return false;
+
+        // Use direct SQL update
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.Paid,
+            bookingId);
+
+        return true;
+    }
+
+    // Provider cancels booking
+    public async Task<bool> ProviderCancelAsync(Guid bookingId, Guid providerId)
+    {
+        // Verify booking exists and belongs to this provider
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null) return false;
+
+        // Load Service to check provider ownership
+        var service = await _uow.Services.GetByIdAsync(booking.ServiceId);
+        if (service == null || service.ProviderId != providerId) return false;
+
+        // Make the slot available again
+        if (booking.AvailabilitySlotId.HasValue)
+        {
+            var slot = await _uow.AvailabilitySlots.GetByIdAsync(booking.AvailabilitySlotId.Value);
+            if (slot != null)
+            {
+                slot.IsAvailable = true;
+                _uow.AvailabilitySlots.Update(slot);
+            }
+        }
+
+        // Use direct SQL update
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.CancelledByProvider,
+            bookingId);
+
+        return true;
+    }
+
+    // Provider confirms booking
+    public async Task<bool> ProviderConfirmAsync(Guid bookingId, Guid providerId)
+    {
+        // First verify the booking exists and belongs to this provider
+        // Use FindAsync which returns tracked entity
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null) return false;
+
+        // Load Service to check provider ownership
+        var service = await _uow.Services.GetByIdAsync(booking.ServiceId);
+        if (service == null || service.ProviderId != providerId) return false;
+
+        // Use direct SQL update to bypass any EF tracking issues
+        // Using quoted identifiers for PostgreSQL (case-sensitive)
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.ConfirmedByProvider,
+            bookingId);
+        
+        return true;
+    }
+
+    // Provider marks booking as completed
+    public async Task<bool> ProviderCompleteAsync(Guid bookingId, Guid providerId)
+    {
+        // Verify booking exists
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null) return false;
+
+        // Load Service to check provider ownership
+        var service = await _uow.Services.GetByIdAsync(booking.ServiceId);
+        if (service == null || service.ProviderId != providerId) return false;
+        if (booking.Status != BookingStatus.Paid) return false;
+
+        // Use direct SQL update
+        await _uow.Bookings.ExecuteSqlRawAsync(
+            "UPDATE \"Bookings\" SET \"Status\" = {0} WHERE \"Id\" = {1}",
+            (int)BookingStatus.Completed,
+            bookingId);
 
         return true;
     }

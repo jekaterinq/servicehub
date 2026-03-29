@@ -2,39 +2,52 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using App.DAL.EF;
 using App.Domain;
 using App.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
+using Contracts.DAL;
+using Contracts.DAL.Repositories;
 
 namespace App.BLL.Services;
 
 public class ReviewService
 {
-    private readonly AppDbContext _context;
+    private readonly IUnitOfWork _uow;
 
-    public ReviewService(AppDbContext context)
+    public ReviewService(IUnitOfWork uow)
     {
-        _context = context;
+        _uow = uow;
     }
 
+    #pragma warning disable CS8603
     public async Task<Service?> GetServiceWithProviderAsync(Guid serviceId)
     {
-        return await _context.Services
-            .Include(s => s.Provider!)
-                .ThenInclude(p => p.Profile)
-            .FirstOrDefaultAsync(s => s.Id == serviceId);
+        var services = await _uow.Services.GetAllAsync(
+            s => s.Provider!.Profile);
+        
+        foreach (var s in services)
+        {
+            if (s.Id == serviceId)
+            {
+                return s;
+            }
+        }
+        return null;
     }
 
     public async Task<IEnumerable<Review>> GetServiceReviewsAsync(Guid serviceId)
     {
-        return await _context.Reviews
-            .Include(r => r.Client!)
-                .ThenInclude(c => c.Profile)
-            .Where(r => r.ServiceId == serviceId)
-            .OrderByDescending(r => r.CreatedAt)
-            .ToListAsync();
+        var reviews = await _uow.Reviews.FindAsync(
+            r => r.ServiceId == serviceId,
+            r => r.Client!.Profile);
+            
+        List<Review> result = new List<Review>();
+        foreach (var r in reviews.OrderByDescending(r => r.CreatedAt))
+        {
+            result.Add(r);
+        }
+        return result;
     }
+    #pragma warning restore CS8603
 
     public static (double Average, int[] Distribution) CalculateRatingStats(IEnumerable<Review> reviews)
     {
@@ -53,24 +66,33 @@ public class ReviewService
         return (Math.Round(averageRating, 1), ratingDistribution);
     }
 
-    public async Task<Review?> GetExistingReviewAsync(Guid serviceId, string userId)
+    public async Task<Review?> GetExistingReviewAsync(Guid serviceId, string clientId)
     {
-        return await _context.Reviews
-            .FirstOrDefaultAsync(r => r.ServiceId == serviceId && r.ClientId.ToString() == userId);
+        if (!Guid.TryParse(clientId, out var clientGuid))
+        {
+            return null;
+        }
+        var reviews = await _uow.Reviews.FindAsync(r => r.ServiceId == serviceId && r.ClientId == clientGuid);
+        return reviews.FirstOrDefault();
     }
 
-    public async Task<bool> HasCompletedBookingAsync(Guid serviceId, string userId)
+    public async Task<bool> HasCompletedBookingAsync(Guid serviceId, string clientId)
     {
-        return await _context.Bookings
-            .AnyAsync(b => b.ServiceId == serviceId
-                && b.ClientId.ToString() == userId
-                && b.Status == BookingStatus.Completed);
+        if (!Guid.TryParse(clientId, out var clientGuid))
+        {
+            return false;
+        }
+        var bookings = await _uow.Bookings.FindAsync(b => 
+            b.ServiceId == serviceId && 
+            b.ClientId == clientGuid && 
+            b.Status == BookingStatus.Completed);
+        return bookings.Any();
     }
 
     public async Task<Review> CreateReviewAsync(Review review)
     {
-        _context.Reviews.Add(review);
-        await _context.SaveChangesAsync();
+        await _uow.Reviews.AddAsync(review);
+        await _uow.SaveChangesAsync();
         return review;
     }
 }
