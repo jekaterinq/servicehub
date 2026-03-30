@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace App.Domain;
 
 public class AvailabilitySlot : BaseEntity
@@ -16,7 +18,8 @@ public class AvailabilitySlot : BaseEntity
 
     public Identity.AppUser? Provider { get; set; }
 
-    public string Notes { get; set; } = default!;
+    [MaxLength(200)]
+    public string? Notes { get; set; } = default!;
 
     public ICollection<Booking> Bookings { get; set; } = default!;
 }

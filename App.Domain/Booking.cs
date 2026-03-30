@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using App.Domain.Enums;
 using App.Domain.Identity;
 
@@ -38,6 +39,9 @@ public class Booking : BaseEntity
     public Guid? AvailabilitySlotId { get; set; }
 
     public AvailabilitySlot? AvailabilitySlot { get; set; }
+
+    [MaxLength(1000)]
+    public string Note { get; set; } = string.Empty;
 
     public ICollection<Review> Reviews { get; set; } = default!;
 }

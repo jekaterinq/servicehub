@@ -52,7 +52,7 @@ public class BookingController : Controller
     // POST: /Booking/Create/{serviceId}
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Guid serviceId, Guid? slotId, DateTime? selectedDateTime)
+    public async Task<IActionResult> Create(Guid serviceId, Guid? slotId, DateTime? selectedDateTime, string? note)
     {
         var service = await _bookingService.GetServiceForCreateAsync(serviceId);
 
@@ -121,7 +121,8 @@ public class BookingController : Controller
             service.ProviderId, 
             currentUser.Id, 
             selectedSlot, 
-            service.Price);
+            service.Price,
+            note);
 
         TempData["SuccessMessage"] = "Booking created successfully! The provider will confirm your appointment.";
         return RedirectToAction(nameof(MyBookings));

@@ -7,7 +7,7 @@ public class Review : BaseEntity
 {
     public int Rating { get; set; }
 
-    [MaxLength(100)]
+    [MaxLength(500)]
     public string? Comment { get; set; }
 
     public new DateTime CreatedAt { get; set; } = DateTime.UtcNow;

@@ -18,11 +18,13 @@ public class BookingService
         _uow = uow;
     }
 
+    #pragma warning disable CS8603
     public async Task<Service?> GetServiceWithSlotsAsync(Guid serviceId)
     {
         var services = await _uow.Services.GetAllAsync(
             s => s.Category!,
             s => s.Provider!,
+            s => s.Provider!.Profile,
             s => s.AvailabilitySlots!);
         
         return services.FirstOrDefault(s => s.Id == serviceId);
@@ -33,10 +35,12 @@ public class BookingService
         var services = await _uow.Services.GetAllAsync(
             s => s.Category!,
             s => s.Provider!,
+            s => s.Provider!.Profile,
             s => s.AvailabilitySlots!);
         
         return services.FirstOrDefault(s => s.Id == serviceId);
     }
+    #pragma warning restore CS8603
 
     public static List<AvailabilitySlot> GetAvailableSlots(Service service)
     {
@@ -69,7 +73,7 @@ public class BookingService
         return service?.AvailabilitySlots.FirstOrDefault(slot => slot.Id == slotId);
     }
 
-    public async Task<Booking> CreateBookingAsync(Guid serviceId, Guid providerId, Guid clientId, AvailabilitySlot selectedSlot, decimal totalPrice)
+    public async Task<Booking> CreateBookingAsync(Guid serviceId, Guid providerId, Guid clientId, AvailabilitySlot selectedSlot, decimal totalPrice, string? note = null)
     {
         var booking = new Booking
         {
@@ -80,7 +84,8 @@ public class BookingService
             AvailabilitySlotId = selectedSlot.Id,
             ScheduledAt = selectedSlot.StartTime,
             TotalPrice = totalPrice,
-            Status = BookingStatus.Pending
+            Status = BookingStatus.Pending,
+            Note = note ?? string.Empty
         };
 
         // Mark slot as unavailable
@@ -128,11 +133,19 @@ public class BookingService
         return (upcoming, past);
     }
 
+    #pragma warning disable CS8603
     public async Task<Booking?> GetBookingWithDetailsAsync(Guid bookingId, Guid userId)
     {
-        var bookings = await _uow.Bookings.FindAsync(b => b.Id == bookingId && b.ClientId == userId);
+        var bookings = await _uow.Bookings.FindAsync(
+            b => b.Id == bookingId && b.ClientId == userId,
+            b => b.Service!,
+            b => b.Service!.Category!,
+            b => b.Provider!,
+            b => b.Provider!.Profile,
+            b => b.AvailabilitySlot!);
         return bookings.FirstOrDefault();
     }
+    #pragma warning restore CS8603
 
     public async Task<bool> CancelBookingAsync(Guid bookingId, Guid userId, bool asProvider = false)
     {

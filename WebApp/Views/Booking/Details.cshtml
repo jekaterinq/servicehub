@@ -43,6 +43,22 @@
 
                     <hr />
 
+                    @if (!string.IsNullOrEmpty(Model.Note))
+                    {
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Client Note</h6>
+                            <p class="mb-0 bg-light p-3 rounded">@Model.Note</p>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.AvailabilitySlot?.Notes))
+                    {
+                        <div class="mb-4">
+                            <h6 class="text-muted mb-2">Provider Note</h6>
+                            <p class="mb-0 bg-info bg-opacity-10 p-3 rounded">@Model.AvailabilitySlot.Notes</p>
+                        </div>
+                    }
+
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <h6 class="text-muted mb-2">Date & Time</h6>
@@ -72,6 +88,10 @@
                                                 ? "Service Provider" 
                                                 : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
                                         </strong>
+                                        @if (!string.IsNullOrEmpty(Model.Provider.Profile.Description))
+                                        {
+                                            <p class="mb-0 small text-muted">@Model.Provider.Profile.Description</p>
+                                        }
                                     </div>
                                 </div>
                             }
