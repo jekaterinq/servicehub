@@ -39,4 +39,10 @@ public class ServiceViewModel
     public List<SelectListItem> Categories { get; set; } = new();
     
     public string? CategoryName { get; set; }
+    
+    [MaxLength(200)]
+    [Display(Name = "Tags")]
+    public string? Tags { get; set; }
+    
+    public List<string> TagsList { get; set; } = new();
 }

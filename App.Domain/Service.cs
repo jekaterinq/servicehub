@@ -33,4 +33,6 @@ public class Service : BaseEntity
     public ICollection<Booking> Bookings { get; set; } = default!;
     
     public ICollection<Review> Reviews { get; set; } = default!;
+    
+    public ICollection<ServiceTag> ServiceTags { get; set; } = default!;
 }

@@ -52,6 +52,19 @@
                     
                     <h5>Description</h5>
                     <p class="card-text">@Model.Description</p>
+                    
+                    @if (Model.ServiceTags != null && Model.ServiceTags.Any())
+                    {
+                        <div class="mt-4">
+                            <h5>Tags</h5>
+                            <div>
+                                @foreach (var st in Model.ServiceTags.Where(st => st.Tag != null))
+                                {
+                                    <span class="badge bg-info me-2 mb-2" style="font-size: 14px;">#@st.Tag!.Title</span>
+                                }
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
             

@@ -15,6 +15,8 @@ public interface IUnitOfWork
     IRepository<Review> Reviews { get; }
     IRepository<Profile> Profiles { get; }
     IRepository<AppRefreshToken> RefreshTokens { get; }
+    IRepository<Tag> Tags { get; }
+    IRepository<ServiceTag> ServiceTags { get; }
     
     Task<int> SaveChangesAsync();
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);

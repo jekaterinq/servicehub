@@ -11,11 +11,13 @@ namespace WebApp.Controllers;
 public class AllServicesController : Controller
 {
     private readonly ServiceService _serviceService;
+    private readonly TagService _tagService;
     private readonly UserManager<App.Domain.Identity.AppUser> _userManager;
 
-    public AllServicesController(ServiceService serviceService, UserManager<App.Domain.Identity.AppUser> userManager)
+    public AllServicesController(ServiceService serviceService, TagService tagService, UserManager<App.Domain.Identity.AppUser> userManager)
     {
         _serviceService = serviceService;
+        _tagService = tagService;
         _userManager = userManager;
     }
 
@@ -31,12 +33,14 @@ public class AllServicesController : Controller
         decimal? minPrice = null,
         decimal? maxPrice = null,
         int? minDuration = null,
-        int? maxDuration = null)
+        int? maxDuration = null,
+        string? tag = null)
     {
         var (services, totalServices, totalPages) = await _serviceService.GetServicesAsync(
-            page, pageSize, search, categoryId, category, providerName, minPrice, maxPrice, minDuration, maxDuration);
+            page, pageSize, search, categoryId, category, providerName, minPrice, maxPrice, minDuration, maxDuration, tag);
 
         var categories = await _serviceService.GetCategoriesAsync();
+        var allTags = await _tagService.GetAllTagsAsync();
 
         // Adjust page if out of bounds
         if (page > totalPages && totalPages > 0) page = totalPages;
@@ -56,9 +60,11 @@ public class AllServicesController : Controller
         ViewData["MaxPrice"] = maxPrice;
         ViewData["MinDuration"] = minDuration;
         ViewData["MaxDuration"] = maxDuration;
+        ViewData["Tag"] = tag;
         
-        // Pass categories to view
+        // Pass categories and tags to view
         ViewData["Categories"] = categories;
+        ViewData["Tags"] = allTags;
 
         return View(services);
     }

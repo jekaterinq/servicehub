@@ -27,7 +27,8 @@ public class ServiceService
         decimal? minPrice = null,
         decimal? maxPrice = null,
         int? minDuration = null,
-        int? maxDuration = null)
+        int? maxDuration = null,
+        string? tag = null)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 30;
@@ -48,7 +49,29 @@ public class ServiceService
         var servicesWithIncludes = await _uow.Services.GetAllAsync(
             s => s.Category!,
             s => s.Provider!,
-            s => s.Provider!.Profile!);
+            s => s.Provider!.Profile!,
+            s => s.ServiceTags!);
+        
+        // Now load the Tags for each ServiceTag manually
+        var allTags = await _uow.Tags.GetAllAsync();
+        var tagDict = allTags.ToDictionary(t => t.Id);
+        
+        foreach (var service in servicesWithIncludes)
+        {
+            if (service.ServiceTags != null && service.ServiceTags.Count > 0)
+            {
+                var tagIds = service.ServiceTags.Select(st => st.TagId).ToList();
+                var serviceTagDict = tagDict.Where(kvp => tagIds.Contains(kvp.Key)).ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
+                
+                foreach (var st in service.ServiceTags)
+                {
+                    if (serviceTagDict.TryGetValue(st.TagId, out var tagItem))
+                    {
+                        st.Tag = tagItem;
+                    }
+                }
+            }
+        }
 
         var servicesQuery = servicesWithIncludes.Where(s => s.IsActive).AsQueryable();
 
@@ -101,6 +124,15 @@ public class ServiceService
             servicesQuery = servicesQuery.Where(s => s.DurationMinutes <= maxDuration.Value);
         }
 
+        // Apply tag filter
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            var tagLower = tag.ToLower();
+            var serviceTags = await _uow.ServiceTags.FindAsync(st => st.Tag!.Title!.ToLower() == tagLower);
+            var serviceIdsWithTag = serviceTags.Select(st => st.ServiceId).ToHashSet();
+            servicesQuery = servicesQuery.Where(s => serviceIdsWithTag.Contains(s.Id));
+        }
+
         // Get total count
         var totalServices = servicesQuery.Count();
 
@@ -129,8 +161,27 @@ public class ServiceService
             s => s.Category!,
             s => s.Provider!,
             s => s.Provider!.Profile!,
-            s => s.Reviews!);
+            s => s.Reviews!,
+            s => s.ServiceTags!);
         
-        return services.FirstOrDefault(s => s.Id == id);
+        var service = services.FirstOrDefault(s => s.Id == id);
+        
+        // Manually load Tag for each ServiceTag - the Repository doesn't support nested ThenInclude easily
+        if (service?.ServiceTags != null && service.ServiceTags.Count > 0)
+        {
+            var tagIds = service.ServiceTags.Select(st => st.TagId).ToList();
+            var allTags = await _uow.Tags.GetAllAsync();
+            var tagDict = allTags.Where(t => tagIds.Contains(t.Id)).ToDictionary(t => t.Id);
+            
+            foreach (var st in service.ServiceTags)
+            {
+                if (tagDict.TryGetValue(st.TagId, out var tag))
+                {
+                    st.Tag = tag;
+                }
+            }
+        }
+        
+        return service;
     }
 }

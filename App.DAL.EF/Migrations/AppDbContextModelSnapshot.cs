@@ -394,6 +394,37 @@ namespace App.DAL.EF.Migrations
                     b.ToTable("Services");
                 });
 
+            modelBuilder.Entity("App.Domain.ServiceTag", b =>
+                {
+                    b.Property<Guid>("ServiceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("TagId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ServiceId", "TagId");
+
+                    b.HasIndex("TagId");
+
+                    b.ToTable("ServiceTags");
+                });
+
+            modelBuilder.Entity("App.Domain.Tag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tags");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey", b =>
                 {
                     b.Property<int>("Id")
@@ -663,6 +694,25 @@ namespace App.DAL.EF.Migrations
                     b.Navigation("Provider");
                 });
 
+            modelBuilder.Entity("App.Domain.ServiceTag", b =>
+                {
+                    b.HasOne("App.Domain.Service", "Service")
+                        .WithMany("ServiceTags")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("App.Domain.Tag", "Tag")
+                        .WithMany("ServiceTags")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Service");
+
+                    b.Navigation("Tag");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("App.Domain.Identity.AppRole", null)
@@ -752,6 +802,13 @@ namespace App.DAL.EF.Migrations
                     b.Navigation("Bookings");
 
                     b.Navigation("Reviews");
+
+                    b.Navigation("ServiceTags");
+                });
+
+            modelBuilder.Entity("App.Domain.Tag", b =>
+                {
+                    b.Navigation("ServiceTags");
                 });
 #pragma warning restore 612, 618
         }

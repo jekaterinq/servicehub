@@ -15,11 +15,13 @@ public class MyServicesController : Controller
 {
     private readonly MyServicesService _myServicesService;
     private readonly UserManager<AppUser> _userManager;
+    private readonly TagService _tagService;
 
-    public MyServicesController(MyServicesService myServicesService, UserManager<AppUser> userManager)
+    public MyServicesController(MyServicesService myServicesService, UserManager<AppUser> userManager, TagService tagService)
     {
         _myServicesService = myServicesService;
         _userManager = userManager;
+        _tagService = tagService;
     }
 
     // GET: /MyServices
@@ -77,7 +79,7 @@ public class MyServicesController : Controller
             CategoryId = viewModel.CategoryId
         };
 
-        await _myServicesService.CreateServiceAsync(service);
+        await _myServicesService.CreateServiceAsync(service, viewModel.Tags, _tagService);
 
         TempData["SuccessMessage"] = "Service created successfully.";
         return RedirectToAction("Index", "MyServices");
@@ -104,6 +106,9 @@ public class MyServicesController : Controller
             return NotFound();
         }
 
+        // Load tags for the service
+        var tagsString = await _tagService.GetTagsStringForServiceAsync(service.Id);
+        
         var viewModel = new ServiceViewModel
         {
             Id = service.Id,
@@ -113,7 +118,8 @@ public class MyServicesController : Controller
             DurationMinutes = service.DurationMinutes,
             IsActive = service.IsActive,
             ProviderId = service.ProviderId,
-            CategoryId = service.CategoryId
+            CategoryId = service.CategoryId,
+            Tags = tagsString
         };
 
         viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
@@ -156,7 +162,7 @@ public class MyServicesController : Controller
         service.IsActive = viewModel.IsActive;
         service.CategoryId = viewModel.CategoryId;
 
-        await _myServicesService.UpdateServiceAsync(service);
+        await _myServicesService.UpdateServiceAsync(service, viewModel.Tags, _tagService);
 
         TempData["SuccessMessage"] = "Service updated successfully.";
         return RedirectToAction("Index", "MyServices");

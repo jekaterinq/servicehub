@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using App.Domain;
+using App.BLL.Services;
 using Contracts.DAL;
 using Contracts.DAL.Repositories;
 
@@ -35,17 +36,44 @@ public class MyServicesService
         return services.FirstOrDefault(s => s.Id == id && s.ProviderId == userId);
     }
 
-    public async Task<Service> CreateServiceAsync(Service service)
+    public async Task<Service> CreateServiceAsync(Service service, string? tagsText = null, TagService? tagService = null)
     {
         await _uow.Services.AddAsync(service);
         await _uow.SaveChangesAsync();
+        
+        // Process tags from the Tags field
+        if (tagService != null && !string.IsNullOrWhiteSpace(tagsText))
+        {
+            var serviceTags = await tagService.ProcessTagsAsync(tagsText, service.Id);
+            foreach (var st in serviceTags)
+            {
+                await _uow.ServiceTags.AddAsync(st);
+            }
+            await _uow.SaveChangesAsync();
+        }
+        
         return service;
     }
 
-    public async Task UpdateServiceAsync(Service service)
+    public async Task UpdateServiceAsync(Service service, string? tagsText = null, TagService? tagService = null)
     {
         _uow.Services.Update(service);
         await _uow.SaveChangesAsync();
+        
+        // Process tags from the Tags field
+        if (tagService != null && !string.IsNullOrWhiteSpace(tagsText))
+        {
+            // Remove existing tags
+            await tagService.RemoveAllTagsFromServiceAsync(service.Id);
+            
+            // Add new tags
+            var serviceTags = await tagService.ProcessTagsAsync(tagsText, service.Id);
+            foreach (var st in serviceTags)
+            {
+                await _uow.ServiceTags.AddAsync(st);
+            }
+            await _uow.SaveChangesAsync();
+        }
     }
 
     public async Task DeleteServiceAsync(Guid id, Guid userId)

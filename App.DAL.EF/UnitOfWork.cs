@@ -20,6 +20,8 @@ public class UnitOfWork : IUnitOfWork
     private IRepository<Review>? _reviews;
     private IRepository<Profile>? _profiles;
     private IRepository<AppRefreshToken>? _refreshTokens;
+    private IRepository<Tag>? _tags;
+    private IRepository<ServiceTag>? _serviceTags;
 
     public UnitOfWork(AppDbContext context)
     {
@@ -46,6 +48,12 @@ public class UnitOfWork : IUnitOfWork
 
     public IRepository<AppRefreshToken> RefreshTokens =>
         _refreshTokens ??= new Repository<AppRefreshToken>(_context);
+    
+    public IRepository<Tag> Tags =>
+        _tags ??= new Repository<Tag>(_context);
+    
+    public IRepository<ServiceTag> ServiceTags =>
+        _serviceTags ??= new Repository<ServiceTag>(_context);
 
     public async Task<int> SaveChangesAsync()
     {

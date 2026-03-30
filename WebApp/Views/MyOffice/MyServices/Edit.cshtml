@@ -69,6 +69,15 @@
                     <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
             </div>
+
+            <div class="mb-3">
+                <div class="form-group">
+                    <label asp-for="Tags" class="form-label"></label>
+                    <input asp-for="Tags" class="form-control" placeholder="Enter tags with # prefix, e.g., #cleaning #fast"/>
+                    <span asp-validation-for="Tags" class="text-danger"></span>
+                    <small class="form-text text-muted">Separate tags with spaces. Use # prefix for each tag (max 10 tags).</small>
+                </div>
+            </div>
             
 
             

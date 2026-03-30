@@ -20,6 +20,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<Review> Reviews { get; set; }
     public DbSet<Profile> Profiles { get; set; }
+    public DbSet<Tag> Tags { get; set; }
+    public DbSet<ServiceTag> ServiceTags { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -76,6 +78,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .WithMany()
             .HasForeignKey(r => r.BookingId)
             .OnDelete(DeleteBehavior.SetNull);
+
+        // Configure ServiceTag join table (many-to-many between Service and Tag)
+        builder.Entity<ServiceTag>()
+            .HasKey(st => new { st.ServiceId, st.TagId });
+
+        builder.Entity<ServiceTag>()
+            .HasOne(st => st.Service)
+            .WithMany(s => s.ServiceTags)
+            .HasForeignKey(st => st.ServiceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<ServiceTag>()
+            .HasOne(st => st.Tag)
+            .WithMany(t => t.ServiceTags)
+            .HasForeignKey(st => st.TagId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
     
     /// <summary>

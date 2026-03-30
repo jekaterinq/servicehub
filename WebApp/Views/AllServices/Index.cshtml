@@ -8,6 +8,7 @@
     var totalServices = (int)(ViewData["TotalServices"] ?? 0);
     
     var categories = ViewData["Categories"] as IEnumerable<App.Domain.Category> ?? Enumerable.Empty<App.Domain.Category>();
+    var tags = ViewData["Tags"] as IEnumerable<App.Domain.Tag> ?? Enumerable.Empty<App.Domain.Tag>();
     var selectedCategoryId = ViewData["CategoryId"] as Guid?;
     var categorySlug = ViewData["CategorySlug"] as string;
     var searchTerm = ViewData["Search"] as string;
@@ -16,6 +17,7 @@
     var maxPrice = ViewData["MaxPrice"] as decimal?;
     var minDuration = ViewData["MinDuration"] as int?;
     var maxDuration = ViewData["MaxDuration"] as int?;
+    var selectedTag = ViewData["Tag"] as string;
 }
 
 <div class="container-fluid py-4">
@@ -60,6 +62,12 @@
                                     <option value="@category.Id" selected="@(selectedCategoryId == category.Id)">@category.Name</option>
                                 }
                             </select>
+                        </div>
+
+                        <!-- Tag search -->
+                        <div class="mb-3">
+                            <label for="tag" class="form-label">Tag</label>
+                            <input type="text" class="form-control form-control-sm" id="tag" name="tag" placeholder="Search by tag..." value="@selectedTag">
                         </div>
                         
                         <!-- Price range -->
@@ -138,6 +146,19 @@
                                     <div class="d-flex align-items-center text-muted small mb-2">
                                         <i class="bi bi-clock me-1"></i> @service.DurationMinutes min
                                     </div>
+                                    @if (service.ServiceTags != null && service.ServiceTags.Any())
+                                    {
+                                        <div class="mb-2">
+                                            @foreach (var st in service.ServiceTags.Where(st => st.Tag != null).Take(3))
+                                            {
+                                                <span class="badge bg-info me-1">#@st.Tag!.Title</span>
+                                            }
+                                            @if (service.ServiceTags.Count() > 3)
+                                            {
+                                                <span class="badge bg-secondary">+@(service.ServiceTags.Count() - 3)</span>
+                                            }
+                                        </div>
+                                    }
                                     @if (service.Provider?.Profile != null)
                                     {
                                         <div class="d-flex align-items-center border-top pt-2">

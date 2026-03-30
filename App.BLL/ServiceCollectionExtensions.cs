@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ReviewService>();
         services.AddScoped<ProfileService>();
         services.AddScoped<CategoryService>();
+        services.AddScoped<TagService>();
         
         return services;
     }
