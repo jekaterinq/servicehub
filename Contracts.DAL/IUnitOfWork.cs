@@ -17,6 +17,10 @@ public interface IUnitOfWork
     IRepository<AppRefreshToken> RefreshTokens { get; }
     IRepository<Tag> Tags { get; }
     IRepository<ServiceTag> ServiceTags { get; }
+    IRepository<Report> Reports { get; }
+    IRepository<ReportReason> ReportReasons { get; }
+    IRepository<Currency> Currencies { get; }
+    IRepository<Location> Locations { get; }
     
     Task<int> SaveChangesAsync();
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);

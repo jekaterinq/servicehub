@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using App.BLL.Services;
+using App.Domain;
 using App.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -14,12 +15,14 @@ public class MyOfficeController : Controller
 {
     private readonly ProfileService _profileService;
     private readonly BookingService _bookingService;
+    private readonly MyServicesService _myServicesService;
     private readonly UserManager<AppUser> _userManager;
 
-    public MyOfficeController(ProfileService profileService, BookingService bookingService, UserManager<AppUser> userManager)
+    public MyOfficeController(ProfileService profileService, BookingService bookingService, MyServicesService myServicesService, UserManager<AppUser> userManager)
     {
         _profileService = profileService;
         _bookingService = bookingService;
+        _myServicesService = myServicesService;
         _userManager = userManager;
     }
 
@@ -51,10 +54,11 @@ public class MyOfficeController : Controller
         }
 
         // Get user's services
-        var services = await _bookingService.GetProviderServicesAsync(user.Id);
+        var services = await _myServicesService.GetUserServicesAsync(user.Id);
 
         // Get bookings and slots
-        var (upcomingBookings, pastBookings, availabilitySlots) = await _bookingService.GetProviderScheduleAsync(user.Id);
+        var (upcomingBookings, pastBookings) = await _bookingService.GetClientBookingsAsync(user.Id);
+        var availabilitySlots = await _bookingService.GetProviderSlotsAsync(user.Id);
 
         ViewData["Services"] = services.ToList();
         ViewData["UpcomingBookings"] = upcomingBookings.ToList();
@@ -77,8 +81,8 @@ public class MyOfficeController : Controller
 
         try
         {
-            var slot = await _bookingService.CreateAvailabilitySlotAsync(serviceId, user.Id, startTime, notes);
-            var service = (await _bookingService.GetProviderServicesAsync(user.Id)).FirstOrDefault(s => s.Id == serviceId);
+            var slot = await _myServicesService.CreateAvailabilitySlotAsync(serviceId, user.Id, new AvailabilitySlot { StartTime = startTime, Notes = notes });
+            var service = (await _myServicesService.GetUserServicesAsync(user.Id)).FirstOrDefault(s => s.Id == serviceId);
             var endTime = startTime.AddMinutes(service?.DurationMinutes ?? 60);
             TempData["SuccessMessage"] = $"Created time slot: {startTime.ToString("HH:mm")} - {endTime.ToString("HH:mm")} for {service?.Title}.";
         }
@@ -126,7 +130,7 @@ public class MyOfficeController : Controller
         }
 
         // Get the booking details - only allow providers to view their own bookings
-        var (upcomingBookings, pastBookings, _) = await _bookingService.GetProviderScheduleAsync(user.Id);
+        var (upcomingBookings, pastBookings) = await _bookingService.GetClientBookingsAsync(user.Id);
         var allBookings = upcomingBookings.Concat(pastBookings);
         var booking = allBookings.FirstOrDefault(b => b.Id == id);
 

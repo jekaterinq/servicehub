@@ -66,7 +66,7 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user already reviewed this service
-        var existingReview = await _reviewService.GetExistingReviewAsync(serviceId, userId!);
+        var existingReview = await _reviewService.GetExistingReviewAsync(serviceId, Guid.Parse(userId!));
 
         if (existingReview != null)
         {
@@ -75,7 +75,7 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user has completed booking for this service
-        var hasCompletedBooking = await _reviewService.HasCompletedBookingAsync(serviceId, userId!);
+        var hasCompletedBooking = await _reviewService.HasCompletedBookingAsync(serviceId, Guid.Parse(userId!));
 
         ViewData["Service"] = service;
         ViewData["HasCompletedBooking"] = hasCompletedBooking;
@@ -106,7 +106,7 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user already reviewed this service
-        var existingReview = await _reviewService.GetExistingReviewAsync(serviceId, userId!);
+        var existingReview = await _reviewService.GetExistingReviewAsync(serviceId, Guid.Parse(userId!));
 
         if (existingReview != null)
         {
@@ -127,7 +127,7 @@ public class ServiceReviewsController : Controller
             review.ClientId = Guid.Parse(userId);
             review.CreatedAt = DateTime.UtcNow;
 
-            await _reviewService.CreateReviewAsync(review);
+            await _reviewService.CreateOrUpdateReviewAsync(serviceId, Guid.Parse(userId!), review.Rating, review.Comment);
 
             TempData["Success"] = "Thank you for your review!";
             return RedirectToAction(nameof(Index), new { serviceId });

@@ -16,10 +16,24 @@
         
         <dl class="row">
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Name)
+                Name (English)
             </dt>
             <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Name)
+                @Model.Name.Translate("en")
+            </dd>
+            
+            <dt class="col-sm-3">
+                Name (Estonian)
+            </dt>
+            <dd class="col-sm-9">
+                @(Model.Name.Translate("et") ?? "-")
+            </dd>
+            
+            <dt class="col-sm-3">
+                Name (Russian)
+            </dt>
+            <dd class="col-sm-9">
+                @(Model.Name.Translate("ru") ?? "-")
             </dd>
             
             <dt class="col-sm-3">

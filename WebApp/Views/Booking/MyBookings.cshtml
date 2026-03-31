@@ -116,6 +116,12 @@
                                                 <a asp-action="Details" asp-route-id="@booking.Id" class="btn btn-sm btn-outline-primary">
                                                     <i class="bi bi-eye"></i>
                                                 </a>
+                                                @if (booking.Status != App.Domain.Enums.BookingStatus.Pending)
+                                                {
+                                                    <a asp-controller="Reports" asp-action="Create" asp-route-bookingId="@booking.Id" class="btn btn-sm btn-outline-warning" title="Report this booking">
+                                                        <i class="bi bi-flag"></i>
+                                                    </a>
+                                                }
                                                 @if ((int)booking.Status == 0 || (int)booking.Status == 1) // Pending or ConfirmedByProvider
                                                 {
                                                     <form asp-action="ClientCancel" asp-route-id="@booking.Id" method="post" class="d-inline">

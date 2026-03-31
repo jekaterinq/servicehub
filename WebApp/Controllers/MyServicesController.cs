@@ -47,7 +47,7 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var viewModel = await LoadCategoriesForViewModel(new ServiceViewModel(), user.Id);
+        var viewModel = await LoadDropdownsForViewModel(new ServiceViewModel(), user.Id);
         return View("~/Views/MyOffice/MyServices/Create.cshtml", viewModel);
     }
 
@@ -64,7 +64,7 @@ public class MyServicesController : Controller
 
         if (!ModelState.IsValid)
         {
-            viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
+            viewModel = await LoadDropdownsForViewModel(viewModel, user.Id);
             return View("~/Views/MyOffice/MyServices/Create.cshtml", viewModel);
         }
 
@@ -73,13 +73,16 @@ public class MyServicesController : Controller
             Title = viewModel.Title,
             Description = viewModel.Description,
             Price = viewModel.Price,
+            CurrencyId = viewModel.CurrencyId,
+            LocationId = viewModel.LocationId,
             DurationMinutes = viewModel.DurationMinutes,
             IsActive = viewModel.IsActive,
+            ImageUrl = viewModel.ImageUrl,
             ProviderId = user.Id,
             CategoryId = viewModel.CategoryId
         };
 
-        await _myServicesService.CreateServiceAsync(service, viewModel.Tags, _tagService);
+        await _myServicesService.CreateServiceAsync(service, viewModel.Tags);
 
         TempData["SuccessMessage"] = "Service created successfully.";
         return RedirectToAction("Index", "MyServices");
@@ -115,14 +118,17 @@ public class MyServicesController : Controller
             Title = service.Title,
             Description = service.Description,
             Price = service.Price,
+            CurrencyId = service.CurrencyId,
+            LocationId = service.LocationId,
             DurationMinutes = service.DurationMinutes,
             IsActive = service.IsActive,
+            ImageUrl = service.ImageUrl,
             ProviderId = service.ProviderId,
             CategoryId = service.CategoryId,
             Tags = tagsString
         };
 
-        viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
+        viewModel = await LoadDropdownsForViewModel(viewModel, user.Id);
         return View("~/Views/MyOffice/MyServices/Edit.cshtml", viewModel);
     }
 
@@ -144,7 +150,7 @@ public class MyServicesController : Controller
 
         if (!ModelState.IsValid)
         {
-            viewModel = await LoadCategoriesForViewModel(viewModel, user.Id);
+            viewModel = await LoadDropdownsForViewModel(viewModel, user.Id);
             return View("~/Views/MyOffice/MyServices/Edit.cshtml", viewModel);
         }
 
@@ -158,11 +164,14 @@ public class MyServicesController : Controller
         service.Title = viewModel.Title;
         service.Description = viewModel.Description;
         service.Price = viewModel.Price;
+        service.CurrencyId = viewModel.CurrencyId;
+        service.LocationId = viewModel.LocationId;
         service.DurationMinutes = viewModel.DurationMinutes;
         service.IsActive = viewModel.IsActive;
+        service.ImageUrl = viewModel.ImageUrl;
         service.CategoryId = viewModel.CategoryId;
 
-        await _myServicesService.UpdateServiceAsync(service, viewModel.Tags, _tagService);
+        await _myServicesService.UpdateServiceAsync(service, viewModel.Tags);
 
         TempData["SuccessMessage"] = "Service updated successfully.";
         return RedirectToAction("Index", "MyServices");
@@ -233,16 +242,36 @@ public class MyServicesController : Controller
         return View("~/Views/MyOffice/MyServices/Details.cshtml", service);
     }
 
-    private async Task<ServiceViewModel> LoadCategoriesForViewModel(ServiceViewModel viewModel, Guid userId)
+    private async Task<ServiceViewModel> LoadDropdownsForViewModel(ServiceViewModel viewModel, Guid userId)
     {
         var categories = await _myServicesService.GetCategoriesAsync();
+        var currencies = await _myServicesService.GetCurrenciesAsync();
+        var locations = await _myServicesService.GetLocationsAsync();
 
         viewModel.Categories = categories
             .Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
             {
                 Value = c.Id.ToString(),
-                Text = c.Name,
+                Text = c.Name.ToString(),
                 Selected = c.Id == viewModel.CategoryId
+            })
+            .ToList();
+
+        viewModel.Currencies = currencies
+            .Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = c.Id.ToString(),
+                Text = $"{c.Code} ({c.Symbol})",
+                Selected = c.Id == viewModel.CurrencyId
+            })
+            .ToList();
+
+        viewModel.Locations = locations
+            .Select(l => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = l.Id.ToString(),
+                Text = l.City != null ? $"{l.City}, {l.Country?.Name}" : l.Country?.Name ?? "Unknown",
+                Selected = l.Id == viewModel.LocationId
             })
             .ToList();
 

@@ -35,7 +35,7 @@ else
         <table class="table table-hover">
             <thead class="table-light">
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.Name)</th>
+                    <th>Name</th>
                     <th>@Html.DisplayNameFor(model => model.Description)</th>
                     <th>@Html.DisplayNameFor(model => model.Slug)</th>
                     <th>@Html.DisplayNameFor(model => model.IsActive)</th>
@@ -47,7 +47,13 @@ else
                 {
                     <tr>
                         <td>
-                            <strong>@Html.DisplayFor(modelItem => item.Name)</strong>
+                            <strong>@item.Name.Translate()</strong>
+                            <br/>
+                            <small class="text-muted">
+                                EN: @item.Name.Translate("en") | 
+                                ET: @item.Name.Translate("et") | 
+                                RU: @item.Name.Translate("ru")
+                            </small>
                         </td>
                         <td>@Html.DisplayFor(modelItem => item.Description)</td>
                         <td><code>@Html.DisplayFor(modelItem => item.Slug)</code></td>

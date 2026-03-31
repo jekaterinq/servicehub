@@ -20,7 +20,7 @@ public class Review : BaseEntity
 
     public Service? Service { get; set; }
 
-    public Guid? BookingId { get; set; }
+    public Guid BookingId { get; set; }
 
     public Booking? Booking { get; set; }
 

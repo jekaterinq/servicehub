@@ -30,4 +30,7 @@ public interface IRepository<T> where T : class
     
     Task<int> CountAsync();
     Task<int> CountAsync(Expression<Func<T, bool>> predicate);
+    Task<bool> AnyAsync(Expression<Func<T, bool>> predicate);
+    IQueryable<T> Query();
+    IQueryable<T> Query(params Expression<Func<T, object>>[] includeProperties);
 }

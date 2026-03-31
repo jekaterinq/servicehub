@@ -4,11 +4,9 @@ namespace App.Domain;
 
 public class Category : BaseEntity
 {
-    [MaxLength(100)]
-    public string Name { get; set; } = default!;
+    public LangStr Name { get; set; } = default!;
 
-    [MaxLength(200)]
-    public string Description { get; set; } = default!;
+    public LangStr Description { get; set; } = default!;
 
     [MaxLength(100)]
     public string Slug { get; set; } = default!;

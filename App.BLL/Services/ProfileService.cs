@@ -1,9 +1,5 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using App.Domain;
 using Contracts.DAL;
-using Contracts.DAL.Repositories;
 
 namespace App.BLL.Services;
 
@@ -18,8 +14,10 @@ public class ProfileService
 
     public async Task<Profile?> GetUserProfileAsync(Guid userId)
     {
-        var profiles = await _uow.Profiles.FindAsync(p => p.AppUserId == userId, p => p.Services!);
-        return profiles.FirstOrDefault();
+        return await _uow.Profiles.FirstOrDefaultAsync(
+            p => p.AppUserId == userId,
+            p => p.Services!
+        );
     }
 
     public async Task<Profile?> GetProfileByIdAsync(Guid profileId)
@@ -29,8 +27,7 @@ public class ProfileService
 
     public async Task<Profile> GetOrCreateProfileAsync(Guid userId)
     {
-        var profiles = await _uow.Profiles.FindAsync(p => p.AppUserId == userId);
-        var profile = profiles.FirstOrDefault();
+        var profile = await _uow.Profiles.FirstOrDefaultAsync(p => p.AppUserId == userId);
 
         if (profile == null)
         {
@@ -40,6 +37,7 @@ public class ProfileService
                 FirstName = string.Empty,
                 LastName = string.Empty
             };
+
             await _uow.Profiles.AddAsync(profile);
             await _uow.SaveChangesAsync();
         }
@@ -55,7 +53,6 @@ public class ProfileService
 
     public async Task<int> GetUserServicesCountAsync(Guid userId)
     {
-        var services = await _uow.Services.FindAsync(s => s.ProviderId == userId);
-        return services.Count();
+        return await _uow.Services.CountAsync(s => s.ProviderId == userId);
     }
 }

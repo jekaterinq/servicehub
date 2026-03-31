@@ -22,6 +22,10 @@ public class UnitOfWork : IUnitOfWork
     private IRepository<AppRefreshToken>? _refreshTokens;
     private IRepository<Tag>? _tags;
     private IRepository<ServiceTag>? _serviceTags;
+    private IRepository<Report>? _reports;
+    private IRepository<ReportReason>? _reportReasons;
+    private IRepository<Currency>? _currencies;
+    private IRepository<Location>? _locations;
 
     public UnitOfWork(AppDbContext context)
     {
@@ -54,6 +58,18 @@ public class UnitOfWork : IUnitOfWork
     
     public IRepository<ServiceTag> ServiceTags =>
         _serviceTags ??= new Repository<ServiceTag>(_context);
+    
+    public IRepository<Report> Reports =>
+        _reports ??= new Repository<Report>(_context);
+    
+    public IRepository<ReportReason> ReportReasons =>
+        _reportReasons ??= new Repository<ReportReason>(_context);
+    
+    public IRepository<Currency> Currencies =>
+        _currencies ??= new Repository<Currency>(_context);
+    
+    public IRepository<Location> Locations =>
+        _locations ??= new Repository<Location>(_context);
 
     public async Task<int> SaveChangesAsync()
     {

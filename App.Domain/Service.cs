@@ -12,13 +12,16 @@ public class Service : BaseEntity
     public string Description { get; set; } = default!;
     
     public decimal Price { get; set; }
+
+    public Guid CurrencyId { get; set; }
+    public Currency Currency { get; set; } = default!;
+    
+    public Guid LocationId { get; set; }
+    public Location Location { get; set; } = default!;
     
     public int DurationMinutes { get; set; }
     
-    //public string Currency { get; set; } = "EUR";
-    
     public bool IsActive { get; set; } = true;
-    
     
     public string ImageUrl { get; set; } = "";
     

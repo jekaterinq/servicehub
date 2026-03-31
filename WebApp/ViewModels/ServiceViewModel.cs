@@ -23,6 +23,18 @@ public class ServiceViewModel
     public decimal Price { get; set; }
     
     [Required]
+    [Display(Name = "Currency")]
+    public Guid CurrencyId { get; set; }
+    
+    public List<SelectListItem> Currencies { get; set; } = new();
+    
+    [Required]
+    [Display(Name = "Location")]
+    public Guid LocationId { get; set; }
+    
+    public List<SelectListItem> Locations { get; set; } = new();
+    
+    [Required]
     [Range(1, 1440)]
     [Display(Name = "Duration (minutes)")]
     public int DurationMinutes { get; set; }
@@ -39,6 +51,10 @@ public class ServiceViewModel
     public List<SelectListItem> Categories { get; set; } = new();
     
     public string? CategoryName { get; set; }
+    
+    [MaxLength(500)]
+    [Display(Name = "Image URL")]
+    public string ImageUrl { get; set; } = "";
     
     [MaxLength(200)]
     [Display(Name = "Tags")]

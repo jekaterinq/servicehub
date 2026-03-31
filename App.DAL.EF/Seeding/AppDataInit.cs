@@ -1,4 +1,5 @@
-﻿using App.Domain.Identity;
+﻿using App.Domain;
+using App.Domain.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,62 @@ public static class AppDataInit
 {
     public static void SeedAppData(AppDbContext context)
     {
+        if (!context.Currencies.Any())
+        {
+            var currencies = new List<Currency>
+            {
+                new Currency { Code = "EUR", Symbol = "€" },
+                new Currency { Code = "USD", Symbol = "$" },
+                new Currency { Code = "GBP", Symbol = "£" }
+            };
+
+            context.Currencies.AddRange(currencies);
+            context.SaveChanges();
+        }
+        
+        if (!context.Countries.Any())
+        {
+            var countries = new List<Country>
+            {
+                new Country { Code = "EE", Name = "Estonia" },
+                new Country { Code = "FI", Name = "Finland" },
+                new Country { Code = "LV", Name = "Latvia" },
+                new Country { Code = "LT", Name = "Lithuania" },
+                new Country { Code = "DE", Name = "Germany" },
+                new Country { Code = "PL", Name = "Poland" }
+            };
+
+            context.Countries.AddRange(countries);
+            context.SaveChanges();
+        }
+
+        // Seed cities after countries
+        if (!context.Cities.Any() && context.Countries.Any())
+        {
+            var estonia = context.Countries.First(c => c.Code == "EE");
+            var germany = context.Countries.First(c => c.Code == "DE");
+            var poland = context.Countries.First(c => c.Code == "PL");
+
+            var cities = new List<City>
+            {
+                // Estonia
+                new City { CountryId = estonia.Id, Name = "Tallinn" },
+                new City { CountryId = estonia.Id, Name = "Tartu" },
+                new City { CountryId = estonia.Id, Name = "Narva" },
+                new City { CountryId = estonia.Id, Name = "Pärnu" },
+                // Germany
+                new City { CountryId = germany.Id, Name = "Berlin" },
+                new City { CountryId = germany.Id, Name = "Munich" },
+                new City { CountryId = germany.Id, Name = "Hamburg" },
+                // Poland
+                new City { CountryId = poland.Id, Name = "Warsaw" },
+                new City { CountryId = poland.Id, Name = "Krakow" },
+                new City { CountryId = poland.Id, Name = "Gdańsk" }
+            };
+
+            context.Cities.AddRange(cities);
+            context.SaveChanges();
+        }
     }
 
 

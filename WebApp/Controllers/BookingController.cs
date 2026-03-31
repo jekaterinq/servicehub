@@ -40,8 +40,8 @@ public class BookingController : Controller
             return Challenge();
         }
     
-        var availableSlots = BookingService.GetAvailableSlots(service);
-        var slotsByDate = BookingService.GetSlotsByDate(availableSlots);
+        var availableSlots = service.AvailabilitySlots!.Where(s => s.IsAvailable).ToList();
+        var slotsByDate = availableSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
     
         ViewData["SlotsByDate"] = slotsByDate;
         ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
@@ -54,7 +54,7 @@ public class BookingController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Guid serviceId, Guid? slotId, DateTime? selectedDateTime, string? note)
     {
-        var service = await _bookingService.GetServiceForCreateAsync(serviceId);
+        var service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
 
         if (service == null)
         {
@@ -72,7 +72,7 @@ public class BookingController : Controller
         
         if (slotId.HasValue)
         {
-            selectedSlot = await _bookingService.GetSlotWithBookingsAsync(slotId.Value, serviceId);
+            selectedSlot = await _bookingService.GetSlotAsync(slotId.Value, serviceId);
             
             // Check if slot has a non-cancelled booking
             if (selectedSlot != null && selectedSlot.Bookings != null && 
@@ -89,11 +89,14 @@ public class BookingController : Controller
             // Reload service data for the view
             service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
 
-            var availableSlots = BookingService.GetAvailableSlots(service!);
-            var slotsByDate = BookingService.GetSlotsByDate(availableSlots);
+            if (service != null)
+            {
+                var availableSlots = service.AvailabilitySlots!.Where(s => s.IsAvailable).ToList();
+                var slotsByDate = availableSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
 
-            ViewData["SlotsByDate"] = slotsByDate;
-            ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
+                ViewData["SlotsByDate"] = slotsByDate;
+                ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
+            }
             
             return View(service);
         }
@@ -106,11 +109,14 @@ public class BookingController : Controller
             // Reload service data
             service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
 
-            var reloadedSlots = BookingService.GetAvailableSlots(service!);
-            var reloadedSlotsByDate = BookingService.GetSlotsByDate(reloadedSlots);
+            if (service != null)
+            {
+                var reloadedSlots = service.AvailabilitySlots!.Where(s => s.IsAvailable).ToList();
+                var reloadedSlotsByDate = reloadedSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
 
-            ViewData["SlotsByDate"] = reloadedSlotsByDate;
-            ViewData["AvailableDates"] = reloadedSlotsByDate.Keys.OrderBy(d => d).ToList();
+                ViewData["SlotsByDate"] = reloadedSlotsByDate;
+                ViewData["AvailableDates"] = reloadedSlotsByDate.Keys.OrderBy(d => d).ToList();
+            }
             
             return View(service);
         }
@@ -120,7 +126,7 @@ public class BookingController : Controller
             serviceId, 
             service.ProviderId, 
             currentUser.Id, 
-            selectedSlot, 
+            selectedSlot.Id, 
             service.Price,
             note);
 
@@ -174,7 +180,7 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var success = await _bookingService.ClientCancelAsync(id, currentUser.Id);
+        var success = await _bookingService.CancelBookingAsync(id, currentUser.Id, isProvider: false);
         
         if (success)
         {
@@ -199,7 +205,7 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var success = await _bookingService.PayAsync(id, currentUser.Id);
+        var success = await _bookingService.MarkAsPaidAsync(id, currentUser.Id);
 
         if (success)
         {
@@ -225,7 +231,7 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var success = await _bookingService.ProviderCancelAsync(id, currentUser.Id);
+        var success = await _bookingService.CancelBookingAsync(id, currentUser.Id, isProvider: true);
 
         if (success)
         {
@@ -251,7 +257,7 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var success = await _bookingService.ProviderConfirmAsync(id, currentUser.Id);
+        var success = await _bookingService.ConfirmBookingAsync(id, currentUser.Id);
 
         if (success)
         {
@@ -277,7 +283,7 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var success = await _bookingService.ProviderCompleteAsync(id, currentUser.Id);
+        var success = await _bookingService.CompleteAsync(id, currentUser.Id);
 
         if (success)
         {

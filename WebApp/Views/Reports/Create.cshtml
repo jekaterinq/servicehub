@@ -1,0 +1,75 @@
+@model App.Domain.Report
+
+@{
+    ViewData["Title"] = "Create Report";
+    var booking = ViewData["Booking"] as App.Domain.Booking;
+    var reasons = ViewData["Reasons"] as List<App.Domain.ReportReason>;
+}
+
+<div class="container">
+    <h1>@ViewData["Title"]</h1>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Booking Details</h5>
+        </div>
+        <div class="card-body">
+            @if (booking != null)
+            {
+                <dl class="row">
+                    <dt class="col-sm-3">Service</dt>
+                    <dd class="col-sm-9">@booking.Service?.Title</dd>
+                    
+                    <dt class="col-sm-3">Provider</dt>
+                    <dd class="col-sm-9">@(booking.Provider?.Profile != null ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}" : "N/A")</dd>
+                    
+                    <dt class="col-sm-3">Scheduled At</dt>
+                    <dd class="col-sm-9">@booking.ScheduledAt.ToString("g")</dd>
+                    
+                    <dt class="col-sm-3">Status</dt>
+                    <dd class="col-sm-9">@booking.Status</dd>
+                </dl>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="bookingId" value="@ViewContext.RouteData.Values["id"]" />
+                
+                <div class="form-group mb-3">
+                    <label for="ReportReasonId">Report Reason (optional)</label>
+                    <select name="ReportReasonId" class="form-control">
+                        <option value="">-- Select a reason --</option>
+                        @if (reasons != null)
+                        {
+                            foreach (var reason in reasons)
+                            {
+                                <option value="@reason.Id">@reason.Name.Translate()</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="Title">Title *</label>
+                    <input type="text" name="Title" class="form-control" required placeholder="Brief summary of the issue" />
+                    @Html.ValidationMessage("Title", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="Description">Description *</label>
+                    <textarea name="Description" class="form-control" rows="5" required placeholder="Please describe the issue in detail..."></textarea>
+                    @Html.ValidationMessage("Description", new { @class = "text-danger" })
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                    <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

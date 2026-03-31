@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Contracts.DAL;
 using App.Domain;
+using WebApp.Areas.Root.ViewModels;
 
 namespace WebApp.Areas.Root.Controllers
 {
@@ -51,20 +52,26 @@ namespace WebApp.Areas.Root.Controllers
         }
 
         // POST: Categories/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Name,Description,Slug,IsActive,Id")] Category category)
+        public async Task<IActionResult> Create([Bind("NameEn,NameEt,NameRu,DescriptionEn,DescriptionEt,DescriptionRu,Slug,IsActive")] CategoryViewModel model)
         {
             if (ModelState.IsValid)
             {
-                category.Id = Guid.NewGuid();
+                var category = new Category
+                {
+                    Id = Guid.NewGuid(),
+                    Slug = model.Slug,
+                    IsActive = model.IsActive,
+                    Name = MapToLangStr(model.NameEn, model.NameEt, model.NameRu),
+                    Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu)
+                };
+                
                 await _uow.Categories.AddAsync(category);
                 await _uow.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            return View(category);
+            return View(model);
         }
 
         // GET: Categories/Edit/5
@@ -80,17 +87,35 @@ namespace WebApp.Areas.Root.Controllers
             {
                 return NotFound();
             }
-            return View(category);
+
+            var model = new CategoryViewModel
+            {
+                NameEn = category.Name.Translate("en") ?? "",
+                NameEt = category.Name.Translate("et"),
+                NameRu = category.Name.Translate("ru"),
+                DescriptionEn = category.Description.Translate("en") ?? "",
+                DescriptionEt = category.Description.Translate("et"),
+                DescriptionRu = category.Description.Translate("ru"),
+                Slug = category.Slug,
+                IsActive = category.IsActive
+            };
+            
+            ViewData["Id"] = category.Id;
+            return View(model);
         }
 
         // POST: Categories/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(Guid id, [Bind("Name,Description,Slug,IsActive,Id")] Category category)
+        public async Task<IActionResult> Edit(Guid id, [Bind("NameEn,NameEt,NameRu,DescriptionEn,DescriptionEt,DescriptionRu,Slug,IsActive")] CategoryViewModel model)
         {
-            if (id != category.Id)
+            if (id == Guid.Empty)
+            {
+                return NotFound();
+            }
+
+            var category = await _uow.Categories.GetByIdAsync(id);
+            if (category == null)
             {
                 return NotFound();
             }
@@ -99,6 +124,11 @@ namespace WebApp.Areas.Root.Controllers
             {
                 try
                 {
+                    category.Slug = model.Slug;
+                    category.IsActive = model.IsActive;
+                    category.Name = MapToLangStr(model.NameEn, model.NameEt, model.NameRu);
+                    category.Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu);
+                    
                     _uow.Categories.Update(category);
                     await _uow.SaveChangesAsync();
                 }
@@ -115,7 +145,7 @@ namespace WebApp.Areas.Root.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
-            return View(category);
+            return View(model);
         }
 
         // GET: Categories/Delete/5
@@ -153,6 +183,19 @@ namespace WebApp.Areas.Root.Controllers
         private async Task<bool> CategoryExists(Guid id)
         {
             return (await _uow.Categories.GetByIdAsync(id)) != null;
+        }
+
+        private static LangStr MapToLangStr(string nameEn, string? nameEt, string? nameRu)
+        {
+            var lang = new LangStr(nameEn, "en");
+
+            if (!string.IsNullOrWhiteSpace(nameEt))
+                lang.SetTranslation(nameEt, "et");
+
+            if (!string.IsNullOrWhiteSpace(nameRu))
+                lang.SetTranslation(nameRu, "ru");
+
+            return lang;
         }
     }
 }

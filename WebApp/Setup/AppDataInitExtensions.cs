@@ -49,10 +49,9 @@ public static class AppDataInitExtensions
             logger.LogInformation("SeedIdentity");
             AppDataInit.SeedIdentity(userManager, roleManager);
         }
-
-        if (configuration.GetValue<bool>("DataInitialization:SeedData"))
+        if (configuration.GetValue<bool>("DataInitialization:SeedAppData"))
         {
-            logger.LogInformation("SeedData");
+            logger.LogInformation("SeedAppData");
             AppDataInit.SeedAppData(context);
         }
     }

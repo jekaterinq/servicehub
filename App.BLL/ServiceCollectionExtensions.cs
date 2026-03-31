@@ -21,6 +21,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ProfileService>();
         services.AddScoped<CategoryService>();
         services.AddScoped<TagService>();
+        services.AddScoped<ReportService>();
         
         return services;
     }

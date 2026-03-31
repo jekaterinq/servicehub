@@ -1,0 +1,63 @@
+@model App.Domain.ReportReason
+
+@{
+    ViewData["Title"] = "Delete Report Reason";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>@ViewData["Title"]</h2>
+            <a asp-action="Index" asp-area="Root" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Report Reasons
+            </a>
+        </div>
+        <hr />
+        
+        <div class="alert alert-warning">
+            <h4>Are you sure you want to delete this report reason?</h4>
+            <p>This action cannot be undone.</p>
+        </div>
+        
+        <dl class="row">
+            <dt class="col-sm-3">
+                Name
+            </dt>
+            <dd class="col-sm-9">
+                @Model.Name.Translate()
+            </dd>
+            
+            <dt class="col-sm-3">
+                @Html.DisplayNameFor(model => model.Description)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Description)
+            </dd>
+            
+            <dt class="col-sm-3">
+                @Html.DisplayNameFor(model => model.IsActive)
+            </dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactive</span>
+                }
+            </dd>
+        </dl>
+        
+        <form asp-action="Delete" asp-area="Root" method="post">
+            <input type="hidden" asp-for="Id" />
+            
+            <div class="mb-3">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+                <a asp-action="Index" asp-area="Root" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

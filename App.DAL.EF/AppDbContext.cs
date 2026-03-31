@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using System.Reflection;
 
 namespace App.DAL.EF;
 
@@ -22,78 +23,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Profile> Profiles { get; set; }
     public DbSet<Tag> Tags { get; set; }
     public DbSet<ServiceTag> ServiceTags { get; set; }
+    public DbSet<Report> Reports { get; set; }
+    public DbSet<ReportReason> ReportReasons { get; set; }
+    public DbSet<Currency> Currencies { get; set; }
+    public DbSet<Country> Countries { get; set; }
+    public DbSet<City> Cities { get; set; }
+    public DbSet<Location> Locations { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
+        // Apply all entity configurations from the current assembly
+        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+
         // Configure all DateTime properties to use UTC
         ConfigureDateTimeAsUtc(builder);
 
-        // disable cascade delete
+        // Configure LangStr properties to use JSON converter
+        ConfigureLangStr(builder);
+
+        // Disable cascade delete globally - configurations can override individually
         foreach (var relationship in builder.Model
                      .GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
         {
             relationship.DeleteBehavior = DeleteBehavior.Restrict;
         }
-
-        // Configure AppUser -> Profile to use Cascade delete
-        builder.Entity<AppUser>()
-            .HasOne(u => u.Profile)
-            .WithOne(p => p.AppUser)
-            .HasForeignKey<Profile>(p => p.AppUserId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        // Configure Service -> AppUser (Provider) to use Cascade delete
-        builder.Entity<Service>()
-            .HasOne(s => s.Provider)
-            .WithMany()
-            .HasForeignKey(s => s.ProviderId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        // Configure Review -> Service (Cascade delete)
-        builder.Entity<Review>()
-            .HasOne(r => r.Service)
-            .WithMany(s => s.Reviews)
-            .HasForeignKey(r => r.ServiceId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        // Configure Review -> AppUser (Client) - Client can exist without reviews
-        builder.Entity<Review>()
-            .HasOne(r => r.Client)
-            .WithMany()
-            .HasForeignKey(r => r.ClientId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // Configure Review -> AppUser (Provider)
-        builder.Entity<Review>()
-            .HasOne(r => r.Provider)
-            .WithMany()
-            .HasForeignKey(r => r.ProviderId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // Configure Review -> Booking (optional)
-        builder.Entity<Review>()
-            .HasOne(r => r.Booking)
-            .WithMany()
-            .HasForeignKey(r => r.BookingId)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        // Configure ServiceTag join table (many-to-many between Service and Tag)
-        builder.Entity<ServiceTag>()
-            .HasKey(st => new { st.ServiceId, st.TagId });
-
-        builder.Entity<ServiceTag>()
-            .HasOne(st => st.Service)
-            .WithMany(s => s.ServiceTags)
-            .HasForeignKey(st => st.ServiceId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<ServiceTag>()
-            .HasOne(st => st.Tag)
-            .WithMany(t => t.ServiceTags)
-            .HasForeignKey(st => st.TagId)
-            .OnDelete(DeleteBehavior.Cascade);
     }
     
     /// <summary>
@@ -131,6 +86,27 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
                 else if (property.ClrType == typeof(DateTime?))
                 {
                     property.SetValueConverter(nullableDateTimeConverter);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Configures LangStr properties to store as JSON in PostgreSQL.
+    /// </summary>
+    private static void ConfigureLangStr(ModelBuilder builder)
+    {
+        var langStrConverter = new LangStrConverter();
+        var langStrComparer = new LangStrComparer();
+
+        foreach (var entityType in builder.Model.GetEntityTypes())
+        {
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(LangStr))
+                {
+                    property.SetValueConverter(langStrConverter);
+                    property.SetValueComparer(langStrComparer);
                 }
             }
         }

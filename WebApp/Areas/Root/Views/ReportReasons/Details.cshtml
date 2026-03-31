@@ -1,0 +1,71 @@
+@model App.Domain.ReportReason
+
+@{
+    ViewData["Title"] = "Report Reason Details";
+}
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>@ViewData["Title"]</h2>
+            <a asp-action="Index" asp-area="Root" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> Back to Report Reasons
+            </a>
+        </div>
+        <hr />
+        
+        <dl class="row">
+            <dt class="col-sm-3">
+                Name (English)
+            </dt>
+            <dd class="col-sm-9">
+                @Model.Name.Translate("en")
+            </dd>
+            
+            <dt class="col-sm-3">
+                Name (Estonian)
+            </dt>
+            <dd class="col-sm-9">
+                @(Model.Name.Translate("et") ?? "-")
+            </dd>
+            
+            <dt class="col-sm-3">
+                Name (Russian)
+            </dt>
+            <dd class="col-sm-9">
+                @(Model.Name.Translate("ru") ?? "-")
+            </dd>
+            
+            <dt class="col-sm-3">
+                @Html.DisplayNameFor(model => model.Description)
+            </dt>
+            <dd class="col-sm-9">
+                @Html.DisplayFor(model => model.Description)
+            </dd>
+            
+            <dt class="col-sm-3">
+                @Html.DisplayNameFor(model => model.IsActive)
+            </dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Active</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Inactive</span>
+                }
+            </dd>
+        </dl>
+        
+        <div class="mb-3">
+            <a asp-action="Edit" asp-area="Root" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="bi bi-pencil"></i> Edit
+            </a>
+            <a asp-action="Delete" asp-area="Root" asp-route-id="@Model.Id" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Delete
+            </a>
+            <a asp-action="Index" asp-area="Root" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+</div>

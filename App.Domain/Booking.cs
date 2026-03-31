@@ -42,6 +42,4 @@ public class Booking : BaseEntity
 
     [MaxLength(1000)]
     public string Note { get; set; } = string.Empty;
-
-    public ICollection<Review> Reviews { get; set; } = default!;
 }
