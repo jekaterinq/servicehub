@@ -1,6 +1,7 @@
 using App.Domain;
 using App.Domain.Enums;
 using Contracts.DAL;
+using Microsoft.EntityFrameworkCore;
 
 namespace App.BLL.Services;
 
@@ -18,10 +19,12 @@ public class BookingService
     {
         return await _uow.Services.FirstOrDefaultAsync(
             s => s.Id == serviceId,
+#pragma warning disable CS8604 // Possible null reference argument
             s => s.Category!,
             s => s.Provider!,
             s => s.Provider!.Profile!,
             s => s.AvailabilitySlots!
+#pragma warning restore CS8604
         );
     }
 
@@ -69,17 +72,45 @@ public class BookingService
         return booking;
     }
 
-    // 🔹 Получить бронирование с деталями
+    // 🔹 Получить бронирование с деталями (для клиента)
     public async Task<Booking?> GetBookingDetailsAsync(Guid bookingId, Guid clientId)
     {
-        return await _uow.Bookings.FirstOrDefaultAsync(
-            b => b.Id == bookingId && b.ClientId == clientId,
-            b => b.Service!,
-            b => b.Service!.Category!,
-            b => b.Provider!,
-            b => b.Provider!.Profile!,
-            b => b.AvailabilitySlot!
-        );
+        return await _uow.Bookings.Query()
+            .Include(b => b.Service)!
+            .ThenInclude(s => s!.Category)!
+            .Include(b => b.Provider)!
+            .ThenInclude(p => p!.Profile)!
+            .Include(b => b.AvailabilitySlot)!
+            .Where(b => b.Id == bookingId && b.ClientId == clientId)
+            .FirstOrDefaultAsync();
+    }
+
+    // 🔹 Получить бронирование с деталями (для провайдера)
+    public async Task<Booking?> GetBookingDetailsForProviderAsync(Guid bookingId, Guid providerId)
+    {
+        return await _uow.Bookings.Query()
+            .Include(b => b.Service)!
+            .ThenInclude(s => s!.Category)!
+            .Include(b => b.Client)!
+            .ThenInclude(c => c!.Profile)!
+            .Include(b => b.AvailabilitySlot)!
+            .Where(b => b.Id == bookingId && b.ProviderId == providerId)
+            .FirstOrDefaultAsync();
+    }
+
+    // 🔹 Получить бронирование с деталями (универсальный - для клиента или провайдера)
+    public async Task<Booking?> GetBookingDetailsForUserAsync(Guid bookingId, Guid userId)
+    {
+        return await _uow.Bookings.Query()
+            .Include(b => b.Service)!
+            .ThenInclude(s => s!.Category)!
+            .Include(b => b.Provider)!
+            .ThenInclude(p => p!.Profile)!
+            .Include(b => b.Client)!
+            .ThenInclude(c => c!.Profile)!
+            .Include(b => b.AvailabilitySlot)!
+            .Where(b => b.Id == bookingId && (b.ClientId == userId || b.ProviderId == userId))
+            .FirstOrDefaultAsync();
     }
 
     // 🔹 Отмена (универсальная)
@@ -156,26 +187,91 @@ public class BookingService
         return true;
     }
 
-    // 🔹 Список бронирований клиента
-    public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetClientBookingsAsync(Guid clientId)
+    // 🔹 Список бронирований клиента (with date filter)
+    public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetClientBookingsAsync(
+        Guid clientId, 
+        DateTime? startDate = null, 
+        DateTime? endDate = null)
     {
         var now = DateTime.UtcNow;
 
-        var bookings = await _uow.Bookings.GetAllAsync(
-            b => b.ClientId == clientId,
-            b => b.Service!
-        );
+        var query = _uow.Bookings.Query()
+            .Include(b => b.Service)!
+            .ThenInclude(s => s!.Category)!
+            .Include(b => b.Provider)!
+            .ThenInclude(p => p!.Profile)!
+            .Include(b => b.AvailabilitySlot)!
+            .Where(b => b.ClientId == clientId);
+            
+        var bookings = await query.ToListAsync();
+
+        // Apply date filtering
+        if (startDate.HasValue)
+        {
+            bookings = bookings.Where(b => b.ScheduledAt >= startDate.Value).ToList();
+        }
+        if (endDate.HasValue)
+        {
+            bookings = bookings.Where(b => b.ScheduledAt <= endDate.Value).ToList();
+        }
 
         var upcoming = bookings
             .Where(b => b.ScheduledAt > now &&
                         b.Status != BookingStatus.CancelledByClient &&
-                        b.Status != BookingStatus.CancelledByProvider)
+                        b.Status != BookingStatus.CancelledByProvider &&
+                        b.Status != BookingStatus.Completed)
             .OrderBy(b => b.ScheduledAt);
 
         var past = bookings
             .Where(b => b.ScheduledAt <= now ||
                         b.Status == BookingStatus.CancelledByClient ||
-                        b.Status == BookingStatus.CancelledByProvider)
+                        b.Status == BookingStatus.CancelledByProvider ||
+                        b.Status == BookingStatus.Completed)
+            .OrderByDescending(b => b.ScheduledAt);
+
+        return (upcoming, past);
+    }
+
+    // 🔹 Список бронирований провайдера (with date filter)
+    public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetProviderBookingsAsync(
+        Guid providerId, 
+        DateTime? startDate = null, 
+        DateTime? endDate = null)
+    {
+        var now = DateTime.UtcNow;
+
+        var query = _uow.Bookings.Query()
+            .Include(b => b.Service)!
+            .ThenInclude(s => s!.Category)!
+            .Include(b => b.Client)!
+            .ThenInclude(c => c!.Profile)!
+            .Include(b => b.AvailabilitySlot)!
+            .Where(b => b.ProviderId == providerId);
+            
+        var bookings = await query.ToListAsync();
+
+        // Apply date filtering
+        if (startDate.HasValue)
+        {
+            bookings = bookings.Where(b => b.ScheduledAt >= startDate.Value).ToList();
+        }
+        if (endDate.HasValue)
+        {
+            bookings = bookings.Where(b => b.ScheduledAt <= endDate.Value).ToList();
+        }
+
+        var upcoming = bookings
+            .Where(b => b.ScheduledAt > now &&
+                        b.Status != BookingStatus.CancelledByClient &&
+                        b.Status != BookingStatus.CancelledByProvider &&
+                        b.Status != BookingStatus.Completed)
+            .OrderBy(b => b.ScheduledAt);
+
+        var past = bookings
+            .Where(b => b.ScheduledAt <= now ||
+                        b.Status == BookingStatus.CancelledByClient ||
+                        b.Status == BookingStatus.CancelledByProvider ||
+                        b.Status == BookingStatus.Completed)
             .OrderByDescending(b => b.ScheduledAt);
 
         return (upcoming, past);

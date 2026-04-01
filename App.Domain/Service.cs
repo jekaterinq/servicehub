@@ -16,14 +16,20 @@ public class Service : BaseEntity
     public Guid CurrencyId { get; set; }
     public Currency Currency { get; set; } = default!;
     
-    public Guid LocationId { get; set; }
-    public Location Location { get; set; } = default!;
+    public Guid CountryId { get; set; }
+    public Country Country { get; set; } = default!;
+    
+    public Guid? CityId { get; set; }
+    public City? City { get; set; } = default!;
+    
+    [MaxLength(300)]
+    public string? AddressLine { get; set; }
     
     public int DurationMinutes { get; set; }
     
     public bool IsActive { get; set; } = true;
     
-    public string ImageUrl { get; set; } = "";
+    public string? ImageUrl { get; set; }
     
     public Guid ProviderId { get; set; }
     public AppUser? Provider { get; set; }

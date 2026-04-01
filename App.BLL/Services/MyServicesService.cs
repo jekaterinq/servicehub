@@ -18,7 +18,7 @@ public class MyServicesService
     // 🔹 Все сервисы пользователя
     public async Task<IEnumerable<Service>> GetUserServicesAsync(Guid userId)
     {
-        return await _uow.Services.Query(s => s.Category!, s => s.Currency!, s => s.Location!)
+        return await _uow.Services.Query(s => s.Category!, s => s.Currency!, s => s.Country!)
             .Where(s => s.ProviderId == userId)
             .OrderBy(s => s.Title)
             .ToListAsync();
@@ -31,7 +31,7 @@ public class MyServicesService
             s => s.Id == id && s.ProviderId == userId,
             s => s.Category!,
             s => s.Currency!,
-            s => s.Location!
+            s => s.Country!
         );
     }
 
@@ -42,7 +42,7 @@ public class MyServicesService
             s => s.Id == id && s.ProviderId == userId,
             s => s.Category!,
             s => s.Currency!,
-            s => s.Location!
+            s => s.Country!
         );
     }
 
@@ -139,6 +139,8 @@ public class MyServicesService
             throw new Exception("Access denied");
 
         slot.ServiceId = serviceId;
+        slot.ProviderId = providerId;
+        slot.EndTime = slot.StartTime.AddMinutes(service.DurationMinutes);
 
         await _uow.AvailabilitySlots.AddAsync(slot);
         await _uow.SaveChangesAsync();
@@ -183,12 +185,25 @@ public class MyServicesService
             .ToListAsync();
     }
     
-    // 🔹 Локации для dropdown
-    public async Task<IEnumerable<Location>> GetLocationsAsync()
+    // 🔹 Страны для dropdown
+    public async Task<IEnumerable<Country>> GetCountriesAsync()
     {
-        return await _uow.Locations.Query()
-            .Include(l => l.Country!)
-            .OrderBy(l => l.City)
+        return await _uow.Countries.Query()
+            .OrderBy(c => c.Name)
             .ToListAsync();
     }
+    
+    // 🔹 Города для dropdown (по стране)
+    public async Task<IEnumerable<City>> GetCitiesAsync(Guid? countryId = null)
+    {
+        IQueryable<City> query = _uow.Cities.Query().Include(c => c.Country);
+        
+        if (countryId.HasValue)
+        {
+            query = query.Where(c => c.CountryId == countryId.Value);
+        }
+        
+        return await query.OrderBy(c => c.Name).ToListAsync();
+    }
+    
 }

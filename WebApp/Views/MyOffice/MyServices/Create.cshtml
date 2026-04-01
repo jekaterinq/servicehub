@@ -69,11 +69,30 @@
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="LocationId" class="form-label"></label>
-                        <select asp-for="LocationId" asp-items="Model.Locations" class="form-select">
-                            <option value="">-- Select Location --</option>
+                        <label asp-for="CountryId" class="form-label"></label>
+                        <select asp-for="CountryId" asp-items="Model.Countries" class="form-select">
+                            <option value="">-- Select Country --</option>
                         </select>
-                        <span asp-validation-for="LocationId" class="text-danger"></span>
+                        <span asp-validation-for="CountryId" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="CityId" class="form-label"></label>
+                        <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
+                            <option value="">-- Select City --</option>
+                        </select>
+                        <span asp-validation-for="CityId" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="AddressLine" class="form-label"></label>
+                        <input asp-for="AddressLine" class="form-control" placeholder="Enter your address"/>
+                        <span asp-validation-for="AddressLine" class="text-danger"></span>
                     </div>
                 </div>
             </div>
@@ -123,4 +142,43 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const countrySelect = document.getElementById('CountryId');
+            const citySelect = document.getElementById('CityId');
+            
+            countrySelect.addEventListener('change', function() {
+                const countryId = this.value;
+                
+                // Clear current city options
+                citySelect.innerHTML = '<option value="">-- Select City --</option>';
+                
+                if (!countryId) {
+                    return;
+                }
+                
+                // In a real application, this would fetch cities from the server
+                // For now, we'll use the pre-loaded cities and filter on client side
+                const allCities = Array.from(citySelect.options);
+                // The cities are already loaded, we need to trigger a reload from server
+                fetchCitiesByCountry(countryId);
+            });
+            
+            function fetchCitiesByCountry(countryId) {
+                fetch(`/MyServices/GetCities?countryId=${countryId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        citySelect.innerHTML = '<option value="">-- Select City --</option>';
+                        data.forEach(city => {
+                            const option = document.createElement('option');
+                            option.value = city.id;
+                            option.textContent = city.name;
+                            citySelect.appendChild(option);
+                        });
+                    })
+                    .catch(error => console.error('Error loading cities:', error));
+            }
+        });
+    </script>
 }

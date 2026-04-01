@@ -227,6 +227,12 @@
                                                 <a asp-action="Details" asp-route-id="@booking.Id" class="btn btn-sm btn-outline-primary">
                                                     <i class="bi bi-eye"></i>
                                                 </a>
+                                                @if (booking.Status == App.Domain.Enums.BookingStatus.Completed)
+                                                {
+                                                    <a asp-controller="Reports" asp-action="Create" asp-route-bookingId="@booking.Id" asp-route-returnUrl="/Booking/MyBookings" class="btn btn-sm btn-outline-danger">
+                                                        <i class="bi bi-flag"></i>
+                                                    </a>
+                                                }
                                             </div>
                                         </div>
                                     </div>

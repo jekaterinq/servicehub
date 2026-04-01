@@ -25,7 +25,8 @@ public class UnitOfWork : IUnitOfWork
     private IRepository<Report>? _reports;
     private IRepository<ReportReason>? _reportReasons;
     private IRepository<Currency>? _currencies;
-    private IRepository<Location>? _locations;
+    private IRepository<Country>? _countries;
+    private IRepository<City>? _cities;
 
     public UnitOfWork(AppDbContext context)
     {
@@ -68,8 +69,11 @@ public class UnitOfWork : IUnitOfWork
     public IRepository<Currency> Currencies =>
         _currencies ??= new Repository<Currency>(_context);
     
-    public IRepository<Location> Locations =>
-        _locations ??= new Repository<Location>(_context);
+    public IRepository<Country> Countries =>
+        _countries ??= new Repository<Country>(_context);
+    
+    public IRepository<City> Cities =>
+        _cities ??= new Repository<City>(_context);
 
     public async Task<int> SaveChangesAsync()
     {

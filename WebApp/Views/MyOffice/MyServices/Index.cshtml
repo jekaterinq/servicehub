@@ -41,8 +41,8 @@ else
                     <th>@Html.DisplayNameFor(model => model.Title)</th>
                     <th>@Html.DisplayNameFor(model => model.Category)</th>
                     <th>@Html.DisplayNameFor(model => model.Price)</th>
-                    <th>@Html.DisplayNameFor(model => model.DurationMinutes)</th>
-                    <th>@Html.DisplayNameFor(model => model.Location)</th>
+                    <th>Duration</th>
+                    <th>Location</th>
                     <th>@Html.DisplayNameFor(model => model.IsActive)</th>
                     <th>Actions</th>
                 </tr>
@@ -55,11 +55,11 @@ else
                             <strong>@Html.DisplayFor(modelItem => item.Title)</strong>
                         </td>
                         <td>@(item.Category?.Name ?? "N/A")</td>
-                        <td>@Html.DisplayFor(modelItem => item.Price) @item.Currency?.Symbol</td>
+                        <td>@Html.DisplayFor(modelItem => item.Price) €</td>
                         <td>@Html.DisplayFor(modelItem => item.DurationMinutes) min</td>
-                        <td>@(item.Location?.Country?.Name)</td>
-                        <td>@(item.Location?.City?.Name ?? "N/A")</td>
-                        <td>@(item.Location?.AddressLine ?? "N/A")</td>
+                        <td>
+                            @(item.City?.Name ?? "")@(!string.IsNullOrEmpty(item.City?.Name) && !string.IsNullOrEmpty(item.Country?.Name) ? ", " : "")@(item.Country?.Name ?? "N/A")
+                        </td>
                         <td>
                             @if (item.IsActive)
                             {

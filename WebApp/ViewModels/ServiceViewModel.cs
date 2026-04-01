@@ -29,10 +29,19 @@ public class ServiceViewModel
     public List<SelectListItem> Currencies { get; set; } = new();
     
     [Required]
-    [Display(Name = "Location")]
-    public Guid LocationId { get; set; }
+    [Display(Name = "Country")]
+    public Guid CountryId { get; set; }
     
-    public List<SelectListItem> Locations { get; set; } = new();
+    public List<SelectListItem> Countries { get; set; } = new();
+    
+    [Display(Name = "City")]
+    public Guid? CityId { get; set; }
+    
+    public List<SelectListItem> Cities { get; set; } = new();
+    
+    [MaxLength(300)]
+    [Display(Name = "Address Line")]
+    public string? AddressLine { get; set; }
     
     [Required]
     [Range(1, 1440)]
@@ -54,7 +63,7 @@ public class ServiceViewModel
     
     [MaxLength(500)]
     [Display(Name = "Image URL")]
-    public string ImageUrl { get; set; } = "";
+    public string? ImageUrl { get; set; }
     
     [MaxLength(200)]
     [Display(Name = "Tags")]

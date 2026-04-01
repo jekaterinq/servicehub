@@ -9,7 +9,8 @@ namespace Contracts.DAL.Repositories;
 public interface IRepository<T> where T : class
 {
     Task<IEnumerable<T>> GetAllAsync();
-    Task<IEnumerable<T>> GetAllAsync(params Expression<Func<T, object>>[] includeProperties);
+    Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate);
+    Task<IEnumerable<T>> GetAllAsync(Expression<Func<T, bool>> predicate, params Expression<Func<T, object>>[] includeProperties);
     
     Task<T?> GetByIdAsync(Guid id);
     Task<T?> GetByIdAsync(Guid id, params Expression<Func<T, object>>[] includeProperties);

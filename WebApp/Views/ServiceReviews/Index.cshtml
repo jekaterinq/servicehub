@@ -110,11 +110,15 @@
                             <div class="d-flex justify-content-between align-items-start mb-2">
                                 <div class="d-flex align-items-center">
                                     <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-size: 16px;">
-                                        @(review.Client?.Profile?.FirstName?.FirstOrDefault() ?? review.Client?.UserName?.FirstOrDefault() ?? '?')
+                                        @((review.Client?.Profile?.FirstName?.FirstOrDefault() ?? review.Client?.UserName?.FirstOrDefault() ?? '?'))
                                     </div>
                                     <div>
                                         <h6 class="mb-0">
-                                            @review.Client?.UserName
+                                            @((review.Client?.Profile?.FirstName ?? "") + " " + (review.Client?.Profile?.LastName ?? "")).Trim()
+                                            @if (string.IsNullOrEmpty(review.Client?.Profile?.FirstName) && string.IsNullOrEmpty(review.Client?.Profile?.LastName))
+                                            {
+                                                @review.Client?.UserName
+                                            }
                                         </h6>
                                         <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
                                     </div>

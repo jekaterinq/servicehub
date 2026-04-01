@@ -74,7 +74,9 @@ public class MyServicesController : Controller
             Description = viewModel.Description,
             Price = viewModel.Price,
             CurrencyId = viewModel.CurrencyId,
-            LocationId = viewModel.LocationId,
+            CountryId = viewModel.CountryId,
+            CityId = viewModel.CityId,
+            AddressLine = viewModel.AddressLine,
             DurationMinutes = viewModel.DurationMinutes,
             IsActive = viewModel.IsActive,
             ImageUrl = viewModel.ImageUrl,
@@ -119,7 +121,9 @@ public class MyServicesController : Controller
             Description = service.Description,
             Price = service.Price,
             CurrencyId = service.CurrencyId,
-            LocationId = service.LocationId,
+            CountryId = service.CountryId,
+            CityId = service.CityId,
+            AddressLine = service.AddressLine,
             DurationMinutes = service.DurationMinutes,
             IsActive = service.IsActive,
             ImageUrl = service.ImageUrl,
@@ -165,7 +169,9 @@ public class MyServicesController : Controller
         service.Description = viewModel.Description;
         service.Price = viewModel.Price;
         service.CurrencyId = viewModel.CurrencyId;
-        service.LocationId = viewModel.LocationId;
+        service.CountryId = viewModel.CountryId;
+        service.CityId = viewModel.CityId;
+        service.AddressLine = viewModel.AddressLine;
         service.DurationMinutes = viewModel.DurationMinutes;
         service.IsActive = viewModel.IsActive;
         service.ImageUrl = viewModel.ImageUrl;
@@ -242,11 +248,24 @@ public class MyServicesController : Controller
         return View("~/Views/MyOffice/MyServices/Details.cshtml", service);
     }
 
+    // API: Get cities by country
+    [HttpGet]
+    public async Task<IActionResult> GetCities(Guid? countryId)
+    {
+        var cities = await _myServicesService.GetCitiesAsync(countryId);
+        return Json(cities.Select(c => new { id = c.Id, name = c.Name.ToString() }));
+    }
+
     private async Task<ServiceViewModel> LoadDropdownsForViewModel(ServiceViewModel viewModel, Guid userId)
     {
         var categories = await _myServicesService.GetCategoriesAsync();
         var currencies = await _myServicesService.GetCurrenciesAsync();
-        var locations = await _myServicesService.GetLocationsAsync();
+        var countries = await _myServicesService.GetCountriesAsync();
+        
+        // Get cities - if a country is selected, filter by country; otherwise get all
+        var cities = viewModel.CountryId != Guid.Empty
+            ? await _myServicesService.GetCitiesAsync(viewModel.CountryId)
+            : await _myServicesService.GetCitiesAsync();
 
         viewModel.Categories = categories
             .Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
@@ -266,12 +285,21 @@ public class MyServicesController : Controller
             })
             .ToList();
 
-        viewModel.Locations = locations
-            .Select(l => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+        viewModel.Countries = countries
+            .Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
             {
-                Value = l.Id.ToString(),
-                Text = l.City != null ? $"{l.City}, {l.Country?.Name}" : l.Country?.Name ?? "Unknown",
-                Selected = l.Id == viewModel.LocationId
+                Value = c.Id.ToString(),
+                Text = c.Name.ToString(),
+                Selected = c.Id == viewModel.CountryId
+            })
+            .ToList();
+
+        viewModel.Cities = cities
+            .Select(c => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = c.Id.ToString(),
+                Text = c.Name.ToString(),
+                Selected = c.Id == viewModel.CityId
             })
             .ToList();
 

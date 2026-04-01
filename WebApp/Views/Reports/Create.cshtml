@@ -37,21 +37,38 @@
         <div class="col-md-8">
             <form asp-action="Create" method="post">
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="bookingId" value="@ViewContext.RouteData.Values["id"]" />
+                <input type="hidden" name="bookingId" value="@Context.Request.Query["bookingId"]" />
                 
                 <div class="form-group mb-3">
                     <label for="ReportReasonId">Report Reason (optional)</label>
-                    <select name="ReportReasonId" class="form-control">
+                    <select name="ReportReasonId" class="form-control" id="reportReasonSelect" onchange="updateDescription()">
                         <option value="">-- Select a reason --</option>
                         @if (reasons != null)
                         {
                             foreach (var reason in reasons)
                             {
-                                <option value="@reason.Id">@reason.Name.Translate()</option>
+                                <option value="@reason.Id" data-description="@reason.Description.Translate()">@reason.Name.Translate()</option>
                             }
                         }
                     </select>
+                    <div id="reasonDescription" class="form-text text-muted mt-2" style="display: none;"></div>
                 </div>
+
+                <script>
+                    function updateDescription() {
+                        var select = document.getElementById('reportReasonSelect');
+                        var descriptionDiv = document.getElementById('reasonDescription');
+                        var selectedOption = select.options[select.selectedIndex];
+                        var description = selectedOption.getAttribute('data-description');
+                        
+                        if (description && description !== '') {
+                            descriptionDiv.innerHTML = '<strong>Description:</strong> ' + description;
+                            descriptionDiv.style.display = 'block';
+                        } else {
+                            descriptionDiv.style.display = 'none';
+                        }
+                    }
+                </script>
 
                 <div class="form-group mb-3">
                     <label for="Title">Title *</label>
@@ -67,7 +84,17 @@
 
                 <div class="form-group">
                     <button type="submit" class="btn btn-primary">Submit Report</button>
-                    <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">Cancel</a>
+                    @{
+                        var returnUrl = Context.Request.Query["returnUrl"].ToString();
+                    }
+                    @if (!string.IsNullOrEmpty(returnUrl))
+                    {
+                        <a href="@returnUrl" class="btn btn-secondary">Cancel</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">Cancel</a>
+                    }
                 </div>
             </form>
         </div>

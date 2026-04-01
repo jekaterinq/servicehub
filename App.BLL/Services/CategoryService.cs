@@ -14,11 +14,21 @@ public class CategoryService
 
     public async Task<IEnumerable<Category>> GetCategoriesWithServicesAsync()
     {
-        var categories = await _uow.Categories.GetAllAsync(
-            c => c.Services!
-        );
+        // Use GetAllAsync to get all categories, then manually include Services
+        var categories = await _uow.Categories.GetAllAsync();
+        var list = categories.ToList();
         
-        return categories.Where(c => c.IsActive).OrderBy(c => c.Name.ToString());
+        // Force load Services for each category
+        foreach (var category in list)
+        {
+            _ = category.Services;
+        }
+        
+        // Filter in memory for active categories and order
+        return list
+            .Where(c => c.IsActive)
+            .OrderBy(c => c.Name.ToString())
+            .ToList();
     }
 
     public async Task<IEnumerable<Category>> GetActiveCategoriesAsync()

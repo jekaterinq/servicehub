@@ -50,8 +50,8 @@ public class ReportsController : Controller
             return Challenge();
         }
 
-        // Get the booking details
-        var booking = await _bookingService.GetBookingDetailsAsync(bookingId, currentUser.Id);
+        // Get the booking details (supports both client and provider)
+        var booking = await _bookingService.GetBookingDetailsForUserAsync(bookingId, currentUser.Id);
         if (booking == null)
         {
             return NotFound("Booking not found or you don't have permission to report this booking.");
@@ -85,8 +85,8 @@ public class ReportsController : Controller
             return Challenge();
         }
 
-        // Validate booking exists and user is part of it
-        var booking = await _bookingService.GetBookingDetailsAsync(bookingId, currentUser.Id);
+        // Validate booking exists and user is part of it (supports both client and provider)
+        var booking = await _bookingService.GetBookingDetailsForUserAsync(bookingId, currentUser.Id);
         if (booking == null)
         {
             return NotFound("Booking not found or you don't have permission to report this booking.");

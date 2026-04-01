@@ -1,5 +1,6 @@
 using App.Domain;
 using Contracts.DAL;
+using Contracts.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace App.BLL.Services;
@@ -20,18 +21,19 @@ public class ServiceService
         Guid? categoryId = null,
         string? providerName = null,
         decimal? minPrice = null,
-        decimal? maxPrice = null)
+        decimal? maxPrice = null,
+        string? tag = null)
     {
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 30;
         if (pageSize > 30) pageSize = 30;
 
-        var query = _uow.Services.Query(
-            s => s.Category!,
-            s => s.Provider!,
-            s => s.Provider!.Profile!,
-            s => s.ServiceTags!
-        );
+        IQueryable<Service> query = _uow.Services.Query()
+            .Include(s => s.Category)
+            .Include(s => s.Provider)
+            .ThenInclude(p => p!.Profile)
+            .Include(s => s.ServiceTags)
+            .ThenInclude(st => st.Tag);
 
         query = query.Where(s => s.IsActive);
 
@@ -63,6 +65,13 @@ public class ServiceService
         if (maxPrice.HasValue)
             query = query.Where(x => x.Price <= maxPrice.Value);
 
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            var t = tag.ToLower();
+            query = query.Where(x =>
+                x.ServiceTags!.Any(st => st.Tag!.Title!.ToLower().Contains(t)));
+        }
+
         var total = await query.CountAsync();
 
         var services = await query
@@ -78,14 +87,15 @@ public class ServiceService
 
     public async Task<Service?> GetServiceDetailsAsync(Guid id)
     {
-        return await _uow.Services.FirstOrDefaultAsync(
-            s => s.Id == id,
-            s => s.Category!,
-            s => s.Provider!,
-            s => s.Provider!.Profile!,
-            s => s.Reviews!,
-            s => s.ServiceTags!
-        );
+        return await _uow.Services.Query()
+            .Include(s => s.Category)
+            .Include(s => s.Provider)
+            .ThenInclude(p => p!.Profile)
+            .Include(s => s.Reviews)
+            .Include(s => s.ServiceTags)
+            .ThenInclude(st => st.Tag)
+            .AsQueryable()
+            .FirstOrDefaultAsync(s => s.Id == id);
     }
 
     public async Task<IEnumerable<Category>> GetCategoriesAsync()

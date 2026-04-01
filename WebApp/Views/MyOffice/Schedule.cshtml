@@ -12,6 +12,35 @@
         <h2>@ViewData["Title"]</h2>
         <hr />
         
+        <!-- Date Filter Form -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form asp-action="Schedule" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label for="startDate" class="form-label">From Date</label>
+                        <input type="date" id="startDate" name="startDate" class="form-control" 
+                               value="@ViewData["StartDate"]" />
+                    </div>
+                    <div class="col-md-4">
+                        <label for="endDate" class="form-label">To Date</label>
+                        <input type="date" id="endDate" name="endDate" class="form-control" 
+                               value="@ViewData["EndDate"]" />
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-filter"></i> Filter
+                        </button>
+                        @if (ViewData["StartDate"] != null || ViewData["EndDate"] != null)
+                        {
+                            <a asp-action="Schedule" class="btn btn-outline-secondary w-100 mt-2">
+                                <i class="bi bi-x-circle"></i> Clear
+                            </a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </div>
+        
         @if (TempData["SuccessMessage"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -102,11 +131,11 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <div class="dropdown">
+                                            <div class="dropdown" style="position: absolute; z-index: 9999;">
                                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                                     Actions
                                                 </button>
-                                                <ul class="dropdown-menu">
+                                                <ul class="dropdown-menu" style="position: absolute; z-index: 1000; overflow: visible; max-height: none;">
                                                     <li>
                                                         <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="dropdown-item">
                                                             <i class="bi bi-eye"></i> Details
@@ -212,6 +241,12 @@
                                             <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="btn btn-sm btn-outline-primary">
                                                 <i class="bi bi-eye"></i> Details
                                             </a>
+                                            @if (booking.Status == App.Domain.Enums.BookingStatus.Completed)
+                                            {
+                                                <a asp-controller="Reports" asp-action="Create" asp-route-bookingId="@booking.Id" asp-route-returnUrl="/MyOffice/Schedule" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-flag"></i> Report
+                                                </a>
+                                            }
                                         </td>
                                     </tr>
                                 }

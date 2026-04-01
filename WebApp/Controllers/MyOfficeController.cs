@@ -45,7 +45,7 @@ public class MyOfficeController : Controller
     }
 
     // GET: /MyOffice/Schedule - View schedule and bookings
-    public async Task<IActionResult> Schedule()
+    public async Task<IActionResult> Schedule(DateTime? startDate, DateTime? endDate)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
@@ -56,14 +56,21 @@ public class MyOfficeController : Controller
         // Get user's services
         var services = await _myServicesService.GetUserServicesAsync(user.Id);
 
-        // Get bookings and slots
-        var (upcomingBookings, pastBookings) = await _bookingService.GetClientBookingsAsync(user.Id);
+        // Get bookings where user is provider (with date filter)
+        var (providerUpcoming, providerPast) = await _bookingService.GetProviderBookingsAsync(user.Id, startDate, endDate);
+        
+        // Schedule page should ONLY show provider bookings (not client bookings)
+        var allUpcoming = providerUpcoming.OrderBy(b => b.ScheduledAt).ToList();
+        var allPast = providerPast.OrderByDescending(b => b.ScheduledAt).ToList();
+
         var availabilitySlots = await _bookingService.GetProviderSlotsAsync(user.Id);
 
         ViewData["Services"] = services.ToList();
-        ViewData["UpcomingBookings"] = upcomingBookings.ToList();
-        ViewData["PastBookings"] = pastBookings.ToList();
+        ViewData["UpcomingBookings"] = allUpcoming;
+        ViewData["PastBookings"] = allPast;
         ViewData["AvailabilitySlots"] = availabilitySlots.ToList();
+        ViewData["StartDate"] = startDate?.ToString("yyyy-MM-dd");
+        ViewData["EndDate"] = endDate?.ToString("yyyy-MM-dd");
 
         return View();
     }

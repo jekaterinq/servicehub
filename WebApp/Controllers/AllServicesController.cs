@@ -37,7 +37,7 @@ public class AllServicesController : Controller
         string? tag = null)
     {
         var (services, totalServices, totalPages) = await _serviceService.GetServicesAsync(
-            page, pageSize, search, categoryId, providerName, minPrice, maxPrice);
+            page, pageSize, search, categoryId, providerName, minPrice, maxPrice, tag);
 
         var categories = await _serviceService.GetCategoriesAsync();
         var allTags = await _tagService.GetAllTagsAsync();

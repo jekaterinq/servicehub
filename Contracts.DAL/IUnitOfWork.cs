@@ -20,7 +20,8 @@ public interface IUnitOfWork
     IRepository<Report> Reports { get; }
     IRepository<ReportReason> ReportReasons { get; }
     IRepository<Currency> Currencies { get; }
-    IRepository<Location> Locations { get; }
+    IRepository<Country> Countries { get; }
+    IRepository<City> Cities { get; }
     
     Task<int> SaveChangesAsync();
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);

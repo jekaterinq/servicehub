@@ -5,9 +5,11 @@ using System.Threading.Tasks;
 using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
+using Contracts.DAL;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebApp.Controllers;
 
@@ -16,11 +18,13 @@ public class BookingController : Controller
 {
     private readonly BookingService _bookingService;
     private readonly UserManager<App.Domain.Identity.AppUser> _userManager;
+    private readonly IUnitOfWork _uow;
 
-    public BookingController(BookingService bookingService, UserManager<App.Domain.Identity.AppUser> userManager)
+    public BookingController(BookingService bookingService, UserManager<App.Domain.Identity.AppUser> userManager, IUnitOfWork uow)
     {
         _bookingService = bookingService;
         _userManager = userManager;
+        _uow = uow;
     }
 
     // GET: /Booking/Create/{serviceId}
@@ -144,7 +148,34 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        var (upcoming, past) = await _bookingService.GetClientBookingsAsync(currentUser.Id);
+        // Load bookings with all required related entities
+        var bookings = await _uow.Bookings.GetAllAsync(
+            b => b.ClientId == currentUser.Id,
+            b => b.Service!,
+            b => b.Service!.Category!,
+            b => b.Provider!,
+            b => b.Provider!.Profile!,
+            b => b.AvailabilitySlot!
+        );
+
+        var now = DateTime.UtcNow;
+
+        var upcoming = bookings
+            .Where(b => b.ScheduledAt > now &&
+                        b.Status != BookingStatus.CancelledByClient &&
+                        b.Status != BookingStatus.CancelledByProvider &&
+                        b.Status != BookingStatus.Completed)
+            .OrderBy(b => b.ScheduledAt)
+            .AsEnumerable();
+
+        var past = bookings
+            .Where(b => b.ScheduledAt <= now ||
+                        b.Status == BookingStatus.CancelledByClient ||
+                        b.Status == BookingStatus.CancelledByProvider ||
+                        b.Status == BookingStatus.Completed)
+            .OrderByDescending(b => b.ScheduledAt)
+            .AsEnumerable();
+
         var viewModel = (Upcoming: upcoming, Past: past);
         return View(viewModel);
     }
