@@ -464,6 +464,10 @@ namespace App.DAL.EF.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("AdminResponse")
+                        .HasMaxLength(700)
+                        .HasColumnType("character varying(700)");
+
                     b.Property<Guid>("BookingId")
                         .HasColumnType("uuid");
 
@@ -964,9 +968,17 @@ namespace App.DAL.EF.Migrations
                         .HasForeignKey("ReportReasonId")
                         .OnDelete(DeleteBehavior.Restrict);
 
+                    b.HasOne("App.Domain.Identity.AppUser", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Booking");
 
                     b.Navigation("ReportReason");
+
+                    b.Navigation("Reporter");
                 });
 
             modelBuilder.Entity("App.Domain.Review", b =>

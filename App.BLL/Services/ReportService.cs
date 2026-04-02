@@ -86,7 +86,11 @@ public class ReportService
         return await _uow.Reports.FirstOrDefaultAsync(
             r => r.Id == reportId,
             r => r.Booking!,
-            r => r.ReportReason!);
+            r => r.Booking!.Service!,
+            r => r.Booking!.Client!.Profile!,
+            r => r.Booking!.Provider!.Profile!,
+            r => r.ReportReason!,
+            r => r.Reporter!);
     }
 
     public async Task<Report?> GetReportByBookingIdAsync(Guid bookingId)
@@ -103,6 +107,7 @@ public class ReportService
         var reports = await _uow.Reports.FindAsync(
             r => r.ReporterId == userId,
             r => r.Booking!,
+            r => r.Booking!.Service!,
             r => r.ReportReason!);
         
         return reports.OrderByDescending(r => r.CreatedAt).ToList();
@@ -116,7 +121,9 @@ public class ReportService
             r => r.Booking!,
             r => r.Booking!.Service!,
             r => r.Booking!.Client!.Profile!,
-            r => r.ReportReason!);
+            r => r.Booking!.Provider!.Profile!,
+            r => r.ReportReason!,
+            r => r.Reporter!);
         
         return reports.OrderByDescending(r => r.CreatedAt).ToList();
     }
@@ -140,5 +147,66 @@ public class ReportService
             r => r.BookingId == bookingId && r.ReporterId == userId);
         
         return report != null;
+    }
+
+    public async Task<IEnumerable<Report>> GetAllReportsFilteredAsync(
+        DateTime? startDate,
+        DateTime? endDate,
+        ReportStatus? status,
+        Guid? reportReasonId)
+    {
+        // Build the query based on filters
+        var reports = await _uow.Reports.FindAsync(
+            r => true,
+            r => r.Booking!,
+            r => r.Booking!.Service!,
+            r => r.Booking!.Client!.Profile!,
+            r => r.Booking!.Provider!.Profile!,
+            r => r.ReportReason!,
+            r => r.Reporter!);
+        
+        
+        var query = reports.AsEnumerable();
+
+        // Apply filters
+        if (startDate.HasValue)
+        {
+            query = query.Where(r => r.CreatedAt >= startDate.Value);
+        }
+
+        if (endDate.HasValue)
+        {
+            query = query.Where(r => r.CreatedAt <= endDate.Value);
+        }
+
+        if (status.HasValue)
+        {
+            query = query.Where(r => r.Status == status.Value);
+        }
+
+        if (reportReasonId.HasValue)
+        {
+            query = query.Where(r => r.ReportReasonId == reportReasonId.Value);
+        }
+
+        return query.OrderByDescending(r => r.CreatedAt).ToList();
+    }
+
+    public async Task<bool> UpdateReportWithResponseAsync(
+        Guid reportId,
+        ReportStatus newStatus,
+        string? adminResponse)
+    {
+        var report = await _uow.Reports.GetByIdAsync(reportId);
+        if (report == null) return false;
+
+        report.Status = newStatus;
+        report.AdminResponse = adminResponse;
+        report.UpdatedAt = DateTime.UtcNow;
+
+        _uow.Reports.Update(report);
+        await _uow.SaveChangesAsync();
+
+        return true;
     }
 }

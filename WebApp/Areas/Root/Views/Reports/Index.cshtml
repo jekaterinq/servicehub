@@ -1,0 +1,118 @@
+@model IEnumerable<App.Domain.Report>
+
+@{
+    ViewData["Title"] = "All Reports";
+    var reasons = ViewData["Reasons"] as List<App.Domain.ReportReason>;
+}
+
+<div class="container">
+    <h1>@ViewData["Title"]</h1>
+    
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Filters</h5>
+        </div>
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" name="startDate" class="form-control" value="@ViewData["StartDate"]?.ToString()" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">End Date</label>
+                    <input type="date" name="endDate" class="form-control" value="@ViewData["EndDate"]?.ToString()" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-control">
+                        <option value="">-- All --</option>
+                        <option value="0" selected="@(ViewData["Status"]?.ToString() == "0")">Pending</option>
+                        <option value="1" selected="@(ViewData["Status"]?.ToString() == "1")">In Progress</option>
+                        <option value="2" selected="@(ViewData["Status"]?.ToString() == "2")">Resolved</option>
+                        <option value="3" selected="@(ViewData["Status"]?.ToString() == "3")">Rejected</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Reason</label>
+                    <select name="reportReasonId" class="form-control">
+                        <option value="">-- All --</option>
+                        @if (reasons != null)
+                        {
+                            foreach (var reason in reasons)
+                            {
+                                <option value="@reason.Id" selected="@(ViewData["ReportReasonId"]?.ToString() == reason.Id.ToString())">@reason.Name.Translate()</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Created At</th>
+                <th>Title</th>
+                <th>Reason</th>
+                <th>Status</th>
+                <th>Reported By</th>
+                <th>Service</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center">No reports found.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var report in Model)
+                {
+                    <tr>
+                        <td>@report.CreatedAt.ToString("g")</td>
+                        <td>@report.Title</td>
+                        <td>@(report.ReportReason?.Name.Translate() ?? "General")</td>
+                        <td>
+                            <span class="badge bg-@GetStatusBadgeClass(report.Status)">
+                                @report.Status
+                            </span>
+                        </td>
+                        <td>@(report.Reporter?.Profile != null ? $"{report.Reporter.Profile.FirstName} {report.Reporter.Profile.LastName}" : "N/A")</td>
+                        <td>@report.Booking?.Service?.Title</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@report.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="Edit" asp-route-id="@report.Id" class="btn btn-sm btn-primary">Edit</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(App.Domain.Enums.ReportStatus status)
+    {
+        return status switch
+        {
+            App.Domain.Enums.ReportStatus.Pending => "warning",
+            App.Domain.Enums.ReportStatus.InProgress => "info",
+            App.Domain.Enums.ReportStatus.Resolved => "success",
+            App.Domain.Enums.ReportStatus.Rejected => "danger",
+            _ => "secondary"
+        };
+    }
+}

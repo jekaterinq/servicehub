@@ -31,6 +31,12 @@
                 
                 <dt class="col-sm-3">Description</dt>
                 <dd class="col-sm-9">@Model.Description</dd>
+                
+                @if (!string.IsNullOrEmpty(Model.AdminResponse))
+                {
+                    <dt class="col-sm-3">Admin Response</dt>
+                    <dd class="col-sm-9">@Model.AdminResponse</dd>
+                }
             </dl>
         </div>
     </div>

@@ -1,4 +1,6 @@
-﻿using App.Domain.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using App.Domain.Enums;
+using App.Domain.Identity;
 
 namespace App.Domain;
 
@@ -17,4 +19,8 @@ public class Report : BaseEntity
 
     // User who created the report
     public Guid ReporterId { get; set; }
+    public AppUser? Reporter { get; set; }
+
+    [MaxLength(700)]
+    public string? AdminResponse { get; set; }
 }

@@ -45,12 +45,9 @@ public class ReportConfiguration : IEntityTypeConfiguration<Report>
             .OnDelete(DeleteBehavior.Restrict);
 
         // Report -> AppUser (Reporter) (many-to-one)
-        // NOTE: This relationship requires Reporter navigation property in Report entity
-        // If not present, this will cause a runtime error
-        // Uncomment when entity is updated:
-        // builder.HasOne(r => r.Reporter)
-        //     .WithMany()
-        //     .HasForeignKey(r => r.ReporterId)
-        //     .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(r => r.Reporter)
+            .WithMany()
+            .HasForeignKey(r => r.ReporterId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
