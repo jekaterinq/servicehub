@@ -192,6 +192,9 @@ public class AccountController : ControllerBase
         {
             _logger.LogInformation("User {Email} created a new account with password", appUser.Email);
 
+            // Add user role to newly registered user
+            await _userManager.AddToRoleAsync(appUser, "user");
+
             var claimsPrincipal = await _signInManager.CreateUserPrincipalAsync(appUser);
             var jwt = IdentityExtensions.GenerateJwt(
                 claimsPrincipal.Claims,
