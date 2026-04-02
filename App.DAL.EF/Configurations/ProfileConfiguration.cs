@@ -25,9 +25,14 @@ public class ProfileConfiguration : IEntityTypeConfiguration<Profile>
         builder.Property(p => p.Description)
             .HasMaxLength(400);
 
+        builder.Property(p => p.BlockReason)
+            .HasMaxLength(500);
+
         // Indexes
         builder.HasIndex(p => p.AppUserId)
             .IsUnique();
+
+        builder.HasIndex(p => p.IsBlocked);
 
         // Relationships
 

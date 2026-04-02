@@ -1,0 +1,73 @@
+@model App.Domain.Service
+
+@{
+    ViewData["Title"] = "Edit Service";
+}
+
+<div class="container">
+    <h1>@ViewData["Title"]</h1>
+    
+    <div class="mb-3">
+        <a asp-area="Root" asp-controller="Services" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Services
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">@Model.Title</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Category</dt>
+                        <dd class="col-sm-9">@Model.Category?.Name</dd>
+                        
+                        <dt class="col-sm-3">Provider</dt>
+                        <dd class="col-sm-9">
+                            @(Model.Provider?.Profile != null 
+                                ? $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}" 
+                                : "N/A")
+                        </dd>
+                        
+                        <dt class="col-sm-3">Price</dt>
+                        <dd class="col-sm-9">@Model.Price.ToString("F2") €</dd>
+                        
+                        <dt class="col-sm-3">Duration</dt>
+                        <dd class="col-sm-9">@Model.DurationMinutes min</dd>
+                    </dl>
+                </div>
+            </div>
+            
+            <form asp-area="Root" asp-controller="Services" asp-action="Edit" method="post" class="mt-3">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="IsActive" name="IsActive" 
+                                   checked="@Model.IsActive" />
+                            <label class="form-check-label" for="IsActive">
+                                Active
+                            </label>
+                            <div class="form-text">Inactive services are not visible to regular users.</div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save Changes
+                        </button>
+                        <a asp-area="Root" asp-controller="Services" asp-action="Index" class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

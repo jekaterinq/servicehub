@@ -20,7 +20,6 @@ public class ReportService
 
     public async Task<IEnumerable<ReportReason>> GetActiveReasonsAsync()
     {
-        // Use FindAsync with predicate for database-side filtering
         var reasons = await _uow.ReportReasons.FindAsync(r => r.IsActive);
         return reasons.ToList();
     }
@@ -30,27 +29,46 @@ public class ReportService
         return await _uow.ReportReasons.GetByIdAsync(reasonId);
     }
 
+    /// <summary>
+    /// Creates a report for a specific target (Booking, Service, or Profile)
+    /// </summary>
     public async Task<Report> CreateReportAsync(
-        Guid bookingId,
+        ReportTargetType targetType,
+        Guid targetId,
         Guid? reportReasonId,
         string title,
         string description,
         Guid reporterId)
     {
-        // Validate booking exists
-        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
-        if (booking == null)
+        // Validate target exists based on type
+        switch (targetType)
         {
-            throw new InvalidOperationException($"Booking with ID {bookingId} not found.");
+            case ReportTargetType.Booking:
+                var booking = await _uow.Bookings.GetByIdAsync(targetId);
+                if (booking == null)
+                    throw new InvalidOperationException($"Booking with ID {targetId} not found.");
+                break;
+
+            case ReportTargetType.Service:
+                var service = await _uow.Services.GetByIdAsync(targetId);
+                if (service == null)
+                    throw new InvalidOperationException($"Service with ID {targetId} not found.");
+                break;
+
+            case ReportTargetType.Profile:
+                var profile = await _uow.Profiles.GetByIdAsync(targetId);
+                if (profile == null)
+                    throw new InvalidOperationException($"Profile with ID {targetId} not found.");
+                break;
         }
 
-        // Validate user hasn't already reported this booking (database-side check)
+        // Validate user hasn't already reported this target
         var existingReport = await _uow.Reports.FirstOrDefaultAsync(
-            r => r.BookingId == bookingId && r.ReporterId == reporterId);
+            r => r.TargetType == targetType && r.TargetId == targetId && r.ReporterId == reporterId);
         
         if (existingReport != null)
         {
-            throw new InvalidOperationException("You have already reported this booking.");
+            throw new InvalidOperationException("You have already reported this entity.");
         }
 
         // Validate ReportReasonId if provided
@@ -66,7 +84,8 @@ public class ReportService
         var report = new Report
         {
             Id = Guid.NewGuid(),
-            BookingId = bookingId,
+            TargetType = targetType,
+            TargetId = targetId,
             ReportReasonId = reportReasonId,
             Title = title,
             Description = description,
@@ -81,51 +100,110 @@ public class ReportService
         return report;
     }
 
+    /// <summary>
+    /// Gets a report by ID with resolved target entity
+    /// </summary>
     public async Task<Report?> GetReportByIdAsync(Guid reportId)
     {
-        return await _uow.Reports.FirstOrDefaultAsync(
+        var report = await _uow.Reports.FirstOrDefaultAsync(
             r => r.Id == reportId,
-            r => r.Booking!,
-            r => r.Booking!.Service!,
-            r => r.Booking!.Client!.Profile!,
-            r => r.Booking!.Provider!.Profile!,
             r => r.ReportReason!,
-            r => r.Reporter!);
+            r => r.Reporter!,
+            r => r.Reporter!.Profile!);
+        
+        if (report == null) return null;
+
+        // Resolve the target entity based on TargetType
+        await ResolveTargetEntityAsync(report);
+        
+        return report;
     }
 
-    public async Task<Report?> GetReportByBookingIdAsync(Guid bookingId)
-    {
-        return await _uow.Reports.FirstOrDefaultAsync(
-            r => r.BookingId == bookingId,
-            r => r.Booking!,
-            r => r.ReportReason!);
-    }
-
+    /// <summary>
+    /// Gets reports for a specific user
+    /// </summary>
     public async Task<IEnumerable<Report>> GetReportsByUserAsync(Guid userId)
     {
-        // Use FindAsync with predicate for database-side filtering
         var reports = await _uow.Reports.FindAsync(
             r => r.ReporterId == userId,
-            r => r.Booking!,
-            r => r.Booking!.Service!,
-            r => r.ReportReason!);
+            r => r.ReportReason!,
+            r => r.Reporter!,
+            r => r.Reporter!.Profile!);
         
-        return reports.OrderByDescending(r => r.CreatedAt).ToList();
+        // Resolve target entities
+        var reportList = reports.ToList();
+        foreach (var report in reportList)
+        {
+            await ResolveTargetEntityAsync(report);
+        }
+        
+        return reportList.OrderByDescending(r => r.CreatedAt).ToList();
     }
 
+    /// <summary>
+    /// Gets all reports with optional filtering
+    /// </summary>
     public async Task<IEnumerable<Report>> GetAllReportsAsync()
     {
-        // Use FindAsync to get all reports with optional filtering
         var reports = await _uow.Reports.FindAsync(
-            r => true, // Match all - could be optimized with GetAllAsync if repository supports it
-            r => r.Booking!,
-            r => r.Booking!.Service!,
-            r => r.Booking!.Client!.Profile!,
-            r => r.Booking!.Provider!.Profile!,
+            r => true,
             r => r.ReportReason!,
-            r => r.Reporter!);
+            r => r.Reporter!,
+            r => r.Reporter!.Profile!);
         
-        return reports.OrderByDescending(r => r.CreatedAt).ToList();
+        // Resolve target entities
+        var reportList = reports.ToList();
+        foreach (var report in reportList)
+        {
+            await ResolveTargetEntityAsync(report);
+        }
+        
+        return reportList.OrderByDescending(r => r.CreatedAt).ToList();
+    }
+
+    /// <summary>
+    /// Gets filtered reports with additional filtering options
+    /// </summary>
+    public async Task<IEnumerable<Report>> GetAllReportsFilteredAsync(
+        DateTime? startDate,
+        DateTime? endDate,
+        ReportStatus? status,
+        Guid? reportReasonId,
+        ReportTargetType? targetType)
+    {
+        var reports = await _uow.Reports.FindAsync(
+            r => true,
+            r => r.ReportReason!,
+            r => r.Reporter!,
+            r => r.Reporter!.Profile!);
+        
+        var query = reports.AsEnumerable();
+
+        // Apply filters
+        if (startDate.HasValue)
+            query = query.Where(r => r.CreatedAt >= startDate.Value);
+
+        if (endDate.HasValue)
+            query = query.Where(r => r.CreatedAt <= endDate.Value);
+
+        if (status.HasValue)
+            query = query.Where(r => r.Status == status.Value);
+
+        if (reportReasonId.HasValue)
+            query = query.Where(r => r.ReportReasonId == reportReasonId.Value);
+
+        if (targetType.HasValue)
+            query = query.Where(r => r.TargetType == targetType.Value);
+
+        var reportList = query.OrderByDescending(r => r.CreatedAt).ToList();
+        
+        // Resolve target entities
+        foreach (var report in reportList)
+        {
+            await ResolveTargetEntityAsync(report);
+        }
+        
+        return reportList;
     }
 
     public async Task<bool> UpdateReportStatusAsync(Guid reportId, ReportStatus newStatus)
@@ -140,56 +218,12 @@ public class ReportService
         return true;
     }
 
-    public async Task<bool> HasUserReportedBookingAsync(Guid bookingId, Guid userId)
+    public async Task<bool> HasUserReportedTargetAsync(ReportTargetType targetType, Guid targetId, Guid userId)
     {
-        // Use FirstOrDefaultAsync with predicate for efficient database-side check
         var report = await _uow.Reports.FirstOrDefaultAsync(
-            r => r.BookingId == bookingId && r.ReporterId == userId);
+            r => r.TargetType == targetType && r.TargetId == targetId && r.ReporterId == userId);
         
         return report != null;
-    }
-
-    public async Task<IEnumerable<Report>> GetAllReportsFilteredAsync(
-        DateTime? startDate,
-        DateTime? endDate,
-        ReportStatus? status,
-        Guid? reportReasonId)
-    {
-        // Build the query based on filters
-        var reports = await _uow.Reports.FindAsync(
-            r => true,
-            r => r.Booking!,
-            r => r.Booking!.Service!,
-            r => r.Booking!.Client!.Profile!,
-            r => r.Booking!.Provider!.Profile!,
-            r => r.ReportReason!,
-            r => r.Reporter!);
-        
-        
-        var query = reports.AsEnumerable();
-
-        // Apply filters
-        if (startDate.HasValue)
-        {
-            query = query.Where(r => r.CreatedAt >= startDate.Value);
-        }
-
-        if (endDate.HasValue)
-        {
-            query = query.Where(r => r.CreatedAt <= endDate.Value);
-        }
-
-        if (status.HasValue)
-        {
-            query = query.Where(r => r.Status == status.Value);
-        }
-
-        if (reportReasonId.HasValue)
-        {
-            query = query.Where(r => r.ReportReasonId == reportReasonId.Value);
-        }
-
-        return query.OrderByDescending(r => r.CreatedAt).ToList();
     }
 
     public async Task<bool> UpdateReportWithResponseAsync(
@@ -207,6 +241,147 @@ public class ReportService
         _uow.Reports.Update(report);
         await _uow.SaveChangesAsync();
 
+        return true;
+    }
+
+    /// <summary>
+    /// Resolves the target entity based on TargetType and TargetId.
+    /// The resolved entity is stored in a temporary property for display purposes.
+    /// </summary>
+    private async Task ResolveTargetEntityAsync(Report report)
+    {
+        switch (report.TargetType)
+        {
+            case ReportTargetType.Booking:
+                report.TargetEntity = await _uow.Bookings.FirstOrDefaultAsync(
+                    b => b.Id == report.TargetId,
+                    b => b.Service!,
+                    b => b.Client!.Profile!,
+                    b => b.Provider!.Profile!);
+                break;
+
+            case ReportTargetType.Service:
+                report.TargetEntity = await _uow.Services.FirstOrDefaultAsync(
+                    s => s.Id == report.TargetId,
+                    s => s.Provider!.Profile!,
+                    s => s.Category!);
+                break;
+
+            case ReportTargetType.Profile:
+                report.TargetEntity = await _uow.Profiles.FirstOrDefaultAsync(
+                    p => p.Id == report.TargetId,
+                    p => p.AppUser!);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Gets a Booking by ID (for admin actions)
+    /// </summary>
+    public async Task<Booking?> GetBookingByIdAsync(Guid bookingId)
+    {
+        return await _uow.Bookings.FirstOrDefaultAsync(
+            b => b.Id == bookingId,
+            b => b.Service!,
+            b => b.Client!.Profile!,
+            b => b.Provider!.Profile!);
+    }
+
+    /// <summary>
+    /// Gets a Service by ID (for admin actions)
+    /// </summary>
+    public async Task<Service?> GetServiceByIdAsync(Guid serviceId)
+    {
+        return await _uow.Services.FirstOrDefaultAsync(
+            s => s.Id == serviceId,
+            s => s.Provider!.Profile!,
+            s => s.Category!);
+    }
+
+    /// <summary>
+    /// Gets a Profile by ID (for admin actions)
+    /// </summary>
+    public async Task<Profile?> GetProfileByIdAsync(Guid profileId)
+    {
+        return await _uow.Profiles.FirstOrDefaultAsync(
+            p => p.Id == profileId,
+            p => p.AppUser!);
+    }
+
+    /// <summary>
+    /// Gets all bookings related to a service
+    /// </summary>
+    public async Task<IEnumerable<Booking>> GetBookingsByServiceIdAsync(Guid serviceId)
+    {
+        return await _uow.Bookings.FindAsync(
+            b => b.ServiceId == serviceId,
+            b => b.Client!.Profile!,
+            b => b.Provider!.Profile!);
+    }
+
+    /// <summary>
+    /// Deletes a service and optionally handles related bookings
+    /// </summary>
+    public async Task<bool> DeleteServiceAsync(Guid serviceId, bool cascadeBookings = false)
+    {
+        var service = await _uow.Services.GetByIdAsync(serviceId);
+        if (service == null) return false;
+
+        if (cascadeBookings)
+        {
+            // Get all bookings for this service
+            var bookings = await _uow.Bookings.FindAsync(b => b.ServiceId == serviceId);
+            foreach (var booking in bookings)
+            {
+                _uow.Bookings.Remove(booking);
+            }
+        }
+
+        _uow.Services.Remove(service);
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Blocks or unblocks a profile
+    /// </summary>
+    public async Task<bool> SetProfileBlockedAsync(Guid profileId, bool isBlocked, string? blockReason = null)
+    {
+        var profile = await _uow.Profiles.GetByIdAsync(profileId);
+        if (profile == null) return false;
+
+        profile.IsBlocked = isBlocked;
+        profile.BlockReason = blockReason;
+        _uow.Profiles.Update(profile);
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Cancels a booking (sets status to CancelledByProvider)
+    /// </summary>
+    public async Task<bool> CancelBookingAsync(Guid bookingId)
+    {
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null) return false;
+
+        booking.Status = BookingStatus.CancelledByProvider;
+        booking.CancelledAt = DateTime.UtcNow;
+        _uow.Bookings.Update(booking);
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Deletes a booking completely
+    /// </summary>
+    public async Task<bool> DeleteBookingAsync(Guid bookingId)
+    {
+        var booking = await _uow.Bookings.GetByIdAsync(bookingId);
+        if (booking == null) return false;
+
+        _uow.Bookings.Remove(booking);
+        await _uow.SaveChangesAsync();
         return true;
     }
 }

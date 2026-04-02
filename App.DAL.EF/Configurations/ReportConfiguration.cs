@@ -22,21 +22,16 @@ public class ReportConfiguration : IEntityTypeConfiguration<Report>
             .HasMaxLength(2000)
             .IsRequired();
 
-        // Indexes
-        builder.HasIndex(r => r.BookingId);
+        // Indexes for new target-based approach
+        builder.HasIndex(r => r.TargetType);
+        builder.HasIndex(r => r.TargetId);
+        builder.HasIndex(r => new { r.TargetType, r.TargetId });
         builder.HasIndex(r => r.ReportReasonId);
         builder.HasIndex(r => r.ReporterId);
         builder.HasIndex(r => r.Status);
         builder.HasIndex(r => r.CreatedAt);
 
         // Relationships
-
-        // Report -> Booking (many-to-one)
-        builder.HasOne(r => r.Booking)
-            .WithMany()
-            .HasForeignKey(r => r.BookingId)
-            .OnDelete(DeleteBehavior.Restrict);
-
 
         // Report -> ReportReason (many-to-one, optional)
         builder.HasOne(r => r.ReportReason)

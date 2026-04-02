@@ -58,7 +58,7 @@ public class ReportsController : Controller
         }
 
         // Check if user already reported this booking
-        var alreadyReported = await _reportService.HasUserReportedBookingAsync(bookingId, currentUser.Id);
+        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Booking, bookingId, currentUser.Id);
         if (alreadyReported)
         {
             TempData["Error"] = "You have already reported this booking.";
@@ -93,7 +93,7 @@ public class ReportsController : Controller
         }
 
         // Check if user already reported this booking
-        var alreadyReported = await _reportService.HasUserReportedBookingAsync(bookingId, currentUser.Id);
+        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Booking, bookingId, currentUser.Id);
         if (alreadyReported)
         {
             TempData["Error"] = "You have already reported this booking.";
@@ -119,6 +119,7 @@ public class ReportsController : Controller
         }
 
         await _reportService.CreateReportAsync(
+            ReportTargetType.Booking,
             bookingId,
             ReportReasonId,
             Title.Trim(),
@@ -152,5 +153,95 @@ public class ReportsController : Controller
         }
 
         return View(report);
+    }
+
+    // GET: /Reports/CreateService/{serviceId}
+    [HttpGet]
+    public async Task<IActionResult> CreateService(Guid serviceId)
+    {
+        var currentUser = await _userManager.GetUserAsync(User);
+        if (currentUser == null)
+        {
+            return Challenge();
+        }
+
+        // Get the service details
+        var service = await _reportService.GetServiceByIdAsync(serviceId);
+        if (service == null)
+        {
+            return NotFound("Service not found.");
+        }
+
+        // Check if user already reported this service
+        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Service, serviceId, currentUser.Id);
+        if (alreadyReported)
+        {
+            TempData["Error"] = "You have already reported this service.";
+            return RedirectToAction("Index", "AllServices");
+        }
+
+        // Get available reasons
+        var reasons = await _reportService.GetActiveReasonsAsync();
+
+        ViewData["Service"] = service;
+        ViewData["Reasons"] = reasons.ToList();
+
+        return View("Create");
+    }
+
+    // POST: /Reports/CreateService/{serviceId}
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateService(Guid serviceId, Guid? ReportReasonId, string Title, string Description)
+    {
+        var currentUser = await _userManager.GetUserAsync(User);
+        if (currentUser == null)
+        {
+            return Challenge();
+        }
+
+        // Validate service exists
+        var service = await _reportService.GetServiceByIdAsync(serviceId);
+        if (service == null)
+        {
+            return NotFound("Service not found.");
+        }
+
+        // Check if user already reported this service
+        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Service, serviceId, currentUser.Id);
+        if (alreadyReported)
+        {
+            TempData["Error"] = "You have already reported this service.";
+            return RedirectToAction("Index", "AllServices");
+        }
+
+        if (string.IsNullOrWhiteSpace(Title))
+        {
+            ModelState.AddModelError("Title", "Title is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(Description))
+        {
+            ModelState.AddModelError("Description", "Description is required.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var reasons = await _reportService.GetActiveReasonsAsync();
+            ViewData["Service"] = service;
+            ViewData["Reasons"] = reasons.ToList();
+            return View("Create");
+        }
+
+        await _reportService.CreateReportAsync(
+            ReportTargetType.Service,
+            serviceId,
+            ReportReasonId,
+            Title.Trim(),
+            Description.Trim(),
+            currentUser.Id);
+
+        TempData["Success"] = "Report submitted successfully.";
+        return RedirectToAction("Index");
     }
 }

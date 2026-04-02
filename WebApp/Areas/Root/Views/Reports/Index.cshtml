@@ -19,28 +19,37 @@
         </div>
         <div class="card-body">
             <form asp-action="Index" method="get" class="row g-3">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">Start Date</label>
                     <input type="date" name="startDate" class="form-control" value="@ViewData["StartDate"]?.ToString()" />
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">End Date</label>
                     <input type="date" name="endDate" class="form-control" value="@ViewData["EndDate"]?.ToString()" />
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-control">
-                        <option value="">-- All --</option>
+                        <option value="" selected>-- All --</option>
                         <option value="0" selected="@(ViewData["Status"]?.ToString() == "0")">Pending</option>
                         <option value="1" selected="@(ViewData["Status"]?.ToString() == "1")">In Progress</option>
                         <option value="2" selected="@(ViewData["Status"]?.ToString() == "2")">Resolved</option>
                         <option value="3" selected="@(ViewData["Status"]?.ToString() == "3")">Rejected</option>
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
+                    <label class="form-label">Target Type</label>
+                    <select name="targetType" class="form-control">
+                        <option value="" selected>-- All --</option>
+                        <option value="0" selected="@(ViewData["TargetType"]?.ToString() == "0")">Booking</option>
+                        <option value="1" selected="@(ViewData["TargetType"]?.ToString() == "1")">Service</option>
+                        <option value="2" selected="@(ViewData["TargetType"]?.ToString() == "2")">Profile</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
                     <label class="form-label">Reason</label>
                     <select name="reportReasonId" class="form-control">
-                        <option value="">-- All --</option>
+                        <option value="" selected>-- All --</option>
                         @if (reasons != null)
                         {
                             foreach (var reason in reasons)
@@ -62,11 +71,12 @@
         <thead>
             <tr>
                 <th>Created At</th>
+                <th>Target Type</th>
                 <th>Title</th>
                 <th>Reason</th>
                 <th>Status</th>
                 <th>Reported By</th>
-                <th>Service</th>
+                <th>Target</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -74,7 +84,7 @@
             @if (!Model.Any())
             {
                 <tr>
-                    <td colspan="7" class="text-center">No reports found.</td>
+                    <td colspan="8" class="text-center">No reports found.</td>
                 </tr>
             }
             else
@@ -83,6 +93,11 @@
                 {
                     <tr>
                         <td>@report.CreatedAt.ToString("g")</td>
+                        <td>
+                            <span class="badge bg-@GetTargetTypeBadgeClass(report.TargetType)">
+                                @report.TargetType
+                            </span>
+                        </td>
                         <td>@report.Title</td>
                         <td>@(report.ReportReason?.Name.Translate() ?? "General")</td>
                         <td>
@@ -91,7 +106,7 @@
                             </span>
                         </td>
                         <td>@(report.Reporter?.Profile != null ? $"{report.Reporter.Profile.FirstName} {report.Reporter.Profile.LastName}" : "N/A")</td>
-                        <td>@report.Booking?.Service?.Title</td>
+                        <td>@GetTargetDisplay(report)</td>
                         <td>
                             <a asp-action="Details" asp-route-id="@report.Id" class="btn btn-sm btn-info">Details</a>
                             <a asp-action="Edit" asp-route-id="@report.Id" class="btn btn-sm btn-primary">Edit</a>
@@ -114,5 +129,36 @@
             App.Domain.Enums.ReportStatus.Rejected => "danger",
             _ => "secondary"
         };
+    }
+    
+    string GetTargetTypeBadgeClass(App.Domain.Enums.ReportTargetType targetType)
+    {
+        return targetType switch
+        {
+            App.Domain.Enums.ReportTargetType.Booking => "primary",
+            App.Domain.Enums.ReportTargetType.Service => "info",
+            App.Domain.Enums.ReportTargetType.Profile => "warning",
+            _ => "secondary"
+        };
+    }
+    
+    string GetTargetDisplay(App.Domain.Report report)
+    {
+        if (report.TargetEntity == null) return "N/A";
+        
+        switch (report.TargetType)
+        {
+            case App.Domain.Enums.ReportTargetType.Booking:
+                var booking = report.TargetEntity as App.Domain.Booking;
+                return booking?.Service?.Title ?? "N/A";
+            case App.Domain.Enums.ReportTargetType.Service:
+                var service = report.TargetEntity as App.Domain.Service;
+                return service?.Title ?? "N/A";
+            case App.Domain.Enums.ReportTargetType.Profile:
+                var profile = report.TargetEntity as App.Domain.Profile;
+                return profile != null ? $"{profile.FirstName} {profile.LastName}" : "N/A";
+            default:
+                return "N/A";
+        }
     }
 }

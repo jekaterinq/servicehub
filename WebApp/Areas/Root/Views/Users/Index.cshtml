@@ -14,11 +14,25 @@
 
 <h1>Users</h1>
 
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="search" class="form-control" placeholder="Search by username or email..." value="@ViewData["Search"]" />
+        <button type="submit" class="btn btn-primary">Search</button>
+        @if (!string.IsNullOrEmpty(ViewData["Search"]?.ToString()))
+        {
+            <a asp-action="Index" class="btn btn-secondary">Clear</a>
+        }
+    </div>
+</form>
+
 <table class="table">
     <thead>
     <tr>
         <th>
             @Html.DisplayNameFor(model => model[0].UserName)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model[0].Email)
         </th>
         <th>Roles</th>
         <th></th>
@@ -30,6 +44,7 @@
         var userRoles = await UserManager.GetRolesAsync(item);
         <tr>
             <td>@Html.DisplayFor(modelItem => item.UserName)</td>
+            <td>@Html.DisplayFor(modelItem => item.Email)</td>
             <td>
                 <ul>
                     @foreach (var role in allRoles)

@@ -16,6 +16,17 @@ public class Profile : BaseEntity
     [MaxLength(400)]
     public string? Description { get; set; }
     
+    /// <summary>
+    /// Indicates whether the profile is blocked by an admin
+    /// </summary>
+    public bool IsBlocked { get; set; } = false;
+    
+    /// <summary>
+    /// Reason for blocking, if blocked
+    /// </summary>
+    [MaxLength(500)]
+    public string? BlockReason { get; set; }
+    
     public ICollection<Service> Services { get; set; } = default!;
     
     public ICollection<Booking> Bookings { get; set; } = default!;

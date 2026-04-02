@@ -427,6 +427,10 @@ namespace App.DAL.EF.Migrations
                     b.Property<Guid>("AppUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("BlockReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -438,6 +442,9 @@ namespace App.DAL.EF.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("boolean");
@@ -455,6 +462,8 @@ namespace App.DAL.EF.Migrations
                     b.HasIndex("AppUserId")
                         .IsUnique();
 
+                    b.HasIndex("IsBlocked");
+
                     b.ToTable("Profiles", (string)null);
                 });
 
@@ -467,9 +476,6 @@ namespace App.DAL.EF.Migrations
                     b.Property<string>("AdminResponse")
                         .HasMaxLength(700)
                         .HasColumnType("character varying(700)");
-
-                    b.Property<Guid>("BookingId")
-                        .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -491,6 +497,12 @@ namespace App.DAL.EF.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TargetType")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -501,8 +513,6 @@ namespace App.DAL.EF.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookingId");
-
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("ReportReasonId");
@@ -510,6 +520,12 @@ namespace App.DAL.EF.Migrations
                     b.HasIndex("ReporterId");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("TargetId");
+
+                    b.HasIndex("TargetType");
+
+                    b.HasIndex("TargetType", "TargetId");
 
                     b.ToTable("Reports", (string)null);
                 });
@@ -957,12 +973,6 @@ namespace App.DAL.EF.Migrations
 
             modelBuilder.Entity("App.Domain.Report", b =>
                 {
-                    b.HasOne("App.Domain.Booking", "Booking")
-                        .WithMany()
-                        .HasForeignKey("BookingId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("App.Domain.ReportReason", "ReportReason")
                         .WithMany("Reports")
                         .HasForeignKey("ReportReasonId")
@@ -973,8 +983,6 @@ namespace App.DAL.EF.Migrations
                         .HasForeignKey("ReporterId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
-
-                    b.Navigation("Booking");
 
                     b.Navigation("ReportReason");
 

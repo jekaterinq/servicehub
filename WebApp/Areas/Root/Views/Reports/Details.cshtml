@@ -13,6 +13,9 @@
         </div>
         <div class="card-body">
             <dl class="row">
+                <dt class="col-sm-3">Target Type</dt>
+                <dd class="col-sm-9">@Model.TargetType</dd>
+                
                 <dt class="col-sm-3">Title</dt>
                 <dd class="col-sm-9">@Model.Title</dd>
                 
@@ -20,11 +23,7 @@
                 <dd class="col-sm-9">@(Model.ReportReason?.Name.Translate() ?? "General")</dd>
                 
                 <dt class="col-sm-3">Status</dt>
-                <dd class="col-sm-9">
-                    <span class="badge bg-@GetStatusBadgeClass(Model.Status)">
-                        @Model.Status
-                    </span>
-                </dd>
+                <dd class="col-sm-9">@Model.Status</dd>
                 
                 <dt class="col-sm-3">Created At</dt>
                 <dd class="col-sm-9">@Model.CreatedAt.ToString("g")</dd>
@@ -47,46 +46,8 @@
         </div>
     </div>
     
-    <div class="card mt-3">
-        <div class="card-header">
-            <h5>Booking Information</h5>
-        </div>
-        <div class="card-body">
-            <dl class="row">
-                <dt class="col-sm-3">Service</dt>
-                <dd class="col-sm-9">@Model.Booking?.Service?.Title</dd>
-                
-                <dt class="col-sm-3">Provider</dt>
-                <dd class="col-sm-9">@(Model.Booking?.Provider?.Profile != null ? $"{Model.Booking.Provider.Profile.FirstName} {Model.Booking.Provider.Profile.LastName}" : "N/A")</dd>
-                
-                <dt class="col-sm-3">Reporter</dt>
-                <dd class="col-sm-9">@(Model.Reporter?.Profile != null ? $"{Model.Reporter.Profile.FirstName} {Model.Reporter.Profile.LastName}" : "N/A")</dd>
-                
-                <dt class="col-sm-3">Scheduled At</dt>
-                <dd class="col-sm-9">@Model.Booking?.ScheduledAt.ToString("g")</dd>
-                
-                <dt class="col-sm-3">Booking Status</dt>
-                <dd class="col-sm-9">@Model.Booking?.Status</dd>
-            </dl>
-        </div>
-    </div>
-    
     <div class="mt-3">
         <a asp-action="Index" class="btn btn-secondary">Back to List</a>
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit Report</a>
     </div>
 </div>
-
-@functions {
-    string GetStatusBadgeClass(App.Domain.Enums.ReportStatus status)
-    {
-        return status switch
-        {
-            App.Domain.Enums.ReportStatus.Pending => "warning",
-            App.Domain.Enums.ReportStatus.InProgress => "info",
-            App.Domain.Enums.ReportStatus.Resolved => "success",
-            App.Domain.Enums.ReportStatus.Rejected => "danger",
-            _ => "secondary"
-        };
-    }
-}

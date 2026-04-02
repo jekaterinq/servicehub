@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using App.Domain.Enums;
 using App.Domain.Identity;
 
@@ -6,8 +7,15 @@ namespace App.Domain;
 
 public class Report : BaseEntity
 {
-    public Guid BookingId { get; set; }
-    public Booking? Booking { get; set; }
+    /// <summary>
+    /// Type of entity being reported
+    /// </summary>
+    public ReportTargetType TargetType { get; set; }
+
+    /// <summary>
+    /// ID of the reported entity (Booking, Service, or Profile)
+    /// </summary>
+    public Guid TargetId { get; set; }
 
     public Guid? ReportReasonId { get; set; }
     public ReportReason? ReportReason { get; set; }
@@ -23,4 +31,10 @@ public class Report : BaseEntity
 
     [MaxLength(700)]
     public string? AdminResponse { get; set; }
+
+    /// <summary>
+    /// Non-persisted property for resolved target entity display
+    /// </summary>
+    [NotMapped]
+    public object? TargetEntity { get; set; }
 }

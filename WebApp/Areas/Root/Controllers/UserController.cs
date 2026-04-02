@@ -34,9 +34,19 @@ public class UsersController : Controller
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? search)
     {
-        var res = await _userManager.Users.OrderBy(u => u.Email).ToListAsync();
+        var query = _userManager.Users.AsQueryable();
+        
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(u => 
+                u.UserName!.ToLower().Contains(search.ToLower()) || 
+                u.Email!.ToLower().Contains(search.ToLower()));
+        }
+        
+        var res = await query.OrderBy(u => u.Email).ToListAsync();
+        ViewData["Search"] = search;
         return View(res);
     }
 
