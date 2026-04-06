@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="HomeIntro" xml:space="preserve">
+        <value>Ваша надежная платформа для поиска и предложения профессиональных услуг. Найдите квалифицированных поставщиков услуг в вашем регионе или продемонстрируйте свой профессионализм потенциальным клиентам.</value>
+    </data>
+    <data name="PageTitle" xml:space="preserve">
+        <value>ServiceHub - Поиск и предложение услуг</value>
+    </data>
+    <data name="GetStarted" xml:space="preserve">
+        <value>Начать</value>
+    </data>
+    <data name="BrowseServices" xml:space="preserve">
+        <value>Просмотр услуг</value>
+    </data>
+    <data name="FindServices" xml:space="preserve">
+        <value>Найти услуги</value>
+    </data>
+    <data name="FindServicesDescription" xml:space="preserve">
+        <value>Просматривайте различные категории услуг, чтобы найти именно то, что вам нужно.</value>
+    </data>
+    <data name="EasyBooking" xml:space="preserve">
+        <value>Удобное бронирование</value>
+    </data>
+    <data name="EasyBookingDescription" xml:space="preserve">
+        <value>Бронируйте услуги мгновенно с доступными временными слотами и планированием.</value>
+    </data>
+    <data name="TrustedReviews" xml:space="preserve">
+        <value>Проверенные отзывы</value>
+    </data>
+    <data name="TrustedReviewsDescription" xml:space="preserve">
+        <value>Читайте подлинные отзывы от проверенных клиентов, чтобы принимать обоснованные решения.</value>
+    </data>
+    <data name="BrowseByCategory" xml:space="preserve">
+        <value>Просмотр по категориям</value>
+    </data>
+    <data name="BrowseByCategoryDescription" xml:space="preserve">
+        <value>Изучите наши категории услуг, чтобы найти то, что вам нужно</value>
+    </data>
+    <data name="NoCategoriesAvailable" xml:space="preserve">
+        <value>Категории пока недоступны. Загляните позже!</value>
+    </data>
+    <data name="ServicesCount" xml:space="preserve">
+        <value>{0} услуг</value>
+    </data>
+    <data name="BrowseServicesLink" xml:space="preserve">
+        <value>Просмотр услуг</value>
+    </data>
+    <data name="BecomeServiceProvider" xml:space="preserve">
+        <value>Станьте поставщиком услуг</value>
+    </data>
+    <data name="BecomeServiceProviderDescription" xml:space="preserve">
+        <value>Присоединяйтесь к нашему сообществу профессионалов и начните предлагать свои услуги сегодня.</value>
+    </data>
+    <data name="RegisterNow" xml:space="preserve">
+        <value>Зарегистрироваться</value>
+    </data>
+    <data name="BrowseAllServices" xml:space="preserve">
+        <value>Все услуги</value>
+    </data>
+</root>

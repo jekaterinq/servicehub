@@ -15,6 +15,9 @@ public static class LocalizationExtensions
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        // Add MVC localization services (required for IViewLocalizer)
+        services.AddLocalization(options => options.ResourcesPath = "");
+
         var supportedCultures = configuration
             .GetSection("SupportedCultures")
             .GetChildren()

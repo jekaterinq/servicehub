@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="HomeIntro" xml:space="preserve">
+        <value>Teie usaldusväärne platvorm professionaalsete teenuste leidmiseks ja pakkumiseks. Võtke ühendust oma piirkonna kogenud teenusepakkujatega või tutvustage oma oskusi potentsiaalsetele klientidele.</value>
+    </data>
+    <data name="PageTitle" xml:space="preserve">
+        <value>ServiceHub - Teenuste leidmine ja pakkumine</value>
+    </data>
+    <data name="GetStarted" xml:space="preserve">
+        <value>Alusta</value>
+    </data>
+    <data name="BrowseServices" xml:space="preserve">
+        <value>Vaata teenuseid</value>
+    </data>
+    <data name="FindServices" xml:space="preserve">
+        <value>Leia teenused</value>
+    </data>
+    <data name="FindServicesDescription" xml:space="preserve">
+        <value>Otsige erinevatest teenuskategooriatest täpselt seda, mida vajate.</value>
+    </data>
+    <data name="EasyBooking" xml:space="preserve">
+        <value>Lihtne broneerimine</value>
+    </data>
+    <data name="EasyBookingDescription" xml:space="preserve">
+        <value>Broneerige teenuseid kohe reaalajas saadavuse ajavahemike ja planeerimisega.</value>
+    </data>
+    <data name="TrustedReviews" xml:space="preserve">
+        <value>Usaldusväärsed arvustused</value>
+    </data>
+    <data name="TrustedReviewsDescription" xml:space="preserve">
+        <value>Lugege autentseid arvustusi kinnitatud klientidelt, et teha teadlikke otsuseid.</value>
+    </data>
+    <data name="BrowseByCategory" xml:space="preserve">
+        <value>Vaata kategooria järgi</value>
+    </data>
+    <data name="BrowseByCategoryDescription" xml:space="preserve">
+        <value>Avastage meie teenuskategooriad, et leida, mida vajate</value>
+    </data>
+    <data name="NoCategoriesAvailable" xml:space="preserve">
+        <value>Kategooriad pole veel saadaval. Vaadake varsti uuesti!</value>
+    </data>
+    <data name="ServicesCount" xml:space="preserve">
+        <value>{0} teenust</value>
+    </data>
+    <data name="BrowseServicesLink" xml:space="preserve">
+        <value>Vaata teenuseid</value>
+    </data>
+    <data name="BecomeServiceProvider" xml:space="preserve">
+        <value>Saage teenusepakkujaks</value>
+    </data>
+    <data name="BecomeServiceProviderDescription" xml:space="preserve">
+        <value>Liituge meie professionaalide kogukonnaga ja alustage oma teenuste pakkumist juba täna.</value>
+    </data>
+    <data name="RegisterNow" xml:space="preserve">
+        <value>Registreeruge kohe</value>
+    </data>
+    <data name="BrowseAllServices" xml:space="preserve">
+        <value>Vaata kõiki teenuseid</value>
+    </data>
+</root>

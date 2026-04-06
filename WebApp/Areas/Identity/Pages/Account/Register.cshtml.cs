@@ -72,35 +72,92 @@ namespace WebApp.Areas.Identity.Pages.Account
         /// </summary>
         public class InputModel
         {
-            [Required]
+            [Required(
+                ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                ErrorMessageResourceName = "FieldRequired"
+            )]
             [MaxLength(100)]
-            [Display(Name = "First Name")]
+            [Display(
+                Name = "FirstName",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register)
+            )]
             public string FirstName { get; set; } = default!;
 
-            [Required]
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
             [MaxLength(100)]
-            [Display(Name = "Last Name")]
+            [Display(
+                Name = "LastName",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register)
+            )]
             public string LastName { get; set; } = default!;
 
-            [Required]
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
             [MaxLength(256)]
-            [Display(Name = "Username")]
+            [Display(
+                Name = "Username",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register)
+            )]
             public string Username { get; set; } = default!;
 
-            [Required]
-            [EmailAddress]
-            [Display(Name = "Email")]
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
+            [EmailAddress(
+                ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                ErrorMessageResourceName = "EmailInvalid"
+            )]
+            [Display(
+                Name = "Email",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register)
+            )]
             public string Email { get; set; } = default!;
 
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
+            [StringLength(100, 
+                ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                ErrorMessageResourceName = "PasswordTooShort",
+                MinimumLength = 6)]
             [DataType(DataType.Password)]
-            [Display(Name = "Password")]
+            [Display(
+                Name = "Password",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register)
+            )]
             public string Password { get; set; } = default!;
 
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
             [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Display(
+                Name = "ConfirmPassword",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register)
+            )]
+            [Compare(
+                "Password",
+                ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Register),
+                ErrorMessageResourceName = "PasswordsNotMatch"
+            )]
             public string ConfirmPassword { get; set; } = default!;
         }
 
@@ -121,7 +178,7 @@ namespace WebApp.Areas.Identity.Pages.Account
                 var existingUserByEmail = await _userManager.FindByEmailAsync(Input.Email);
                 if (existingUserByEmail != null)
                 {
-                    ModelState.AddModelError(string.Empty, "A user with this email address already exists.");
+                    ModelState.AddModelError(string.Empty, App.Resources.Areas.Identity.Pages.Account.Register.EmailAlreadyExists);
                     return Page();
                 }
                 
@@ -129,7 +186,7 @@ namespace WebApp.Areas.Identity.Pages.Account
                 var existingUserByUsername = await _userManager.FindByNameAsync(Input.Username);
                 if (existingUserByUsername != null)
                 {
-                    ModelState.AddModelError(string.Empty, "A user with this username already exists.");
+                    ModelState.AddModelError(string.Empty, App.Resources.Areas.Identity.Pages.Account.Register.UsernameAlreadyExists);
                     return Page();
                 }
                 

@@ -1,7 +1,10 @@
 ﻿@model IEnumerable<App.Domain.Category>
+@using App.Resources.Views.Home
+@using Microsoft.AspNetCore.Mvc.Localization
+@* @System.Globalization.CultureInfo.CurrentUICulture *@
 
 @{
-    ViewData["Title"] = "ServiceHub - Find and Offer Services";
+    ViewData["Title"] = @App.Resources.Views.Home.Index.PageTitle;
 }
 
 <!-- Hero Section -->
@@ -11,18 +14,17 @@
             <div class="col-lg-6">
                 <h1 class="display-4 fw-bold mb-3">ServiceHub</h1>
                 <p class="lead mb-4">
-                    Your trusted platform for finding and offering professional services. 
-                    Connect with skilled service providers in your area or showcase your expertise to potential clients.
+                    @App.Resources.Views.Home.Index.HomeIntro
                 </p>
                 <div class="d-flex gap-3">
                     @if (!User.Identity?.IsAuthenticated ?? true)
                     {
                         <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">
-                            <i class="bi bi-person-plus"></i> Get Started
+                            <i class="bi bi-person-plus"></i> @App.Resources.Views.Home.Index.GetStarted
                         </a>
                     }
                     <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-secondary btn-lg">
-                        <i class="bi bi-search"></i> Browse Services
+                        <i class="bi bi-search"></i> @App.Resources.Views.Home.Index.BrowseServices
                     </a>
                 </div>
             </div>
@@ -43,9 +45,9 @@
                         <div class="feature-icon mb-3">
                             <i class="bi bi-search display-5 text-primary"></i>
                         </div>
-                        <h5 class="card-title">Find Services</h5>
+                        <h5 class="card-title">@App.Resources.Views.Home.Index.FindServices</h5>
                         <p class="card-text text-muted">
-                            Search through various service categories to find exactly what you need.
+                            @App.Resources.Views.Home.Index.FindServicesDescription
                         </p>
                     </div>
                 </div>
@@ -56,9 +58,9 @@
                         <div class="feature-icon mb-3">
                             <i class="bi bi-calendar-check display-5 text-success"></i>
                         </div>
-                        <h5 class="card-title">Easy Booking</h5>
+                        <h5 class="card-title">@App.Resources.Views.Home.Index.EasyBooking</h5>
                         <p class="card-text text-muted">
-                            Book services instantly with real-time availability slots and scheduling.
+                            @App.Resources.Views.Home.Index.EasyBookingDescription
                         </p>
                     </div>
                 </div>
@@ -69,9 +71,9 @@
                         <div class="feature-icon mb-3">
                             <i class="bi bi-star display-5 text-warning"></i>
                         </div>
-                        <h5 class="card-title">Trusted Reviews</h5>
+                        <h5 class="card-title">@App.Resources.Views.Home.Index.TrustedReviews</h5>
                         <p class="card-text text-muted">
-                            Read authentic reviews from verified clients to make informed decisions.
+                            @App.Resources.Views.Home.Index.TrustedReviewsDescription
                         </p>
                     </div>
                 </div>
@@ -84,14 +86,14 @@
 <section class="categories-section mb-5">
     <div class="container">
         <div class="text-center mb-4">
-            <h2 class="fw-bold">Browse by Category</h2>
-            <p class="text-muted">Explore our service categories to find what you need</p>
+            <h2 class="fw-bold">@App.Resources.Views.Home.Index.BrowseByCategory</h2>
+            <p class="text-muted">@App.Resources.Views.Home.Index.BrowseByCategoryDescription</p>
         </div>
         
         @if (!Model.Any())
         {
             <div class="alert alert-info text-center">
-                <i class="bi bi-info-circle"></i> No categories available yet. Check back soon!
+                <i class="bi bi-info-circle"></i> @App.Resources.Views.Home.Index.NoCategoriesAvailable
             </div>
         }
         else
@@ -110,14 +112,14 @@
                                         </div>
                                         <div>
                                             <h5 class="card-title mb-0 text-dark">@category.Name</h5>
-                                            <small class="text-muted">@category.Services?.Count services</small>
-                                        </div>
+                                            <small class="text-muted">@string.Format(@App.Resources.Views.Home.Index.ServicesCount, @category.Services?.Count)</small>
+                                                                                                                                  </div>
                                     </div>
                                     <p class="card-text text-muted mb-0">@category.Description</p>
                                 </div>
                                 <div class="card-footer bg-transparent border-0">
                                     <small class="text-primary">
-                                        Browse services <i class="bi bi-arrow-right"></i>
+                                        @App.Resources.Views.Home.Index.BrowseServicesLink <i class="bi bi-arrow-right"></i>
                                     </small>
                                 </div>
                             </div>
@@ -132,20 +134,20 @@
 <!-- CTA Section -->
 <section class="cta-section bg-primary text-white py-5">
     <div class="container text-center">
-        <h2 class="fw-bold mb-3">Become a Service Provider</h2>
+        <h2 class="fw-bold mb-3">@App.Resources.Views.Home.Index.BecomeServiceProvider</h2>
         <p class="lead mb-4">
-            Join our community of professionals and start offering your services today.
+            @App.Resources.Views.Home.Index.BecomeServiceProviderDescription
         </p>
         @if (!User.Identity?.IsAuthenticated ?? true)
         {
             <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">
-                <i class="bi bi-person-plus"></i> Register Now
+                <i class="bi bi-person-plus"></i> @App.Resources.Views.Home.Index.RegisterNow
             </a>
         }
         else
         {
             <a asp-controller="AllServices" asp-action="Index" class="btn btn-light btn-lg">
-                <i class="bi bi-briefcase"></i> Browse All Services
+                <i class="bi bi-briefcase"></i> @App.Resources.Views.Home.Index.BrowseAllServices
             </a>
         }
     </div>

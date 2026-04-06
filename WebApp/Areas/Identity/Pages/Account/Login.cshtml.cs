@@ -67,15 +67,33 @@ namespace WebApp.Areas.Identity.Pages.Account
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Login),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
+            [Display(
+                Name = "Email",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Login)
+            )]
             public string Email { get; set; }
 
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
             /// </summary>
-            [Required]
+            [
+                Required(
+                    ErrorMessageResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Login),
+                    ErrorMessageResourceName = "FieldRequired"
+                )
+            ]
             [DataType(DataType.Password)]
+            [Display(
+                Name = "Password",
+                ResourceType = typeof(App.Resources.Areas.Identity.Pages.Account.Login)
+            )]
             public string Password { get; set; }
 
             /// <summary>
@@ -155,7 +173,7 @@ namespace WebApp.Areas.Identity.Pages.Account
                     }
                 }
                 
-                ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+                ModelState.AddModelError(string.Empty, App.Resources.Areas.Identity.Pages.Account.Login.InvalidLoginAttempt);
                 return Page();
             }
 

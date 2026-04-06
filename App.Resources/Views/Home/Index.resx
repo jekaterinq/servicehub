@@ -1,0 +1,78 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="HomeIntro" xml:space="preserve">
+        <value>Your trusted platform for finding and offering professional services. Connect with skilled service providers in your area or showcase your expertise to potential clients.</value>
+    </data>
+    <data name="PageTitle" xml:space="preserve">
+        <value>ServiceHub - Find and Offer Services</value>
+    </data>
+    <data name="GetStarted" xml:space="preserve">
+        <value>Get Started</value>
+    </data>
+    <data name="BrowseServices" xml:space="preserve">
+        <value>Browse Services</value>
+    </data>
+    <data name="FindServices" xml:space="preserve">
+        <value>Find Services</value>
+    </data>
+    <data name="FindServicesDescription" xml:space="preserve">
+        <value>Search through various service categories to find exactly what you need.</value>
+    </data>
+    <data name="EasyBooking" xml:space="preserve">
+        <value>Easy Booking</value>
+    </data>
+    <data name="EasyBookingDescription" xml:space="preserve">
+        <value>Book services instantly with real-time availability slots and scheduling.</value>
+    </data>
+    <data name="TrustedReviews" xml:space="preserve">
+        <value>Trusted Reviews</value>
+    </data>
+    <data name="TrustedReviewsDescription" xml:space="preserve">
+        <value>Read authentic reviews from verified clients to make informed decisions.</value>
+    </data>
+    <data name="BrowseByCategory" xml:space="preserve">
+        <value>Browse by Category</value>
+    </data>
+    <data name="BrowseByCategoryDescription" xml:space="preserve">
+        <value>Explore our service categories to find what you need</value>
+    </data>
+    <data name="NoCategoriesAvailable" xml:space="preserve">
+        <value>No categories available yet. Check back soon!</value>
+    </data>
+    <data name="ServicesCount" xml:space="preserve">
+        <value>{0} services</value>
+    </data>
+    <data name="BrowseServicesLink" xml:space="preserve">
+        <value>Browse services</value>
+    </data>
+    <data name="BecomeServiceProvider" xml:space="preserve">
+        <value>Become a Service Provider</value>
+    </data>
+    <data name="BecomeServiceProviderDescription" xml:space="preserve">
+        <value>Join our community of professionals and start offering your services today.</value>
+    </data>
+    <data name="RegisterNow" xml:space="preserve">
+        <value>Register Now</value>
+    </data>
+    <data name="BrowseAllServices" xml:space="preserve">
+        <value>Browse All Services</value>
+    </data>
+</root>

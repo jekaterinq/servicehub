@@ -30,12 +30,12 @@
                     {
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Booking" asp-action="MyBookings">
-                                <i class="bi bi-calendar-check"></i> My Bookings
+                                <i class="bi bi-calendar-check"></i> @App.Resources.Views.Shared._Layout.MyBookings
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="MyOffice" asp-action="Index">
-                                <i class="bi bi-briefcase"></i> My Office
+                                <i class="bi bi-briefcase"></i> @App.Resources.Views.Shared._Layout.MyOffice
                             </a>
                         </li>
                     }
@@ -44,18 +44,18 @@
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button"
                                data-bs-toggle="dropdown" aria-expanded="false">
-                                Root
+                                @App.Resources.Views.Shared._Layout.Root
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Users" asp-action="Index">Users</a>
+                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Users" asp-action="Index">@App.Resources.Views.Shared._Layout.Users</a>
                                 </li>
-                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Services" asp-action="Index">Services</a>
+                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Services" asp-action="Index">@App.Resources.Views.Shared._Layout.Services</a>
                                 </li>
-                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Categories" asp-action="Index">Categories</a>
+                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Categories" asp-action="Index">@App.Resources.Views.Shared._Layout.Categories</a>
                                 </li>
-                                <li><a class="dropdown-item" asp-area="Root" asp-controller="ReportReasons" asp-action="Index">Report Reasons</a>
+                                <li><a class="dropdown-item" asp-area="Root" asp-controller="ReportReasons" asp-action="Index">@App.Resources.Views.Shared._Layout.ReportReasons</a>
                                 </li>
-                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Reports" asp-action="Index">Reports</a>
+                                <li><a class="dropdown-item" asp-area="Root" asp-controller="Reports" asp-action="Index">@App.Resources.Views.Shared._Layout.Reports</a>
                                 </li>
                             </ul>
                         </li>
@@ -75,8 +75,8 @@
 
 <footer class="border-top footer text-muted">
     <div class="container">
-        @AppNameService.AppName - <a asp-area="" asp-controller="Home" asp-action="Privacy">@App.Resources.Identity.Shared._Layout.Privacy</a> | 
-        <a href="/swagger">Api</a> | 
+        @AppNameService.AppName - <a asp-area="" asp-controller="Home" asp-action="Privacy">@App.Resources.Views.Shared._Layout.Privacy</a> | 
+        <a href="/swagger">@App.Resources.Views.Shared._Layout.Api</a> | 
         @Thread.CurrentThread.CurrentCulture.Name
     </div>
 </footer>

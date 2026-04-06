@@ -22,6 +22,10 @@ public static class WebApiExtensions
                 options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
                 options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
             });
+        
+        services
+            .AddControllersWithViews()
+            .AddViewLocalization();
 
         return services;
     }
