@@ -1,18 +1,18 @@
 @model IEnumerable<App.Domain.Service>
 
 @{
-    ViewData["Title"] = "My Services";
+    ViewData["Title"] = App.Resources.Views.MyOffice.MyServices.Index.PageTitle;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <div>
         <h2>@ViewData["Title"]</h2>
         <a asp-controller="MyOffice" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left"></i> Back to My Office
+            <i class="bi bi-arrow-left"></i> @App.Resources.Views.MyOffice.MyServices.Index.BackToMyOffice
         </a>
     </div>
     <a asp-controller="MyServices" asp-action="Create" class="btn btn-primary">
-        <i class="bi bi-plus-circle"></i> Add New Service
+        <i class="bi bi-plus-circle"></i> @App.Resources.Views.MyOffice.MyServices.Index.AddNewService
     </a>
 </div>
 
@@ -27,8 +27,8 @@
 @if (!Model.Any())
 {
     <div class="alert alert-info">
-        <p class="mb-0">You haven't created any services yet. 
-            <a asp-controller="MyServices" asp-action="Create">Click here</a> to add your first service.
+        <p class="mb-0">@App.Resources.Views.MyOffice.MyServices.Index.NoServicesTitle 
+            <a asp-controller="MyServices" asp-action="Create">@App.Resources.Views.MyOffice.MyServices.Index.NoServicesMessage</a>
         </p>
     </div>
 }
@@ -38,13 +38,13 @@ else
         <table class="table table-hover">
             <thead class="table-light">
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.Title)</th>
-                    <th>@Html.DisplayNameFor(model => model.Category)</th>
-                    <th>@Html.DisplayNameFor(model => model.Price)</th>
-                    <th>Duration</th>
-                    <th>Location</th>
-                    <th>@Html.DisplayNameFor(model => model.IsActive)</th>
-                    <th>Actions</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnTitle</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnCategory</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnPrice</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnDuration</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnLocation</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnStatus</th>
+                    <th>@App.Resources.Views.MyOffice.MyServices.Index.ColumnActions</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,20 +54,20 @@ else
                         <td>
                             <strong>@Html.DisplayFor(modelItem => item.Title)</strong>
                         </td>
-                        <td>@(item.Category?.Name ?? "N/A")</td>
+                        <td>@(item.Category?.Name ?? App.Resources.Views.MyOffice.MyServices.Index.NotAvailable)</td>
                         <td>@Html.DisplayFor(modelItem => item.Price) €</td>
-                        <td>@Html.DisplayFor(modelItem => item.DurationMinutes) min</td>
+                        <td>@Html.DisplayFor(modelItem => item.DurationMinutes) @App.Resources.Views.MyOffice.MyServices.Index.Minutes</td>
                         <td>
-                            @(item.City?.Name ?? "")@(!string.IsNullOrEmpty(item.City?.Name) && !string.IsNullOrEmpty(item.Country?.Name) ? ", " : "")@(item.Country?.Name ?? "N/A")
+                            @(item.City?.Name ?? "")@(!string.IsNullOrEmpty(item.City?.Name) && !string.IsNullOrEmpty(item.Country?.Name) ? ", " : "")@(item.Country?.Name ?? App.Resources.Views.MyOffice.MyServices.Index.NotAvailable)
                         </td>
                         <td>
                             @if (item.IsActive)
                             {
-                                <span class="badge bg-success">Active</span>
+                                <span class="badge bg-success">@App.Resources.Views.MyOffice.MyServices.Index.StatusActive</span>
                             }
                             else
                             {
-                                <span class="badge bg-secondary">Inactive</span>
+                                <span class="badge bg-secondary">@App.Resources.Views.MyOffice.MyServices.Index.StatusInactive</span>
                             }
                         </td>
                         <td>

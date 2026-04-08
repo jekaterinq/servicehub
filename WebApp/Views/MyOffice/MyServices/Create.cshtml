@@ -1,7 +1,7 @@
 @model WebApp.ViewModels.ServiceViewModel
 
 @{
-    ViewData["Title"] = "Add New Service";
+    ViewData["Title"] = App.Resources.Views.MyOffice.MyServices.Create.PageTitle;
 }
 
 <div class="row">
@@ -9,27 +9,27 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2>@ViewData["Title"]</h2>
             <a asp-controller="MyServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> Back to My Services
+                <i class="bi bi-arrow-left"></i> @App.Resources.Views.MyOffice.MyServices.Create.BackToMyServices
             </a>
         </div>
         <hr />
         
-        <form asp-controller="MyServices" asp-action="Create" method="post">
+        <form asp-controller="MyServices" asp-action="Create" method="post" novalidate>
             @Html.AntiForgeryToken()
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Title" class="form-label"></label>
-                    <input asp-for="Title" class="form-control"/>
+                    <label asp-for="Title" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldTitle</label>
+                    <input asp-for="Title" class="form-control" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorTitleRequired"/>
                     <span asp-validation-for="Title" class="text-danger"></span>
                 </div>
             </div>
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Description" class="form-label"></label>
-                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <label asp-for="Description" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldDescription</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorDescriptionRequired"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
             </div>
@@ -37,9 +37,9 @@
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="Price" class="form-label"></label>
+                        <label asp-for="Price" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldPrice</label>
                         <div class="input-group">
-                            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0"/>
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorPriceRequired" data-val-range="@App.Resources.Views.MyOffice.MyServices.Create.ErrorPricePositive" data-val-range-min="0.01"/>
                             <span class="input-group-text">€</span>
                         </div>
                         <span asp-validation-for="Price" class="text-danger"></span>
@@ -47,9 +47,9 @@
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="CurrencyId" class="form-label"></label>
-                        <select asp-for="CurrencyId" asp-items="Model.Currencies" class="form-select">
-                            <option value="">-- Select Currency --</option>
+                        <label asp-for="CurrencyId" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldCurrency</label>
+                        <select asp-for="CurrencyId" asp-items="Model.Currencies" class="form-select" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorCurrencyRequired">
+                            <option value="">@App.Resources.Views.MyOffice.MyServices.Create.SelectCurrency</option>
                         </select>
                         <span asp-validation-for="CurrencyId" class="text-danger"></span>
                     </div>
@@ -59,9 +59,9 @@
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="DurationMinutes" class="form-label"></label>
+                        <label asp-for="DurationMinutes" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldDurationMinutes</label>
                         <div class="input-group">
-                            <input asp-for="DurationMinutes" class="form-control" type="number" min="1"/>
+                            <input asp-for="DurationMinutes" class="form-control" type="number" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorDurationRequired" data-val-range="@App.Resources.Views.MyOffice.MyServices.Create.ErrorDurationPositive" data-val-range-min="1"/>
                             <span class="input-group-text">min</span>
                         </div>
                         <span asp-validation-for="DurationMinutes" class="text-danger"></span>
@@ -69,9 +69,9 @@
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="CountryId" class="form-label"></label>
-                        <select asp-for="CountryId" asp-items="Model.Countries" class="form-select">
-                            <option value="">-- Select Country --</option>
+                        <label asp-for="CountryId" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldCountry</label>
+                        <select asp-for="CountryId" asp-items="Model.Countries" class="form-select" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorCountryRequired">
+                            <option value="">@App.Resources.Views.MyOffice.MyServices.Create.SelectCountry</option>
                         </select>
                         <span asp-validation-for="CountryId" class="text-danger"></span>
                     </div>
@@ -81,17 +81,17 @@
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="CityId" class="form-label"></label>
-                        <select asp-for="CityId" asp-items="Model.Cities" class="form-select">
-                            <option value="">-- Select City --</option>
+                        <label asp-for="CityId" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldCity</label>
+                        <select asp-for="CityId" asp-items="Model.Cities" class="form-select" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorCityRequired">
+                            <option value="">@App.Resources.Views.MyOffice.MyServices.Create.SelectCity</option>
                         </select>
                         <span asp-validation-for="CityId" class="text-danger"></span>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="AddressLine" class="form-label"></label>
-                        <input asp-for="AddressLine" class="form-control" placeholder="Enter your address"/>
+                        <label asp-for="AddressLine" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldAddressLine</label>
+                        <input asp-for="AddressLine" class="form-control" placeholder="@App.Resources.Views.MyOffice.MyServices.Create.AddressPlaceholder"/>
                         <span asp-validation-for="AddressLine" class="text-danger"></span>
                     </div>
                 </div>
@@ -99,9 +99,9 @@
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="CategoryId" class="form-label"></label>
-                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
-                        <option value="">-- Select Category --</option>
+                    <label asp-for="CategoryId" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldCategory</label>
+                    <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select" data-val-required="@App.Resources.Views.MyOffice.MyServices.Create.ErrorCategoryRequired">
+                        <option value="">@App.Resources.Views.MyOffice.MyServices.Create.SelectCategory</option>
                     </select>
                     <span asp-validation-for="CategoryId" class="text-danger"></span>
                 </div>
@@ -109,32 +109,32 @@
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="ImageUrl" class="form-label"></label>
-                    <input asp-for="ImageUrl" class="form-control" placeholder="Enter image URL (e.g., https://example.com/image.jpg)"/>
+                    <label asp-for="ImageUrl" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldImageUrl</label>
+                    <input asp-for="ImageUrl" class="form-control" placeholder="@App.Resources.Views.MyOffice.MyServices.Create.ImageUrlPlaceholder"/>
                     <span asp-validation-for="ImageUrl" class="text-danger"></span>
-                    <small class="form-text text-muted">Enter a URL to an image for your service.</small>
+                    <small class="form-text text-muted">@App.Resources.Views.MyOffice.MyServices.Create.ImageUrlDescription</small>
                 </div>
             </div>
 
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Tags" class="form-label"></label>
-                    <input asp-for="Tags" class="form-control" placeholder="Enter tags with # prefix, e.g., #cleaning #fast"/>
+                    <label asp-for="Tags" class="form-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldTags</label>
+                    <input asp-for="Tags" class="form-control" placeholder="@App.Resources.Views.MyOffice.MyServices.Create.TagsPlaceholder"/>
                     <span asp-validation-for="Tags" class="text-danger"></span>
-                    <small class="form-text text-muted">Separate tags with spaces. Use # prefix for each tag (max 10 tags).</small>
+                    <small class="form-text text-muted">@App.Resources.Views.MyOffice.MyServices.Create.TagsDescription</small>
                 </div>
             </div>
 
             <div class="mb-3 form-check">
                 <input asp-for="IsActive" class="form-check-input" type="checkbox"/>
-                <label asp-for="IsActive" class="form-check-label"></label>
+                <label asp-for="IsActive" class="form-check-label">@App.Resources.Views.MyOffice.MyServices.Create.FieldIsActive</label>
             </div>
 
             <div class="mb-3">
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-lg"></i> Create Service
+                    <i class="bi bi-check-lg"></i> @App.Resources.Views.MyOffice.MyServices.Create.CreateServiceButton
                 </button>
-                <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">@App.Resources.Views.MyOffice.MyServices.Create.CancelButton</a>
             </div>
         </form>
     </div>
@@ -152,16 +152,13 @@
                 const countryId = this.value;
                 
                 // Clear current city options
-                citySelect.innerHTML = '<option value="">-- Select City --</option>';
+                citySelect.innerHTML = '<option value="">@App.Resources.Views.MyOffice.MyServices.Create.SelectCity</option>';
                 
                 if (!countryId) {
                     return;
                 }
                 
-                // In a real application, this would fetch cities from the server
-                // For now, we'll use the pre-loaded cities and filter on client side
-                const allCities = Array.from(citySelect.options);
-                // The cities are already loaded, we need to trigger a reload from server
+                // Fetch cities from server
                 fetchCitiesByCountry(countryId);
             });
             
@@ -169,7 +166,7 @@
                 fetch(`/MyServices/GetCities?countryId=${countryId}`)
                     .then(response => response.json())
                     .then(data => {
-                        citySelect.innerHTML = '<option value="">-- Select City --</option>';
+                        citySelect.innerHTML = '<option value="">@App.Resources.Views.MyOffice.MyServices.Create.SelectCity</option>';
                         data.forEach(city => {
                             const option = document.createElement('option');
                             option.value = city.id;
@@ -177,7 +174,7 @@
                             citySelect.appendChild(option);
                         });
                     })
-                    .catch(error => console.error('Error loading cities:', error));
+                    .catch(error => console.error('@App.Resources.Views.MyOffice.MyServices.Create.ErrorLoadingCities', error));
             }
         });
     </script>

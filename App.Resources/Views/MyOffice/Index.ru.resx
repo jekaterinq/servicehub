@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="PageTitle" xml:space="preserve">
+        <value>Мой офис</value>
+    </data>
+    <data name="EditProfileTitle" xml:space="preserve">
+        <value>Редактировать профиль</value>
+    </data>
+    <data name="EditProfileDescription" xml:space="preserve">
+        <value>Обновите личную информацию, включая имя и описание.</value>
+    </data>
+    <data name="EditProfileButton" xml:space="preserve">
+        <value>Редактировать профиль</value>
+    </data>
+    <data name="MyServicesTitle" xml:space="preserve">
+        <value>Мои услуги</value>
+    </data>
+    <data name="MyServicesDescription" xml:space="preserve">
+        <value>Управляйте услугами - создавайте, редактируйте или удаляйте предлагаемые услуги.</value>
+    </data>
+    <data name="ServicesCount" xml:space="preserve">
+        <value>У вас {0} услуг(а).</value>
+    </data>
+    <data name="ViewServicesButton" xml:space="preserve">
+        <value>Просмотр услуг</value>
+    </data>
+    <data name="ScheduleTitle" xml:space="preserve">
+        <value>Расписание</value>
+    </data>
+    <data name="ScheduleDescription" xml:space="preserve">
+        <value>Просматривайте бронирования, управляйте доступным временем и отслеживайте предстоящие встречи.</value>
+    </data>
+    <data name="ViewScheduleButton" xml:space="preserve">
+        <value>Просмотр расписания</value>
+    </data>
+    <data name="MyReportsTitle" xml:space="preserve">
+        <value>Мои отчёты</value>
+    </data>
+    <data name="MyReportsDescription" xml:space="preserve">
+        <value>Просмотрите отправленные отчёты и их статус.</value>
+    </data>
+    <data name="ViewReportsButton" xml:space="preserve">
+        <value>Просмотр отчётов</value>
+    </data>
+</root>

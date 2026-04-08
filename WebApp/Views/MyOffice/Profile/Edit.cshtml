@@ -1,7 +1,7 @@
 @model WebApp.ViewModels.ProfileEditViewModel
 
 @{
-    ViewData["Title"] = "Edit Profile";
+    ViewData["Title"] = @App.Resources.Views.MyOffice.Profile.Edit.PageTitle;
 }
 
 <div class="row">
@@ -9,7 +9,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2>@ViewData["Title"]</h2>
             <a asp-controller="MyOffice" asp-action="Index" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to My Office
+                <i class="bi bi-arrow-left"></i> @App.Resources.Views.MyOffice.Profile.Edit.BackToMyOffice
             </a>
         </div>
         <hr />
@@ -30,7 +30,7 @@
             
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Username" class="form-label"></label>
+                    <label asp-for="Username" class="form-label">@App.Resources.Views.MyOffice.Profile.Edit.Username</label>
                     <input asp-for="Username" class="form-control" />
                     <span asp-validation-for="Username" class="text-danger"></span>
                 </div>
@@ -39,14 +39,14 @@
             <div class="row mb-3">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="FirstName" class="form-label"></label>
+                        <label asp-for="FirstName" class="form-label">@App.Resources.Views.MyOffice.Profile.Edit.FirstName</label>
                         <input asp-for="FirstName" class="form-control" />
                         <span asp-validation-for="FirstName" class="text-danger"></span>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label asp-for="LastName" class="form-label"></label>
+                        <label asp-for="LastName" class="form-label">@App.Resources.Views.MyOffice.Profile.Edit.LastName</label>
                         <input asp-for="LastName" class="form-control" />
                         <span asp-validation-for="LastName" class="text-danger"></span>
                     </div>
@@ -55,7 +55,7 @@
             
             <div class="mb-3">
                 <div class="form-group">
-                    <label asp-for="Description" class="form-label"></label>
+                    <label asp-for="Description" class="form-label">@App.Resources.Views.MyOffice.Profile.Edit.Description</label>
                     <textarea asp-for="Description" class="form-control" rows="4"></textarea>
                     <span asp-validation-for="Description" class="text-danger"></span>
                 </div>
@@ -63,9 +63,9 @@
             
             <div class="mb-3">
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-check-lg"></i> Save Changes
+                    <i class="bi bi-check-lg"></i> @App.Resources.Views.MyOffice.Profile.Edit.SaveChanges
                 </button>
-                <a asp-controller="MyOffice" asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <a asp-controller="MyOffice" asp-action="Index" class="btn btn-secondary">@App.Resources.Views.MyOffice.Profile.Edit.Cancel</a>
             </div>
         </form>
     </div>

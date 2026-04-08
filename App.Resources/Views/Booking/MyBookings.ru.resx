@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="PageTitle" xml:space="preserve">
+        <value>Мои бронирования</value>
+    </data>
+    <data name="BookNewService" xml:space="preserve">
+        <value>Забронировать новую услугу</value>
+    </data>
+    <data name="Upcoming" xml:space="preserve">
+        <value>Предстоящие</value>
+    </data>
+    <data name="PastLastMonths" xml:space="preserve">
+        <value>Прошедшие (Последние 6 месяцев)</value>
+    </data>
+    <data name="DateAndTime" xml:space="preserve">
+        <value>Дата и время</value>
+    </data>
+    <data name="ServiceProvider" xml:space="preserve">
+        <value>Поставщик услуг</value>
+    </data>
+    <data name="Uncategorized" xml:space="preserve">
+        <value>Без категории</value>
+    </data>
+    <data name="NoUpcomingBookings" xml:space="preserve">
+        <value>Нет предстоящих бронирований</value>
+    </data>
+    <data name="NoUpcomingBookingsDesc" xml:space="preserve">
+        <value>У вас нет предстоящих бронирований. Просмотрите наши услуги, чтобы забронировать!</value>
+    </data>
+    <data name="BrowseServices" xml:space="preserve">
+        <value>Просмотр услуг</value>
+    </data>
+    <data name="NoPastBookings" xml:space="preserve">
+        <value>Нет прошедших бронирований</value>
+    </data>
+    <data name="NoPastBookingsDesc" xml:space="preserve">
+        <value>У вас нет бронирований за последние 6 месяцев.</value>
+    </data>
+    <data name="CancelConfirm" xml:space="preserve">
+        <value>Вы уверены, что хотите отменить это бронирование?</value>
+    </data>
+    <data name="Pay" xml:space="preserve">
+        <value>Оплатить</value>
+    </data>
+    <data name="ReportBooking" xml:space="preserve">
+        <value>Пожаловаться на бронирование</value>
+    </data>
+    <data name="BookingDetails" xml:space="preserve">
+        <value>Детали бронирования</value>
+    </data>
+    <data name="SelectService" xml:space="preserve">
+        <value>Выберите услугу для просмотра деталей</value>
+    </data>
+</root>

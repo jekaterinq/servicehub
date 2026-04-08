@@ -1,16 +1,16 @@
 @model (IEnumerable<App.Domain.Booking> Upcoming, IEnumerable<App.Domain.Booking> Past)
 
 @{
-    ViewData["Title"] = "My Bookings";
+    ViewData["Title"] = App.Resources.Views.Booking.MyBookings.PageTitle;
     var upcomingBookings = Model.Upcoming.ToList();
     var pastBookings = Model.Past.ToList();
 }
 
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1>My Bookings</h1>
+        <h1>@App.Resources.Views.Booking.MyBookings.PageTitle</h1>
         <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-primary">
-            <i class="bi bi-plus-circle"></i> Book New Service
+            <i class="bi bi-plus-circle"></i> @App.Resources.Views.Booking.MyBookings.BookNewService
         </a>
     </div>
 
@@ -34,7 +34,7 @@
     <ul class="nav nav-tabs mb-4" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab" aria-selected="true">
-                <i class="bi bi-calendar-check"></i> Upcoming 
+                <i class="bi bi-calendar-check"></i> @App.Resources.Views.Booking.MyBookings.Upcoming
                 @if (upcomingBookings.Any())
                 {
                     <span class="badge bg-primary ms-1">@upcomingBookings.Count</span>
@@ -43,7 +43,7 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab" aria-selected="false">
-                <i class="bi bi-clock-history"></i> Past (Last 6 Months)
+                <i class="bi bi-clock-history"></i> @App.Resources.Views.Booking.MyBookings.PastLastMonths
                 @if (pastBookings.Any())
                 {
                     <span class="badge bg-secondary ms-1">@pastBookings.Count</span>
@@ -155,10 +155,10 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body text-center py-5">
                         <i class="bi bi-calendar-plus display-1 text-muted"></i>
-                        <h3 class="mt-3">No Upcoming Bookings</h3>
-                        <p class="text-muted">You don't have any upcoming bookings. Browse our services to book an appointment!</p>
+                        <h3 class="mt-3">@App.Resources.Views.Booking.MyBookings.NoUpcomingBookings</h3>
+                        <p class="text-muted">@App.Resources.Views.Booking.MyBookings.NoUpcomingBookingsDesc</p>
                         <a asp-controller="AllServices" asp-action="Index" class="btn btn-primary">
-                            <i class="bi bi-search"></i> Browse Services
+                            <i class="bi bi-search"></i> @App.Resources.Views.Booking.MyBookings.BrowseServices
                         </a>
                     </div>
                 </div>
@@ -247,8 +247,8 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body text-center py-5">
                         <i class="bi bi-clock-history display-1 text-muted"></i>
-                        <h3 class="mt-3">No Past Bookings</h3>
-                        <p class="text-muted">You don't have any bookings from the last 6 months.</p>
+                        <h3 class="mt-3">@App.Resources.Views.Booking.MyBookings.NoPastBookings</h3>
+                        <p class="text-muted">@App.Resources.Views.Booking.MyBookings.NoPastBookingsDesc</p>
                     </div>
                 </div>
             }

@@ -1,7 +1,7 @@
 @model App.Domain.Service
 
 @{
-    ViewData["Title"] = "Delete Service";
+    ViewData["Title"] = @App.Resources.Views.MyOffice.MyServices.Delete.PageTitle;
 }
 
 <div class="row">
@@ -9,63 +9,63 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <h2>@ViewData["Title"]</h2>
             <a asp-controller="MyServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i> Back to My Services
+                <i class="bi bi-arrow-left"></i> @App.Resources.Views.MyOffice.MyServices.Delete.BackToMyServices
             </a>
         </div>
         <hr />
         
         <div class="alert alert-warning">
-            <h4>Are you sure you want to delete this service?</h4>
-            <p>This action cannot be undone.</p>
+            <h4>@App.Resources.Views.MyOffice.MyServices.Delete.ConfirmDeleteTitle</h4>
+            <p>@App.Resources.Views.MyOffice.MyServices.Delete.ConfirmDeleteMessage</p>
         </div>
         
         <dl class="row">
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Title)
+                @App.Resources.Views.MyOffice.MyServices.Delete.Title
             </dt>
             <dd class="col-sm-9">
                 @Html.DisplayFor(model => model.Title)
             </dd>
             
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Description)
+                @App.Resources.Views.MyOffice.MyServices.Delete.Description
             </dt>
             <dd class="col-sm-9">
                 @Html.DisplayFor(model => model.Description)
             </dd>
             
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Price)
+                @App.Resources.Views.MyOffice.MyServices.Delete.Price
             </dt>
             <dd class="col-sm-9">
                 @Html.DisplayFor(model => model.Price) €
             </dd>
             
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.DurationMinutes)
+                @App.Resources.Views.MyOffice.MyServices.Delete.Duration
             </dt>
             <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.DurationMinutes) min
+                @Html.DisplayFor(model => model.DurationMinutes) @App.Resources.Views.MyOffice.MyServices.Delete.Minutes
             </dd>
             
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Category)
+                @App.Resources.Views.MyOffice.MyServices.Delete.Category
             </dt>
             <dd class="col-sm-9">
-                @(Model.Category?.Name ?? "N/A")
+                @(Model.Category?.Name ?? App.Resources.Views.MyOffice.MyServices.Delete.NotAvailable)
             </dd>
             
             <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.IsActive)
+                @App.Resources.Views.MyOffice.MyServices.Delete.Status
             </dt>
             <dd class="col-sm-9">
                 @if (Model.IsActive)
                 {
-                    <span class="badge bg-success">Active</span>
+                    <span class="badge bg-success">@App.Resources.Views.MyOffice.MyServices.Delete.Active</span>
                 }
                 else
                 {
-                    <span class="badge bg-secondary">Inactive</span>
+                    <span class="badge bg-secondary">@App.Resources.Views.MyOffice.MyServices.Delete.Inactive</span>
                 }
             </dd>
         </dl>
@@ -75,9 +75,9 @@
             
             <div class="mb-3">
                 <button type="submit" class="btn btn-danger">
-                    <i class="bi bi-trash"></i> Delete
+                    <i class="bi bi-trash"></i> @App.Resources.Views.MyOffice.MyServices.Delete.ConfirmDelete
                 </button>
-                <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <a asp-controller="MyServices" asp-action="Index" class="btn btn-secondary">@App.Resources.Views.MyOffice.MyServices.Delete.Cancel</a>
             </div>
         </form>
     </div>
