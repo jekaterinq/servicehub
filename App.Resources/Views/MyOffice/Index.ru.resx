@@ -44,10 +44,19 @@
         <value>Расписание</value>
     </data>
     <data name="ScheduleDescription" xml:space="preserve">
-        <value>Просматривайте бронирования, управляйте доступным временем и отслеживайте предстоящие встречи.</value>
+        <value>Просматривайте бронирования и отслеживайте предстоящие встречи.</value>
     </data>
     <data name="ViewScheduleButton" xml:space="preserve">
         <value>Просмотр расписания</value>
+    </data>
+    <data name="AvailabilityTitle" xml:space="preserve">
+        <value>Доступность</value>
+    </data>
+    <data name="AvailabilityDescription" xml:space="preserve">
+        <value>Управляйте доступным временем и укажите, когда клиенты могут бронировать ваши услуги.</value>
+    </data>
+    <data name="ManageAvailabilityButton" xml:space="preserve">
+        <value>Управление доступностью</value>
     </data>
     <data name="MyReportsTitle" xml:space="preserve">
         <value>Мои отчёты</value>

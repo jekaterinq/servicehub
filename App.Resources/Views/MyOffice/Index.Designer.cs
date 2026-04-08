@@ -60,6 +60,24 @@ namespace App.Resources.Views.MyOffice {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Manage your availability slots and set when clients can book your services..
+        /// </summary>
+        public static string AvailabilityDescription {
+            get {
+                return ResourceManager.GetString("AvailabilityDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Availability.
+        /// </summary>
+        public static string AvailabilityTitle {
+            get {
+                return ResourceManager.GetString("AvailabilityTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Edit Profile.
         /// </summary>
         public static string EditProfileButton {
@@ -83,6 +101,15 @@ namespace App.Resources.Views.MyOffice {
         public static string EditProfileTitle {
             get {
                 return ResourceManager.GetString("EditProfileTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Manage Availability.
+        /// </summary>
+        public static string ManageAvailabilityButton {
+            get {
+                return ResourceManager.GetString("ManageAvailabilityButton", resourceCulture);
             }
         }
         
@@ -132,7 +159,7 @@ namespace App.Resources.Views.MyOffice {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to View your bookings, manage your availability slots, and track upcoming appointments..
+        ///   Looks up a localized string similar to View your bookings and track upcoming appointments..
         /// </summary>
         public static string ScheduleDescription {
             get {

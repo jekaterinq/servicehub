@@ -44,10 +44,19 @@
         <value>Schedule</value>
     </data>
     <data name="ScheduleDescription" xml:space="preserve">
-        <value>View your bookings, manage your availability slots, and track upcoming appointments.</value>
+        <value>View your bookings and track upcoming appointments.</value>
     </data>
     <data name="ViewScheduleButton" xml:space="preserve">
         <value>View Schedule</value>
+    </data>
+    <data name="AvailabilityTitle" xml:space="preserve">
+        <value>Availability</value>
+    </data>
+    <data name="AvailabilityDescription" xml:space="preserve">
+        <value>Manage your availability slots and set when clients can book your services.</value>
+    </data>
+    <data name="ManageAvailabilityButton" xml:space="preserve">
+        <value>Manage Availability</value>
     </data>
     <data name="MyReportsTitle" xml:space="preserve">
         <value>My Reports</value>

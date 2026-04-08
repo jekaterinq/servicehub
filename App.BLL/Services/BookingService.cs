@@ -285,7 +285,9 @@ public class BookingService
         return await _uow.AvailabilitySlots.GetAllAsync(
             s => s.ProviderId == providerId &&
                  s.IsAvailable &&
-                 s.StartTime > now
+                 s.StartTime > now,
+            s => s.Service!,
+            s => s.Bookings
         );
     }
 

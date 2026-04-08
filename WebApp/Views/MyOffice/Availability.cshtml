@@ -1,0 +1,133 @@
+@{
+    ViewData["Title"] = "Availability";
+    var services = (List<App.Domain.Service>?)ViewData["Services"] ?? new List<App.Domain.Service>();
+    var availabilitySlots = (List<App.Domain.AvailabilitySlot>?)ViewData["AvailabilitySlots"] ?? new List<App.Domain.AvailabilitySlot>();
+}
+
+<div class="row">
+    <div class="col-12">
+        <h2>@ViewData["Title"]</h2>
+        <hr />
+        
+        <a asp-action="Index" class="btn btn-outline-secondary mb-4">
+            <i class="bi bi-arrow-left"></i> Back to My Office
+        </a>
+        
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Add Availability Slot</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (!services.Any())
+                        {
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle"></i> You need to create a service first before adding availability slots.
+                                <a asp-controller="MyServices" asp-action="Create" class="alert-link">Create Service</a>
+                            </div>
+                        }
+                        else
+                        {
+                            <form asp-controller="MyOffice" asp-action="CreateAvailabilitySlot" method="post">
+                                @Html.AntiForgeryToken()
+                                <div class="mb-3">
+                                    <label class="form-label">Service</label>
+                                    <select name="serviceId" class="form-select" required id="serviceSelect" onchange="updateTimeSlots()">
+                                        <option value="">Select a service...</option>
+                                        @foreach (var service in services)
+                                        {
+                                            <option value="@service.Id" data-duration="@service.DurationMinutes">@service.Title (@service.DurationMinutes min)</option>
+                                        }
+                                    </select>
+                                    <small class="text-muted">Time slots will be created automatically based on the service duration.</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Start Time</label>
+                                    <input type="datetime-local" name="startTime" class="form-control" required />
+                                    <small class="text-muted">End time will be calculated automatically based on service duration.</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Notes (optional)</label>
+                                    <input type="text" name="notes" class="form-control" placeholder="e.g., Working from home office" />
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Add Slot
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="mb-0"><i class="bi bi-clock"></i> Current Availability (Next 30 Days)</h5>
+                    </div>
+                    <div class="card-body">
+                        @if (!availabilitySlots.Any())
+                        {
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> No availability slots set for the next 30 days.
+                            </div>
+                        }
+                        else
+                        {
+                            // Group slots by date
+                            var groupedSlots = availabilitySlots.GroupBy(s => s.StartTime.Date).OrderBy(g => g.Key);
+                            
+                            @foreach (var dateGroup in groupedSlots)
+                            {
+                                <div class="mb-3">
+                                    <h6 class="border-bottom pb-2">@dateGroup.Key.ToString("dddd, MMMM d, yyyy")</h6>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        @foreach (var slot in dateGroup.OrderBy(s => s.StartTime))
+                                        {
+                                            @if (slot.IsAvailable)
+                                            {
+                                                <div class="card" style="width: 140px;">
+                                                    <div class="card-body p-2">
+                                                        <small class="text-muted">@slot.StartTime.ToString("HH:mm") - @slot.EndTime.ToString("HH:mm")</small>
+                                                        <div class="mt-1">
+                                                            <span class="badge bg-success">Available</span>
+                                                        </div>
+                                                        @if (slot.IsAvailable)
+                                                        {
+                                                            <form asp-action="DeleteAvailabilitySlot" method="post" onsubmit="return confirm('Delete this time slot?');" class="mt-1">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="slotId" value="@slot.Id" />
+                                                                <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                                                    <i class="bi bi-trash"></i> Remove
+                                                                </button>
+                                                            </form>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

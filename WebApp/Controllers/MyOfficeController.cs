@@ -53,9 +53,6 @@ public class MyOfficeController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        // Get user's services
-        var services = await _myServicesService.GetUserServicesAsync(user.Id);
-
         // Get bookings where user is provider (with date filter)
         var (providerUpcoming, providerPast) = await _bookingService.GetProviderBookingsAsync(user.Id, startDate, endDate);
         
@@ -63,12 +60,13 @@ public class MyOfficeController : Controller
         var allUpcoming = providerUpcoming.OrderBy(b => b.ScheduledAt).ToList();
         var allPast = providerPast.OrderByDescending(b => b.ScheduledAt).ToList();
 
-        var availabilitySlots = await _bookingService.GetProviderSlotsAsync(user.Id);
+        // Get all upcoming availability slots (including bookings)
+        var slots = await _bookingService.GetProviderSlotsAsync(user.Id);
+        var upcomingSlots = slots.Where(s => s.StartTime > DateTime.UtcNow).OrderBy(s => s.StartTime).ToList();
 
-        ViewData["Services"] = services.ToList();
         ViewData["UpcomingBookings"] = allUpcoming;
         ViewData["PastBookings"] = allPast;
-        ViewData["AvailabilitySlots"] = availabilitySlots.ToList();
+        ViewData["UpcomingSlots"] = upcomingSlots;
         ViewData["StartDate"] = startDate?.ToString("yyyy-MM-dd");
         ViewData["EndDate"] = endDate?.ToString("yyyy-MM-dd");
 
@@ -99,7 +97,7 @@ public class MyOfficeController : Controller
             TempData["ErrorMessage"] = "Service not found. Error: " + ex.Message + " | Inner: " + innerMsg;
         }
 
-        return RedirectToAction(nameof(Schedule));
+        return RedirectToAction(nameof(Availability));
     }
 
     // POST: /MyOffice/DeleteAvailabilitySlot
@@ -124,7 +122,7 @@ public class MyOfficeController : Controller
             TempData["ErrorMessage"] = "Slot not found.";
         }
 
-        return RedirectToAction(nameof(Schedule));
+        return RedirectToAction(nameof(Availability));
     }
 
     // GET: /MyOffice/ScheduleDetails/{id}
@@ -147,5 +145,26 @@ public class MyOfficeController : Controller
         }
 
         return View(booking);
+    }
+
+    // GET: /MyOffice/Availability - Manage availability slots
+    public async Task<IActionResult> Availability()
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        // Get user's services
+        var services = await _myServicesService.GetUserServicesAsync(user.Id);
+
+        // Get availability slots
+        var availabilitySlots = await _bookingService.GetProviderSlotsAsync(user.Id);
+
+        ViewData["Services"] = services.ToList();
+        ViewData["AvailabilitySlots"] = availabilitySlots.ToList();
+
+        return View();
     }
 }

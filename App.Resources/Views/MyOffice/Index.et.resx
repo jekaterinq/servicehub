@@ -44,10 +44,19 @@
         <value>Graafik</value>
     </data>
     <data name="ScheduleDescription" xml:space="preserve">
-        <value>Vaata oma broneeringuid, halda oma saadavuse aegu ja jälgi tulevasi kohtumisi.</value>
+        <value>Vaata oma broneeringuid ja jälgi tulevasi kohtumisi.</value>
     </data>
     <data name="ViewScheduleButton" xml:space="preserve">
         <value>Vaata graafikut</value>
+    </data>
+    <data name="AvailabilityTitle" xml:space="preserve">
+        <value>Saadavus</value>
+    </data>
+    <data name="AvailabilityDescription" xml:space="preserve">
+        <value>Halda oma saadavuse aegu ja määra, millal kliendid saavad teenuseid broneerida.</value>
+    </data>
+    <data name="ManageAvailabilityButton" xml:space="preserve">
+        <value>Halda saadavust</value>
     </data>
     <data name="MyReportsTitle" xml:space="preserve">
         <value>Minu raportid</value>
