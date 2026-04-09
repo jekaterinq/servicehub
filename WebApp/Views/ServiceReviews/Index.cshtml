@@ -6,14 +6,14 @@
     var totalReviews = (int)ViewData["TotalReviews"]!;
     var ratingDistribution = (int[])ViewData["RatingDistribution"]!;
 
-    ViewData["Title"] = $"Reviews - {service.Title}";
+    ViewData["Title"] = $"App.Resources.Views.ServiceReviews.Index.Reviews {service.Title}";
 }
 
 <div class="container py-4">
     <!-- Back Link -->
     <div class="mb-3">
         <a asp-controller="AllServices" asp-action="Details" asp-route-id="@service.Id" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Service
+            <i class="bi bi-arrow-left"></i> @App.Resources.Views.ServiceReviews.Index.BackToService
         </a>
     </div>
 
@@ -25,8 +25,8 @@
                 @if (service.Provider?.Profile != null)
                 {
                     <p class="text-muted mb-0">
-                        by @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
-                            ? "Service Provider" 
+                        @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
+                            ? @App.Resources.Views.ServiceReviews.Index.ServiceProvider 
                             : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
                     </p>
                 }
@@ -38,14 +38,14 @@
             @if (service.ProviderId.ToString() != userId)
             {
                 <a asp-controller="ServiceReviews" asp-action="Create" asp-route-serviceId="@service.Id" class="btn btn-primary shadow-sm">
-                    <i class="bi bi-pencil-square"></i> Write a Review
+                    <i class="bi bi-pencil-square"></i> @App.Resources.Views.ServiceReviews.Index.WriteAReview
                 </a>
             }
         }
         else
         {
             <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary shadow-sm">
-                <i class="bi bi-pencil-square"></i> Login to Review
+                <i class="bi bi-pencil-square"></i> App.Resources.Views.ServiceReviews.Index.LoginToReview
             </a>
         }
     </div>
@@ -62,7 +62,7 @@
                             <i class="bi @(i <= (int)Math.Round(averageRating) ? "bi-star-fill" : "bi-star") text-warning"></i>
                         }
                     </div>
-                    <p class="text-muted mb-0">@totalReviews review@(totalReviews == 1 ? "" : "s")</p>
+                    <p class="text-muted mb-0">@totalReviews @App.Resources.Views.ServiceReviews.Index.ReviewCount</p>
                 </div>
             </div>
         </div>
@@ -89,15 +89,15 @@
     <!-- Reviews List -->
     <div class="row">
         <div class="col-12">
-            <h4 class="mb-3">Customer Reviews</h4>
+            <h4 class="mb-3">@App.Resources.Views.ServiceReviews.Index.CustomerReviews</h4>
             
             @if (!Model.Any())
             {
                 <div class="card border-0 shadow-sm">
                     <div class="card-body text-center py-5">
                         <i class="bi bi-chat-left-text display-4 text-muted mb-3"></i>
-                        <h5>No reviews yet</h5>
-                        <p class="text-muted mb-0">Be the first to review this service!</p>
+                        <h5>App.Resources.Views.ServiceReviews.Index.NoReviewsYet</h5>
+                        <p class="text-muted mb-0">App.Resources.Views.ServiceReviews.Index.BeTheFirstToReview</p>
                     </div>
                 </div>
             }
@@ -114,7 +114,7 @@
                                     </div>
                                     <div>
                                         <h6 class="mb-0">
-                                            @((review.Client?.Profile?.FirstName ?? "") + " " + (review.Client?.Profile?.LastName ?? "")).Trim()
+                                            @((review.Client?.Profile?.FirstName ?? "") + " " + (review.Client?.Profile?.LastName ?? ""))
                                             @if (string.IsNullOrEmpty(review.Client?.Profile?.FirstName) && string.IsNullOrEmpty(review.Client?.Profile?.LastName))
                                             {
                                                 @review.Client?.UserName

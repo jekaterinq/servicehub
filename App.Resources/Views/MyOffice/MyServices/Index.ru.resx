@@ -70,6 +70,9 @@
   <data name="DeleteService" xml:space="preserve">
     <value>Удалить</value>
   </data>
+  <data name="MinutesAbbrev" xml:space="preserve">
+    <value>мин</value>
+  </data>
   <data name="Minutes" xml:space="preserve">
     <value>мин</value>
   </data>

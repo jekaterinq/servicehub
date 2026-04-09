@@ -96,6 +96,15 @@ namespace App.Resources.Views.MyOffice.MyServices {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string DurationMinutesAbbrev {
+            get {
+                return ResourceManager.GetString("DurationMinutesAbbrev", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Please select a category..
         /// </summary>
         public static string ErrorCategoryRequired {

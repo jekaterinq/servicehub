@@ -75,10 +75,10 @@ public class ServiceReviewsController : Controller
         }
 
         // Check if user has completed booking for this service
-        var hasCompletedBooking = await _reviewService.HasCompletedBookingAsync(serviceId, Guid.Parse(userId!));
+        var booking = await _reviewService.GetCompletedBookingAsync(serviceId, Guid.Parse(userId!));
 
         ViewData["Service"] = service;
-        ViewData["HasCompletedBooking"] = hasCompletedBooking;
+        ViewData["HasCompletedBooking"] = booking != null;
 
         return View(new Review { ServiceId = serviceId });
     }

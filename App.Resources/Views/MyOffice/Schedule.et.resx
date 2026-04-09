@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Minu graafik</value>
+  </data>
+  <data name="FromDate" xml:space="preserve">
+    <value>Alguskuupäev</value>
+  </data>
+  <data name="ToDate" xml:space="preserve">
+    <value>Lõppkuupäev</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filtreeri</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Tühista</value>
+  </data>
+  <data name="UpcomingBookings" xml:space="preserve">
+    <value>Tulevased broneeringud</value>
+  </data>
+  <data name="TimeSlots" xml:space="preserve">
+    <value>Ajavahemikud</value>
+  </data>
+  <data name="PastBookings" xml:space="preserve">
+    <value>Varasemad broneeringud</value>
+  </data>
+  <data name="NoUpcomingTimeSlots" xml:space="preserve">
+    <value>Teil ei ole tulevasi ajavahemikke.</value>
+  </data>
+  <data name="NoUpcomingBookings" xml:space="preserve">
+    <value>Teil ei ole tulevasi broneeringuid.</value>
+  </data>
+  <data name="NoPastBookings" xml:space="preserve">
+    <value>Teil ei ole varasemaid broneeringuid.</value>
+  </data>
+  <data name="ColumnDateTime" xml:space="preserve">
+    <value>Kuupäev ja kellaaeg</value>
+  </data>
+  <data name="ColumnService" xml:space="preserve">
+    <value>Teenus</value>
+  </data>
+  <data name="ColumnIsBooked" xml:space="preserve">
+    <value>Broneeritud</value>
+  </data>
+  <data name="ColumnClient" xml:space="preserve">
+    <value>Klient</value>
+  </data>
+  <data name="ColumnPrice" xml:space="preserve">
+    <value>Hind</value>
+  </data>
+  <data name="ColumnStatus" xml:space="preserve">
+    <value>Staatus</value>
+  </data>
+  <data name="ColumnActions" xml:space="preserve">
+    <value>Tegevused</value>
+  </data>
+  <data name="NotBooked" xml:space="preserve">
+    <value>Pole broneeritud</value>
+  </data>
+  <data name="ShowBookingDetails" xml:space="preserve">
+    <value>Näita broneeringu üksikasju</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Üksikasjad</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Kinnita</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Tühista</value>
+  </data>
+  <data name="MarkCompleted" xml:space="preserve">
+    <value>Märgi lõppenuks</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Raport</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="StatusPending" xml:space="preserve">
+    <value>Ootel</value>
+  </data>
+  <data name="StatusConfirmed" xml:space="preserve">
+    <value>Kinnitatud</value>
+  </data>
+  <data name="StatusCompleted" xml:space="preserve">
+    <value>Lõppenud</value>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Tühistatud</value>
+  </data>
+  <data name="StatusPaid" xml:space="preserve">
+    <value>Makstud</value>
+  </data>
+</root>

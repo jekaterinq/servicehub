@@ -69,4 +69,31 @@
     <data name="SelectService" xml:space="preserve">
         <value>Select a service to view details</value>
     </data>
+    <data name="BookingCreatedSuccess" xml:space="preserve">
+        <value>Booking created successfully! The provider will confirm your appointment.</value>
+    </data>
+    <data name="BookingCancelledSuccess" xml:space="preserve">
+        <value>Booking cancelled successfully.</value>
+    </data>
+    <data name="BookingCancelError" xml:space="preserve">
+        <value>Booking not found or cannot be cancelled.</value>
+    </data>
+    <data name="PaymentSuccess" xml:space="preserve">
+        <value>Payment successful! Your booking is confirmed.</value>
+    </data>
+    <data name="PaymentError" xml:space="preserve">
+        <value>Payment failed. The booking may not be confirmed yet.</value>
+    </data>
+    <data name="BookingConfirmedSuccess" xml:space="preserve">
+        <value>Booking confirmed successfully.</value>
+    </data>
+    <data name="BookingConfirmError" xml:space="preserve">
+        <value>Booking not found or cannot be confirmed.</value>
+    </data>
+    <data name="BookingCompletedSuccess" xml:space="preserve">
+        <value>Booking marked as completed.</value>
+    </data>
+    <data name="BookingCompletedError" xml:space="preserve">
+        <value>Booking not found or cannot be completed.</value>
+    </data>
 </root>

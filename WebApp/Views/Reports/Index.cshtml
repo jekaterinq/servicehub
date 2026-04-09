@@ -1,7 +1,7 @@
 @model IEnumerable<App.Domain.Report>
 
 @{
-    ViewData["Title"] = "My Reports";
+    ViewData["Title"] = App.Resources.Views.Reports.Index.PageTitle;
 }
 
 <div class="container">
@@ -26,10 +26,10 @@
         <table class="table table-striped">
             <thead>
                 <tr>
-                    <th>Title</th>
-                    <th>Category</th>
-                    <th>Status</th>
-                    <th>Created</th>
+                    <th>@App.Resources.Views.Reports.Index.Title</th>
+                    <th>@App.Resources.Views.Reports.Index.Category</th>
+                    <th>@App.Resources.Views.Reports.Index.Status</th>
+                    <th>@App.Resources.Views.Reports.Index.Created</th>
                     <th></th>
                 </tr>
             </thead>
@@ -43,12 +43,12 @@
                         <td>@report.ReportReason?.Name.Translate()</td>
                         <td>
                             <span class="badge bg-@GetStatusBadgeClass(report.Status)">
-                                @report.Status
+                                @GetLocalizedStatus(report.Status)
                             </span>
                         </td>
                         <td>@report.CreatedAt.ToString("g")</td>
                         <td>
-                            <a asp-action="Details" asp-route-id="@report.Id" class="btn btn-sm btn-info">Details</a>
+                            <a asp-action="Details" asp-route-id="@report.Id" class="btn btn-sm btn-info">@App.Resources.Views.Reports.Index.Details</a>
                         </td>
                     </tr>
                 }
@@ -58,12 +58,12 @@
     else
     {
         <div class="alert alert-info">
-            You haven't submitted any reports yet.
+            @App.Resources.Views.Reports.Index.NoReports
         </div>
     }
     
     <div class="mt-3">
-        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">Back to My Bookings</a>
+        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">@App.Resources.Views.Reports.Index.BackToMyBookings</a>
     </div>
 </div>
 
@@ -77,6 +77,18 @@
             App.Domain.Enums.ReportStatus.Resolved => "success",
             App.Domain.Enums.ReportStatus.Rejected => "danger",
             _ => "secondary"
+        };
+    }
+
+    string GetLocalizedStatus(App.Domain.Enums.ReportStatus status)
+    {
+        return status switch
+        {
+            App.Domain.Enums.ReportStatus.Pending => App.Resources.Views.Reports.Index.Pending,
+            App.Domain.Enums.ReportStatus.InProgress => App.Resources.Views.Reports.Index.InProgress,
+            App.Domain.Enums.ReportStatus.Resolved => App.Resources.Views.Reports.Index.Resolved,
+            App.Domain.Enums.ReportStatus.Rejected => App.Resources.Views.Reports.Index.Rejected,
+            _ => status.ToString()
         };
     }
 }

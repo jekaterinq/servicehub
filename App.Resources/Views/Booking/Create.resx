@@ -1,9 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-
 <root>
     <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
         <xsd:element name="root" msdata:IsDataSet="true">
-            
         </xsd:element>
     </xsd:schema>
     <resheader name="resmimetype">
@@ -18,4 +16,64 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
+    <data name="PageTitle" xml:space="preserve">
+        <value>Book Service</value>
+    </data>
+    <data name="BackToServiceDetails" xml:space="preserve">
+        <value>Back to Service Details</value>
+    </data>
+    <data name="Book" xml:space="preserve">
+        <value>Book: {0}</value>
+    </data>
+    <data name="DurationMinutes" xml:space="preserve">
+        <value>{0} min</value>
+    </data>
+    <data name="Uncategorized" xml:space="preserve">
+        <value>Uncategorized</value>
+    </data>
+    <data name="SelectTimeSlot" xml:space="preserve">
+        <value>Select a Time Slot</value>
+    </data>
+    <data name="AvailableDates" xml:space="preserve">
+        <value>Available Dates</value>
+    </data>
+    <data name="AvailableTimesFor" xml:space="preserve">
+        <value>Available Times for {0}</value>
+    </data>
+    <data name="BookingSummary" xml:space="preserve">
+        <value>Booking Summary</value>
+    </data>
+    <data name="Service" xml:space="preserve">
+        <value>Service</value>
+    </data>
+    <data name="TotalPrice" xml:space="preserve">
+        <value>Total Price</value>
+    </data>
+    <data name="ConfirmBooking" xml:space="preserve">
+        <value>Confirm Booking</value>
+    </data>
+    <data name="NoAvailableSlots" xml:space="preserve">
+        <value>No available time slots at the moment. Please check back later or contact the service provider directly.</value>
+    </data>
+    <data name="ServiceProvider" xml:space="preserve">
+        <value>Service Provider</value>
+    </data>
+    <data name="ProviderNotAvailable" xml:space="preserve">
+        <value>Provider information not available</value>
+    </data>
+    <data name="BookingInformation" xml:space="preserve">
+        <value>Booking Information</value>
+    </data>
+    <data name="FreeCancellation" xml:space="preserve">
+        <value>Free cancellation up to 24 hours before the appointment</value>
+    </data>
+    <data name="InstantConfirmation" xml:space="preserve">
+        <value>Instant booking confirmation</value>
+    </data>
+    <data name="SecurePayment" xml:space="preserve">
+        <value>Secure online payment</value>
+    </data>
+    <data name="PleaseSelectSlot" xml:space="preserve">
+        <value>Please select a time slot</value>
+    </data>
 </root>

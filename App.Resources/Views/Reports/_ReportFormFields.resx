@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ReportReasonLabel" xml:space="preserve">
+        <value>Report Reason (optional)</value>
+    </data>
+    <data name="SelectReason" xml:space="preserve">
+        <value>-- Select a reason --</value>
+    </data>
+    <data name="DescriptionLabel" xml:space="preserve">
+        <value>Description:</value>
+    </data>
+    <data name="TitleLabel" xml:space="preserve">
+        <value>Title *</value>
+    </data>
+    <data name="TitlePlaceholder" xml:space="preserve">
+        <value>Brief summary of the issue</value>
+    </data>
+    <data name="DescriptionLabel2" xml:space="preserve">
+        <value>Description *</value>
+    </data>
+    <data name="DescriptionPlaceholder" xml:space="preserve">
+        <value>Please describe the issue in detail...</value>
+    </data>
+    <data name="SubmitButton" xml:space="preserve">
+        <value>Submit Report</value>
+    </data>
+    <data name="CancelButton" xml:space="preserve">
+        <value>Cancel</value>
+    </data>
+    <data name="BookingDetails" xml:space="preserve">
+        <value>Booking Details</value>
+    </data>
+    <data name="ServiceDetails" xml:space="preserve">
+        <value>Service Details</value>
+    </data>
+    <data name="ServiceLabel" xml:space="preserve">
+        <value>Service</value>
+    </data>
+    <data name="ProviderLabel" xml:space="preserve">
+        <value>Provider</value>
+    </data>
+    <data name="ScheduledAtLabel" xml:space="preserve">
+        <value>Scheduled At</value>
+    </data>
+    <data name="StatusLabel" xml:space="preserve">
+        <value>Status</value>
+    </data>
+    <data name="TitleLabel2" xml:space="preserve">
+        <value>Title</value>
+    </data>
+    <data name="CategoryLabel" xml:space="preserve">
+        <value>Category</value>
+    </data>
+    <data name="NotAvailable" xml:space="preserve">
+        <value>N/A</value>
+    </data>
+</root>

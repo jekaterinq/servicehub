@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Saadavus</value>
+  </data>
+  <data name="BackToMyOffice" xml:space="preserve">
+    <value>Tagasi minu kontorisse</value>
+  </data>
+  <data name="AddAvailabilitySlot" xml:space="preserve">
+    <value>Lisa saadavuse aeg</value>
+  </data>
+  <data name="NeedServiceFirst" xml:space="preserve">
+    <value>Peate esmalt looma teenuse, enne kui saate lisada saadavuse aegu.</value>
+  </data>
+  <data name="CreateService" xml:space="preserve">
+    <value>Loo teenus</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Teenus</value>
+  </data>
+  <data name="SelectService" xml:space="preserve">
+    <value>Vali teenus...</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="TimeSlotsAutoCreated" xml:space="preserve">
+    <value>Ajavahed luuakse automaatselt teenuse kestuse põhjal.</value>
+  </data>
+  <data name="StartTime" xml:space="preserve">
+    <value>Algusaeg</value>
+  </data>
+  <data name="EndTimeAutoCalculated" xml:space="preserve">
+    <value>Lõppaeg arvutatakse automaatselt teenuse kestuse põhjal.</value>
+  </data>
+  <data name="NotesOptional" xml:space="preserve">
+    <value>Märkused (valikuline)</value>
+  </data>
+  <data name="NotesPlaceholder" xml:space="preserve">
+    <value>näiteks Töötan kodukontorist</value>
+  </data>
+  <data name="AddSlot" xml:space="preserve">
+    <value>Lisa aeg</value>
+  </data>
+  <data name="CurrentAvailability" xml:space="preserve">
+    <value>Praegune saadavus (järgmised 30 päeva)</value>
+  </data>
+  <data name="NoAvailabilitySlots" xml:space="preserve">
+    <value>Järgmise 30 päeva jooksul pole saadavuse aegu määratud.</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Saadaval</value>
+  </data>
+  <data name="DeleteSlotConfirm" xml:space="preserve">
+    <value>Kustuta see ajavahemik?</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Eemalda</value>
+  </data>
+</root>

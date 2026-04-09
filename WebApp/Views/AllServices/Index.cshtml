@@ -1,7 +1,7 @@
 @model IEnumerable<App.Domain.Service>
 
 @{
-    ViewData["Title"] = "All Services";
+    ViewData["Title"] = App.Resources.Views.AllServices.Index.PageTitle;
     var currentPage = (int)(ViewData["CurrentPage"] ?? 1);
     var pageSize = (int)(ViewData["PageSize"] ?? 30);
     var totalPages = (int)(ViewData["TotalPages"] ?? 0);
@@ -24,10 +24,10 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2>@ViewData["Title"]</h2>
-            <p class="text-muted mb-0">Browse and filter services</p>
+            <p class="text-muted mb-0">@App.Resources.Views.AllServices.Index.PageSubtitle</p>
         </div>
         <div class="text-end">
-            <span class="badge bg-primary fs-6">@totalServices services found</span>
+            <span class="badge bg-primary fs-6">@totalServices @App.Resources.Views.AllServices.Index.ServicesFound</span>
         </div>
     </div>
 
@@ -36,27 +36,27 @@
         <div class="col-lg-3 mb-4">
             <div class="card border-0 shadow-sm sticky-top" style="top: 20px; z-index: 1;">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0"><i class="bi bi-funnel"></i> Filters</h5>
+                    <h5 class="mb-0"><i class="bi bi-funnel"></i> @App.Resources.Views.AllServices.Index.Filters</h5>
                 </div>
                 <div class="card-body">
                     <form asp-controller="AllServices" asp-action="Index" method="get">
                         <!-- Search by title/description -->
                         <div class="mb-3">
-                            <label for="search" class="form-label">Search</label>
-                            <input type="text" class="form-control form-control-sm" id="search" name="search" placeholder="Title or description..." value="@searchTerm">
+                            <label for="search" class="form-label">@App.Resources.Views.AllServices.Index.Search</label>
+                            <input type="text" class="form-control form-control-sm" id="search" name="search" placeholder="@App.Resources.Views.AllServices.Index.SearchPlaceholder" value="@searchTerm">
                         </div>
                         
                         <!-- Search by provider name -->
                         <div class="mb-3">
-                            <label for="providerName" class="form-label">Provider</label>
-                            <input type="text" class="form-control form-control-sm" id="providerName" name="providerName" placeholder="Provider name..." value="@providerName">
+                            <label for="providerName" class="form-label">@App.Resources.Views.AllServices.Index.Provider</label>
+                            <input type="text" class="form-control form-control-sm" id="providerName" name="providerName" placeholder="@App.Resources.Views.AllServices.Index.ProviderPlaceholder" value="@providerName">
                         </div>
                         
                         <!-- Category dropdown -->
                         <div class="mb-3">
-                            <label for="categoryId" class="form-label">Category</label>
+                            <label for="categoryId" class="form-label">@App.Resources.Views.AllServices.Index.Category</label>
                             <select class="form-select form-select-sm" id="categoryId" name="categoryId">
-                                <option value="">All Categories</option>
+                                <option value="">@App.Resources.Views.AllServices.Index.AllCategories</option>
                                 @foreach (var category in categories)
                                 {
                                     <option value="@category.Id" selected="@(selectedCategoryId == category.Id)">@category.Name</option>
@@ -66,32 +66,32 @@
 
                         <!-- Tag search -->
                         <div class="mb-3">
-                            <label for="tag" class="form-label">Tag</label>
-                            <input type="text" class="form-control form-control-sm" id="tag" name="tag" placeholder="Search by tag..." value="@selectedTag">
+                            <label for="tag" class="form-label">@App.Resources.Views.AllServices.Index.Tag</label>
+                            <input type="text" class="form-control form-control-sm" id="tag" name="tag" placeholder="@App.Resources.Views.AllServices.Index.TagPlaceholder" value="@selectedTag">
                         </div>
                         
                         <!-- Price range -->
                         <div class="mb-3">
-                            <label class="form-label">Price (€)</label>
+                            <label class="form-label">@App.Resources.Views.AllServices.Index.Price</label>
                             <div class="row g-1">
                                 <div class="col-6">
-                                    <input type="number" class="form-control form-control-sm" id="minPrice" name="minPrice" placeholder="Min" min="0" step="0.01" value="@(minPrice.HasValue ? minPrice.Value.ToString("F2") : "")">
+                                    <input type="number" class="form-control form-control-sm" id="minPrice" name="minPrice" placeholder="@App.Resources.Views.AllServices.Index.Min" min="0" step="0.01" value="@(minPrice.HasValue ? minPrice.Value.ToString("F2") : "")">
                                 </div>
                                 <div class="col-6">
-                                    <input type="number" class="form-control form-control-sm" id="maxPrice" name="maxPrice" placeholder="Max" min="0" step="0.01" value="@(maxPrice.HasValue ? maxPrice.Value.ToString("F2") : "")">
+                                    <input type="number" class="form-control form-control-sm" id="maxPrice" name="maxPrice" placeholder="@App.Resources.Views.AllServices.Index.Max" min="0" step="0.01" value="@(maxPrice.HasValue ? maxPrice.Value.ToString("F2") : "")">
                                 </div>
                             </div>
                         </div>
                         
                         <!-- Duration range -->
                         <div class="mb-3">
-                            <label class="form-label">Duration (min)</label>
+                            <label class="form-label">@App.Resources.Views.AllServices.Index.Duration</label>
                             <div class="row g-1">
                                 <div class="col-6">
-                                    <input type="number" class="form-control form-control-sm" id="minDuration" name="minDuration" placeholder="Min" min="0" value="@(minDuration.HasValue ? minDuration.Value.ToString() : "")">
+                                    <input type="number" class="form-control form-control-sm" id="minDuration" name="minDuration" placeholder="@App.Resources.Views.AllServices.Index.Min" min="0" value="@(minDuration.HasValue ? minDuration.Value.ToString() : "")">
                                 </div>
                                 <div class="col-6">
-                                    <input type="number" class="form-control form-control-sm" id="maxDuration" name="maxDuration" placeholder="Max" min="0" value="@(maxDuration.HasValue ? maxDuration.Value.ToString() : "")">
+                                    <input type="number" class="form-control form-control-sm" id="maxDuration" name="maxDuration" placeholder="@App.Resources.Views.AllServices.Index.Max" min="0" value="@(maxDuration.HasValue ? maxDuration.Value.ToString() : "")">
                                 </div>
                             </div>
                         </div>
@@ -99,10 +99,10 @@
                         <!-- Filter buttons -->
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-primary btn-sm">
-                                <i class="bi bi-search"></i> Apply Filters
+                                <i class="bi bi-search"></i> @App.Resources.Views.AllServices.Index.ApplyFilters
                             </button>
                             <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-                                <i class="bi bi-x-circle"></i> Clear Filters
+                                <i class="bi bi-x-circle"></i> @App.Resources.Views.AllServices.Index.ClearFilters
                             </a>
                         </div>
                     </form>
@@ -115,7 +115,7 @@
             @if (!Model.Any())
             {
                 <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> No services found matching your criteria. Try adjusting your filters.
+                    <i class="bi bi-info-circle"></i> @App.Resources.Views.AllServices.Index.NoServicesFound
                 </div>
             }
             else
@@ -138,13 +138,13 @@
                                 }
                                 <div class="card-body">
                                     <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <span class="badge bg-secondary">@(service.Category?.Name ?? "Uncategorized")</span>
+                                        <span class="badge bg-secondary">@(service.Category?.Name ?? App.Resources.Views.AllServices.Index.Uncategorized)</span>
                                         <span class="fw-bold text-primary">@service.Price.ToString("F2") €</span>
                                     </div>
                                     <h6 class="card-title">@service.Title</h6>
                                     <p class="card-text text-muted small text-truncate">@service.Description</p>
                                     <div class="d-flex align-items-center text-muted small mb-2">
-                                        <i class="bi bi-clock me-1"></i> @service.DurationMinutes min
+                                        <i class="bi bi-clock me-1"></i> @service.DurationMinutes @App.Resources.Views.AllServices.Index.MinAbbrev
                                     </div>
                                     @if (service.ServiceTags != null && service.ServiceTags.Any())
                                     {
@@ -168,7 +168,7 @@
                                             <div>
                                                 <small class="fw-medium">
                                                     @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
-                                                        ? "Provider" 
+                                                        ? App.Resources.Views.AllServices.Index.ProviderDefault 
                                                         : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
                                                 </small>
                                             </div>
@@ -177,7 +177,7 @@
                                 </div>
                                 <div class="card-footer bg-transparent border-0">
                                     <a asp-controller="AllServices" asp-action="Details" asp-route-id="@service.Id" class="btn btn-outline-primary btn-sm w-100">
-                                        <i class="bi bi-info-circle"></i> View Details
+                                        <i class="bi bi-info-circle"></i> @App.Resources.Views.AllServices.Index.ViewDetails
                                     </a>
                                 </div>
                             </div>
@@ -202,7 +202,7 @@
                                    asp-route-maxPrice="@maxPrice"
                                    asp-route-minDuration="@minDuration"
                                    asp-route-maxDuration="@maxDuration">
-                                    <i class="bi bi-chevron-left"></i> Previous
+                                    <i class="bi bi-chevron-left"></i> @App.Resources.Views.AllServices.Index.Previous
                                 </a>
                             </li>
 
@@ -295,7 +295,7 @@
                                    asp-route-maxPrice="@maxPrice"
                                    asp-route-minDuration="@minDuration"
                                    asp-route-maxDuration="@maxDuration">
-                                    Next <i class="bi bi-chevron-right"></i>
+                                    @App.Resources.Views.AllServices.Index.Next <i class="bi bi-chevron-right"></i>
                                 </a>
                             </li>
                         </ul>
@@ -303,7 +303,7 @@
                     
                     <!-- Page Info -->
                     <div class="text-center text-muted small">
-                        Showing @(((currentPage - 1) * pageSize) + 1) - @Math.Min(currentPage * pageSize, totalServices) of @totalServices services
+                        Showing @(((currentPage - 1) * pageSize) + 1) - @Math.Min(currentPage * pageSize, totalServices) @App.Resources.Views.AllServices.Index.ShowingServices
                     </div>
                 }
             }

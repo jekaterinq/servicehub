@@ -58,5 +58,185 @@ namespace App.Resources.Views.Booking {
                 resourceCulture = value;
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available Dates.
+        /// </summary>
+        public static string AvailableDates {
+            get {
+                return ResourceManager.GetString("AvailableDates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Available Times for {0}.
+        /// </summary>
+        public static string AvailableTimesFor {
+            get {
+                return ResourceManager.GetString("AvailableTimesFor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Back to Service Details.
+        /// </summary>
+        public static string BackToServiceDetails {
+            get {
+                return ResourceManager.GetString("BackToServiceDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Book: {0}.
+        /// </summary>
+        public static string Book {
+            get {
+                return ResourceManager.GetString("Book", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking Information.
+        /// </summary>
+        public static string BookingInformation {
+            get {
+                return ResourceManager.GetString("BookingInformation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking Summary.
+        /// </summary>
+        public static string BookingSummary {
+            get {
+                return ResourceManager.GetString("BookingSummary", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm Booking.
+        /// </summary>
+        public static string ConfirmBooking {
+            get {
+                return ResourceManager.GetString("ConfirmBooking", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} min.
+        /// </summary>
+        public static string DurationMinutes {
+            get {
+                return ResourceManager.GetString("DurationMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Free cancellation up to 24 hours before the appointment.
+        /// </summary>
+        public static string FreeCancellation {
+            get {
+                return ResourceManager.GetString("FreeCancellation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Instant booking confirmation.
+        /// </summary>
+        public static string InstantConfirmation {
+            get {
+                return ResourceManager.GetString("InstantConfirmation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No available time slots at the moment. Please check back later or contact the service provider directly..
+        /// </summary>
+        public static string NoAvailableSlots {
+            get {
+                return ResourceManager.GetString("NoAvailableSlots", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Book Service.
+        /// </summary>
+        public static string PageTitle {
+            get {
+                return ResourceManager.GetString("PageTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Please select a time slot.
+        /// </summary>
+        public static string PleaseSelectSlot {
+            get {
+                return ResourceManager.GetString("PleaseSelectSlot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Provider information not available.
+        /// </summary>
+        public static string ProviderNotAvailable {
+            get {
+                return ResourceManager.GetString("ProviderNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Secure online payment.
+        /// </summary>
+        public static string SecurePayment {
+            get {
+                return ResourceManager.GetString("SecurePayment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a Time Slot.
+        /// </summary>
+        public static string SelectTimeSlot {
+            get {
+                return ResourceManager.GetString("SelectTimeSlot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service.
+        /// </summary>
+        public static string Service {
+            get {
+                return ResourceManager.GetString("Service", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service Provider.
+        /// </summary>
+        public static string ServiceProvider {
+            get {
+                return ResourceManager.GetString("ServiceProvider", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total Price.
+        /// </summary>
+        public static string TotalPrice {
+            get {
+                return ResourceManager.GetString("TotalPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Uncategorized.
+        /// </summary>
+        public static string Uncategorized {
+            get {
+                return ResourceManager.GetString("Uncategorized", resourceCulture);
+            }
+        }
     }
 }

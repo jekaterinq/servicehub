@@ -62,7 +62,7 @@ public class ReportsController : Controller
         if (alreadyReported)
         {
             TempData["Error"] = "You have already reported this booking.";
-            return RedirectToAction("MyBookings", "Booking");
+            return RedirectToAction("Index", "Reports");
         }
 
         // Get available reasons
@@ -97,7 +97,7 @@ public class ReportsController : Controller
         if (alreadyReported)
         {
             TempData["Error"] = "You have already reported this booking.";
-            return RedirectToAction("MyBookings", "Booking");
+            return RedirectToAction("Index", "Reports");
         }
 
         if (string.IsNullOrWhiteSpace(Title))
@@ -177,7 +177,7 @@ public class ReportsController : Controller
         if (alreadyReported)
         {
             TempData["Error"] = "You have already reported this service.";
-            return RedirectToAction("Index", "AllServices");
+            return RedirectToAction("Index", "Reports");
         }
 
         // Get available reasons
@@ -212,7 +212,7 @@ public class ReportsController : Controller
         if (alreadyReported)
         {
             TempData["Error"] = "You have already reported this service.";
-            return RedirectToAction("Index", "AllServices");
+            return RedirectToAction("Index", "Reports");
         }
 
         if (string.IsNullOrWhiteSpace(Title))

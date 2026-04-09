@@ -1,9 +1,9 @@
 @model List<App.Domain.ReportReason>
 
 <div class="form-group mb-3">
-    <label for="ReportReasonId">Report Reason (optional)</label>
+    <label for="ReportReasonId">@App.Resources.Views.Reports._ReportFormFields.ReportReasonLabel</label>
     <select name="ReportReasonId" class="form-control" id="reportReasonSelect" onchange="updateDescription()">
-        <option value="">-- Select a reason --</option>
+        <option value="">@App.Resources.Views.Reports._ReportFormFields.SelectReason</option>
         @if (Model != null)
         {
             foreach (var reason in Model)
@@ -23,7 +23,7 @@
         var description = selectedOption.getAttribute('data-description');
         
         if (description && description !== '') {
-            descriptionDiv.innerHTML = '<strong>Description:</strong> ' + description;
+            descriptionDiv.innerHTML = '<strong>@App.Resources.Views.Reports._ReportFormFields.DescriptionLabel</strong> ' + description;
             descriptionDiv.style.display = 'block';
         } else {
             descriptionDiv.style.display = 'none';
@@ -32,28 +32,28 @@
 </script>
 
 <div class="form-group mb-3">
-    <label for="Title">Title *</label>
-    <input type="text" name="Title" class="form-control" required placeholder="Brief summary of the issue" />
+    <label for="Title">@App.Resources.Views.Reports._ReportFormFields.TitleLabel</label>
+    <input type="text" name="Title" class="form-control" required placeholder="@App.Resources.Views.Reports._ReportFormFields.TitlePlaceholder" />
     @Html.ValidationMessage("Title", new { @class = "text-danger" })
 </div>
 
 <div class="form-group mb-3">
-    <label for="Description">Description *</label>
-    <textarea name="Description" class="form-control" rows="5" required placeholder="Please describe the issue in detail..."></textarea>
+    <label for="Description">@App.Resources.Views.Reports._ReportFormFields.DescriptionLabel2</label>
+    <textarea name="Description" class="form-control" rows="5" required placeholder="@App.Resources.Views.Reports._ReportFormFields.DescriptionPlaceholder"></textarea>
     @Html.ValidationMessage("Description", new { @class = "text-danger" })
 </div>
 
 <div class="form-group">
-    <button type="submit" class="btn btn-primary">Submit Report</button>
+    <button type="submit" class="btn btn-primary">@App.Resources.Views.Reports._ReportFormFields.SubmitButton</button>
     @{
         var returnUrl = Context.Request.Query["returnUrl"].ToString();
     }
     @if (!string.IsNullOrEmpty(returnUrl))
     {
-        <a href="@returnUrl" class="btn btn-secondary">Cancel</a>
+        <a href="@returnUrl" class="btn btn-secondary">@App.Resources.Views.Reports._ReportFormFields.CancelButton</a>
     }
     else
     {
-        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">Cancel</a>
+        <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-secondary">@App.Resources.Views.Reports._ReportFormFields.CancelButton</a>
     }
 </div>

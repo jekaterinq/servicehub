@@ -1,6 +1,6 @@
 @using App.Domain.Enums
 @{
-    ViewData["Title"] = "My Schedule";
+    ViewData["Title"] = App.Resources.Views.MyOffice.Schedule.PageTitle;
     var upcomingBookings = (List<App.Domain.Booking>?)ViewData["UpcomingBookings"] ?? new List<App.Domain.Booking>();
     var pastBookings = (List<App.Domain.Booking>?)ViewData["PastBookings"] ?? new List<App.Domain.Booking>();
     var upcomingSlots = (List<App.Domain.AvailabilitySlot>?)ViewData["UpcomingSlots"] ?? new List<App.Domain.AvailabilitySlot>();
@@ -16,23 +16,23 @@
             <div class="card-body">
                 <form asp-action="Schedule" method="get" class="row g-3 align-items-end">
                     <div class="col-md-4">
-                        <label for="startDate" class="form-label">From Date</label>
+                        <label for="startDate" class="form-label">@App.Resources.Views.MyOffice.Schedule.FromDate</label>
                         <input type="date" id="startDate" name="startDate" class="form-control" 
                                value="@ViewData["StartDate"]" />
                     </div>
                     <div class="col-md-4">
-                        <label for="endDate" class="form-label">To Date</label>
+                        <label for="endDate" class="form-label">@App.Resources.Views.MyOffice.Schedule.ToDate</label>
                         <input type="date" id="endDate" name="endDate" class="form-control" 
                                value="@ViewData["EndDate"]" />
                     </div>
                     <div class="col-md-4">
                         <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-filter"></i> Filter
+                            <i class="bi bi-filter"></i> @App.Resources.Views.MyOffice.Schedule.Filter
                         </button>
                         @if (ViewData["StartDate"] != null || ViewData["EndDate"] != null)
                         {
                             <a asp-action="Schedule" class="btn btn-outline-secondary w-100 mt-2">
-                                <i class="bi bi-x-circle"></i> Clear
+                                <i class="bi bi-x-circle"></i> @App.Resources.Views.MyOffice.Schedule.Clear
                             </a>
                         }
                     </div>
@@ -59,7 +59,7 @@
         <ul class="nav nav-tabs" id="scheduleTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
-                    <i class="bi bi-calendar-check"></i> Upcoming Bookings
+                    <i class="bi bi-calendar-check"></i> @App.Resources.Views.MyOffice.Schedule.UpcomingBookings
                     @if (upcomingBookings.Any())
                     {
                         <span class="badge bg-primary">@upcomingBookings.Count</span>
@@ -68,7 +68,7 @@
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="timeslots-tab" data-bs-toggle="tab" data-bs-target="#timeslots" type="button" role="tab">
-                    <i class="bi bi-clock"></i> Time Slots
+                    <i class="bi bi-clock"></i> @App.Resources.Views.MyOffice.Schedule.TimeSlots
                     @if (upcomingSlots.Any())
                     {
                         <span class="badge bg-primary">@upcomingSlots.Count</span>
@@ -77,7 +77,7 @@
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
-                    <i class="bi bi-history"></i> Past Bookings
+                    <i class="bi bi-history"></i> @App.Resources.Views.MyOffice.Schedule.PastBookings
                 </button>
             </li>
         </ul>
@@ -88,7 +88,7 @@
                 @if (!upcomingSlots.Any())
                 {
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> You have no upcoming time slots.
+                        <i class="bi bi-info-circle"></i> @App.Resources.Views.MyOffice.Schedule.NoUpcomingTimeSlots
                     </div>
                 }
                 else
@@ -97,9 +97,9 @@
                         <table class="table table-hover">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Date & Time</th>
-                                    <th>Service</th>
-                                    <th>Is Booked</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnDateTime</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnService</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnIsBooked</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -112,7 +112,7 @@
                                         </td>
                                         <td>
                                             <strong>@slot.Service?.Title</strong><br />
-                                            <small class="text-muted">@slot.Service?.DurationMinutes min</small>
+                                            <small class="text-muted">@slot.Service?.DurationMinutes @App.Resources.Views.MyOffice.Schedule.Minutes</small>
                                         </td>
                                         <td>
                                             @if (slot.Bookings != null && slot.Bookings.Any())
@@ -121,13 +121,13 @@
                                                 @if (booking != null)
                                                 {
                                                     <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="btn btn-sm btn-primary">
-                                                        <i class="bi bi-eye"></i> Show Booking Details
+                                                        <i class="bi bi-eye"></i> @App.Resources.Views.MyOffice.Schedule.ShowBookingDetails
                                                     </a>
                                                 }
                                             }
                                             else
                                             {
-                                                <span class="badge bg-secondary">Not Booked</span>
+                                                <span class="badge bg-secondary">@App.Resources.Views.MyOffice.Schedule.NotBooked</span>
                                             }
                                         </td>
                                     </tr>
@@ -143,7 +143,7 @@
                 @if (!upcomingBookings.Any())
                 {
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> You have no upcoming bookings.
+                        <i class="bi bi-info-circle"></i> @App.Resources.Views.MyOffice.Schedule.NoUpcomingBookings
                     </div>
                 }
                 else
@@ -152,12 +152,12 @@
                         <table class="table table-hover">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Date & Time</th>
-                                    <th>Service</th>
-                                    <th>Client</th>
-                                    <th>Price</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnDateTime</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnService</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnClient</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnPrice</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnStatus</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnActions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -191,12 +191,12 @@
                                         <td>
                                             <div class="dropdown" style="position: absolute; z-index: 9999;">
                                                 <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                                    Actions
+                                                    @App.Resources.Views.MyOffice.Schedule.ColumnActions
                                                 </button>
                                                 <ul class="dropdown-menu" style="position: absolute; z-index: 1000; overflow: visible; max-height: none;">
                                                     <li>
                                                         <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="dropdown-item">
-                                                            <i class="bi bi-eye"></i> Details
+                                                            <i class="bi bi-eye"></i> @App.Resources.Views.MyOffice.Schedule.Details
                                                         </a>
                                                     </li>
                                                     @if ((int)booking.Status == 0) // Pending
@@ -206,7 +206,7 @@
                                                                 @Html.AntiForgeryToken()
                                                                 <input type="hidden" name="id" value="@booking.Id" />
                                                                 <button type="submit" class="dropdown-item">
-                                                                    <i class="bi bi-check-circle text-success"></i> Confirm
+                                                                    <i class="bi bi-check-circle text-success"></i> @App.Resources.Views.MyOffice.Schedule.Confirm
                                                                 </button>
                                                             </form>
                                                         </li>
@@ -218,7 +218,7 @@
                                                                 @Html.AntiForgeryToken()
                                                                 <input type="hidden" name="id" value="@booking.Id" />
                                                                 <button type="submit" class="dropdown-item">
-                                                                    <i class="bi bi-x-circle text-danger"></i> Cancel
+                                                                    <i class="bi bi-x-circle text-danger"></i> @App.Resources.Views.MyOffice.Schedule.Cancel
                                                                 </button>
                                                             </form>
                                                         </li>
@@ -230,7 +230,7 @@
                                                                 @Html.AntiForgeryToken()
                                                                 <input type="hidden" name="id" value="@booking.Id" />
                                                                 <button type="submit" class="dropdown-item">
-                                                                    <i class="bi bi-check-all text-success"></i> Mark Completed
+                                                                    <i class="bi bi-check-all text-success"></i> @App.Resources.Views.MyOffice.Schedule.MarkCompleted
                                                                 </button>
                                                             </form>
                                                         </li>
@@ -251,7 +251,7 @@
                 @if (!pastBookings.Any())
                 {
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> You have no past bookings.
+                        <i class="bi bi-info-circle"></i> @App.Resources.Views.MyOffice.Schedule.NoPastBookings
                     </div>
                 }
                 else
@@ -260,17 +260,18 @@
                         <table class="table table-hover">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Date & Time</th>
-                                    <th>Service</th>
-                                    <th>Client</th>
-                                    <th>Price</th>
-                                    <th>Status</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnDateTime</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnService</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnClient</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnPrice</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnStatus</th>
+                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnActions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach (var booking in pastBookings)
                                 {
-                                    <tr class="@(booking.Status == BookingStatus.Completed || booking.Status == BookingStatus.CancelledByClient || booking.Status == BookingStatus.CancelledByProvider ? "table-danger" : "")">
+                                    <tr>
                                         <td>
                                             <strong>@booking.ScheduledAt.ToString("ddd, MMM d, yyyy")</strong><br />
                                             <small class="text-muted">@booking.ScheduledAt.ToString("HH:mm")</small>
@@ -297,12 +298,12 @@
                                         </td>
                                         <td>
                                             <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-eye"></i> Details
+                                                <i class="bi bi-eye"></i> @App.Resources.Views.MyOffice.Schedule.Details
                                             </a>
                                             @if (booking.Status == App.Domain.Enums.BookingStatus.Completed)
                                             {
                                                 <a asp-controller="Reports" asp-action="Create" asp-route-bookingId="@booking.Id" asp-route-returnUrl="/MyOffice/Schedule" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-flag"></i> Report
+                                                    <i class="bi bi-flag"></i> @App.Resources.Views.MyOffice.Schedule.Report
                                                 </a>
                                             }
                                         </td>

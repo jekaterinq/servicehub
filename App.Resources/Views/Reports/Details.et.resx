@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="PageTitle" xml:space="preserve">
+        <value>Raporti detailid</value>
+    </data>
+    <data name="ReportInformation" xml:space="preserve">
+        <value>Raporti info</value>
+    </data>
+    <data name="TitleLabel" xml:space="preserve">
+        <value>Pealkiri</value>
+    </data>
+    <data name="CategoryLabel" xml:space="preserve">
+        <value>Kategooria</value>
+    </data>
+    <data name="StatusLabel" xml:space="preserve">
+        <value>Olek</value>
+    </data>
+    <data name="CreatedAtLabel" xml:space="preserve">
+        <value>Loomise aeg</value>
+    </data>
+    <data name="DescriptionLabel" xml:space="preserve">
+        <value>Kirjeldus</value>
+    </data>
+    <data name="AdminResponseLabel" xml:space="preserve">
+        <value>Admin vastus</value>
+    </data>
+    <data name="BackToMyReports" xml:space="preserve">
+        <value>Tagasi minu raportite juurde</value>
+    </data>
+    <data name="General" xml:space="preserve">
+        <value>Üldine</value>
+    </data>
+</root>

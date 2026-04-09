@@ -1,0 +1,115 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>All Services</value>
+  </data>
+  <data name="PageSubtitle" xml:space="preserve">
+    <value>Browse and filter services</value>
+  </data>
+  <data name="ServicesFound" xml:space="preserve">
+    <value>services found</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Title or description...</value>
+  </data>
+  <data name="Provider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="ProviderPlaceholder" xml:space="preserve">
+    <value>Provider name...</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>All Categories</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Tag</value>
+  </data>
+  <data name="TagPlaceholder" xml:space="preserve">
+    <value>Search by tag...</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Price (€)</value>
+  </data>
+  <data name="Min" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="Max" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Duration (min)</value>
+  </data>
+  <data name="ApplyFilters" xml:space="preserve">
+    <value>Apply Filters</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Clear Filters</value>
+  </data>
+  <data name="NoServicesFound" xml:space="preserve">
+    <value>No services found matching your criteria. Try adjusting your filters.</value>
+  </data>
+  <data name="Uncategorized" xml:space="preserve">
+    <value>Uncategorized</value>
+  </data>
+  <data name="MinAbbrev" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="ProviderDefault" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>View Details</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="ShowingServices" xml:space="preserve">
+    <value>Showing {0} - {1} of {2} services</value>
+  </data>
+  <data name="ValidationMinPrice" xml:space="preserve">
+    <value>Minimum price must be greater than or equal to 0</value>
+  </data>
+  <data name="ValidationMaxPrice" xml:space="preserve">
+    <value>Maximum price must be greater than or equal to 0</value>
+  </data>
+  <data name="ValidationMinDuration" xml:space="preserve">
+    <value>Minimum duration must be greater than or equal to 0</value>
+  </data>
+  <data name="ValidationMaxDuration" xml:space="preserve">
+    <value>Maximum duration must be greater than or equal to 0</value>
+  </data>
+  <data name="ValidationInvalidPriceRange" xml:space="preserve">
+    <value>Maximum price must be greater than or equal to minimum price</value>
+  </data>
+  <data name="ValidationInvalidDurationRange" xml:space="preserve">
+    <value>Maximum duration must be greater than or equal to minimum duration</value>
+  </data>
+</root>

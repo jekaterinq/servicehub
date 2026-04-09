@@ -1,13 +1,14 @@
+
 @model App.Domain.Booking
 
 @{
-    ViewData["Title"] = "Booking Details";
+    ViewData["Title"] = App.Resources.Views.Booking.Details.PageTitle;
 }
 
 <div class="container py-4">
     <div class="mb-3">
         <a asp-action="MyBookings" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to My Bookings
+            <i class="bi bi-arrow-left"></i> @App.Resources.Views.Booking.Details.BackToMyBookings
         </a>
     </div>
 
@@ -15,7 +16,7 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h4 class="mb-0">Booking Details</h4>
+                    <h4 class="mb-0">@App.Resources.Views.Booking.Details.BookingDetails</h4>
                     <span class="badge fs-6 
                         @(Model.Status == App.Domain.Enums.BookingStatus.ConfirmedByProvider ? "bg-success" :
                           Model.Status == App.Domain.Enums.BookingStatus.Pending ? "bg-warning text-dark" :
@@ -29,14 +30,14 @@
                 <div class="card-body">
                     <div class="row mb-4">
                         <div class="col-md-6">
-                            <h5 class="text-muted mb-2">Service</h5>
+                            <h5 class="text-muted mb-2">@App.Resources.Views.Booking.Details.Service</h5>
                             <h4>@Model.Service?.Title</h4>
                             <p class="text-muted mb-0">
-                                <i class="bi bi-tag"></i> @(Model.Service?.Category?.Name ?? "Uncategorized")
+                                <i class="bi bi-tag"></i> @(Model.Service?.Category?.Name ?? @App.Resources.Views.Booking.Details.Uncategorized)
                             </p>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <h5 class="text-muted mb-2">Total Price</h5>
+                            <h5 class="text-muted mb-2">@App.Resources.Views.Booking.Details.TotalPrice</h5>
                             <h3 class="text-primary mb-0">@Model.TotalPrice.ToString("F2") €</h3>
                         </div>
                     </div>
@@ -46,7 +47,7 @@
                     @if (!string.IsNullOrEmpty(Model.Note))
                     {
                         <div class="mb-4">
-                            <h6 class="text-muted mb-2">Client Note</h6>
+                            <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ClientNote</h6>
                             <p class="mb-0 bg-light p-3 rounded">@Model.Note</p>
                         </div>
                     }
@@ -54,14 +55,14 @@
                     @if (!string.IsNullOrEmpty(Model.AvailabilitySlot?.Notes))
                     {
                         <div class="mb-4">
-                            <h6 class="text-muted mb-2">Provider Note</h6>
+                            <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ProviderNote</h6>
                             <p class="mb-0 bg-info bg-opacity-10 p-3 rounded">@Model.AvailabilitySlot.Notes</p>
                         </div>
                     }
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <h6 class="text-muted mb-2">Date & Time</h6>
+                            <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.DateAndTime</h6>
                             <p class="mb-0">
                                 <i class="bi bi-calendar-event"></i> 
                                 <strong>@Model.ScheduledAt.ToString("dddd, MMMM d, yyyy")</strong>
@@ -71,11 +72,11 @@
                                 @Model.ScheduledAt.ToString("HH:mm") - 
                                 @Model.ScheduledAt.AddMinutes(Model.Service?.DurationMinutes ?? 60).ToString("HH:mm")
                             </p>
-                            <small class="text-muted">Duration: @Model.Service?.DurationMinutes minutes</small>
+                            <small class="text-muted">@string.Format(App.Resources.Views.Booking.Details.Duration, Model.Service?.DurationMinutes)</small>
                         </div>
                         
                         <div class="col-md-6 mb-3">
-                            <h6 class="text-muted mb-2">Service Provider</h6>
+                            <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ServiceProvider</h6>
                             @if (Model.Provider?.Profile != null)
                             {
                                 <div class="d-flex align-items-center">
@@ -85,7 +86,7 @@
                                     <div>
                                         <strong>
                                             @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) && string.IsNullOrEmpty(Model.Provider.Profile.LastName) 
-                                                ? "Service Provider" 
+                                                ? App.Resources.Views.Booking.Details.ServiceProvider 
                                                 : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
                                         </strong>
                                         @if (!string.IsNullOrEmpty(Model.Provider.Profile.Description))
@@ -97,7 +98,7 @@
                             }
                             else
                             {
-                                <p class="mb-0">Provider information not available</p>
+                                <p class="mb-0">@App.Resources.Views.Booking.Details.ProviderInformationNotAvailable</p>
                             }
                         </div>
                     </div>
@@ -109,13 +110,13 @@
                         <hr />
                         <div class="d-flex gap-2">
                             <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.ServiceId" class="btn btn-outline-primary">
-                                <i class="bi bi-info-circle"></i> View Service
+                                <i class="bi bi-info-circle"></i> @App.Resources.Views.Booking.Details.ViewService
                             </a>
                             <form asp-action="ClientCancel" asp-route-id="@Model.Id" method="post" class="d-inline">
                                 @Html.AntiForgeryToken()
                                 <button type="submit" class="btn btn-outline-danger"
-                                    onclick="return confirm('Are you sure you want to cancel this booking?')">
-                                    <i class="bi bi-x-circle"></i> Cancel Booking
+                                    onclick="return confirm('@App.Resources.Views.Booking.Details.CancelBookingConfirm')">
+                                    <i class="bi bi-x-circle"></i> @App.Resources.Views.Booking.Details.CancelBooking
                                 </button>
                             </form>
                         </div>
@@ -126,7 +127,7 @@
                         <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="d-inline">
                             @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-success">
-                                <i class="bi bi-credit-card"></i> Pay for Booking (@Model.TotalPrice.ToString("F2") €)
+                                <i class="bi bi-credit-card"></i> @string.Format(App.Resources.Views.Booking.Details.PayForBooking, Model.TotalPrice.ToString("F2"))
                             </button>
                         </form>
                     }
@@ -138,47 +139,47 @@
             <!-- Booking Timeline Card -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Booking Timeline</h5>
+                    <h5 class="mb-0">@App.Resources.Views.Booking.Details.BookingTimeline</h5>
                 </div>
                 <div class="card-body">
                     <ul class="timeline mb-0">
                         <li class="timeline-item mb-3">
-                            <span class="badge bg-primary">Created</span>
+                            <span class="badge bg-primary">@App.Resources.Views.Booking.Details.Created</span>
                             <small class="d-block text-muted">@Model.ScheduledAt.ToString("MMM d, yyyy HH:mm")</small>
                         </li>
                         @if (Model.Status == App.Domain.Enums.BookingStatus.ConfirmedByProvider)
                         {
                             <li class="timeline-item mb-3">
-                                <span class="badge bg-success">Confirmed</span>
-                                <small class="d-block text-muted">By provider</small>
+                                <span class="badge bg-success">@App.Resources.Views.Booking.Details.Confirmed</span>
+                                <small class="d-block text-muted">@App.Resources.Views.Booking.Details.ByProvider</small>
                             </li>
                         }
                         @if (Model.Status == App.Domain.Enums.BookingStatus.Paid)
                         {
                             <li class="timeline-item mb-3">
-                                <span class="badge bg-primary">Paid</span>
+                                <span class="badge bg-primary">@App.Resources.Views.Booking.Details.Paid</span>
                                 <small class="d-block text-muted">@Model.PaidAt?.ToString("MMM d, yyyy HH:mm")</small>
                             </li>
                         }
                         @if (Model.Status == App.Domain.Enums.BookingStatus.Completed)
                         {
                             <li class="timeline-item mb-3">
-                                <span class="badge bg-info">Completed</span>
+                                <span class="badge bg-info">@App.Resources.Views.Booking.Details.Completed</span>
                                 <small class="d-block text-muted">@Model.CompletedAt?.ToString("MMM d, yyyy HH:mm")</small>
                             </li>
                         }
                         @if (Model.Status == App.Domain.Enums.BookingStatus.CancelledByClient)
                         {
                             <li class="timeline-item">
-                                <span class="badge bg-danger">Cancelled</span>
-                                <small class="d-block text-muted">By client - @Model.CancelledAt?.ToString("MMM d, yyyy HH:mm")</small>
+                                <span class="badge bg-danger">@App.Resources.Views.Booking.Details.Cancelled</span>
+                                <small class="d-block text-muted">@App.Resources.Views.Booking.Details.ByClient - @Model.CancelledAt?.ToString("MMM d, yyyy HH:mm")</small>
                             </li>
                         }
                         @if (Model.Status == App.Domain.Enums.BookingStatus.CancelledByProvider)
                         {
                             <li class="timeline-item">
-                                <span class="badge bg-danger">Cancelled</span>
-                                <small class="d-block text-muted">By provider - @Model.CancelledAt?.ToString("MMM d, yyyy HH:mm")</small>
+                                <span class="badge bg-danger">@App.Resources.Views.Booking.Details.Cancelled</span>
+                                <small class="d-block text-muted">@App.Resources.Views.Booking.Details.ByProvider - @Model.CancelledAt?.ToString("MMM d, yyyy HH:mm")</small>
                             </li>
                         }
                     </ul>
@@ -188,15 +189,15 @@
             <!-- Help Card -->
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Need Help?</h5>
+                    <h5 class="mb-0">@App.Resources.Views.Booking.Details.NeedHelp</h5>
                 </div>
                 <div class="card-body">
-                    <p class="small text-muted mb-2">If you have any questions about your booking, please contact the service provider directly.</p>
+                    <p class="small text-muted mb-2">@App.Resources.Views.Booking.Details.NeedHelpDescription</p>
                     @if (Model.Provider?.Profile != null)
                     {
                         <div class="d-grid gap-2">
                             <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.ServiceId" class="btn btn-outline-secondary btn-sm">
-                                <i class="bi bi-chat"></i> View Service Details
+                                <i class="bi bi-chat"></i> @App.Resources.Views.Booking.Details.ViewServiceDetails
                             </a>
                         </div>
                     }
@@ -210,7 +211,7 @@
             <div class="col-12 mt-4">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0">Service Reviews</h5>
+                        <h5 class="mb-0">@App.Resources.Views.Booking.Details.ServiceReviews</h5>
                     </div>
                     <div class="card-body">
                         @{ 
@@ -223,10 +224,10 @@
                                 {
                                     <i class="bi @(i <= (int)Math.Round(avgRating) ? "bi-star-fill" : "bi-star") text-warning"></i>
                                 }
-                                <span class="text-muted">(@Model.Service.Reviews.Count review@(Model.Service.Reviews.Count == 1 ? "" : "s"))</span>
+                                <span class="text-muted">@string.Format(App.Resources.Views.Booking.Details.ReviewCount, Model.Service.Reviews.Count)</span>
                             </div>
                             <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@Model.ServiceId" class="btn btn-outline-primary btn-sm">
-                                View All Reviews <i class="bi bi-arrow-right"></i>
+                                @App.Resources.Views.Booking.Details.ViewAllReviews <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>
                         
@@ -266,13 +267,13 @@
             <div class="col-12 mt-4">
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white">
-                        <h5 class="mb-0">Service Reviews</h5>
+                        <h5 class="mb-0">@App.Resources.Views.Booking.Details.ServiceReviews</h5>
                     </div>
                     <div class="card-body text-center py-4">
                         <i class="bi bi-chat-left-text display-6 text-muted mb-2"></i>
-                        <p class="text-muted mb-0">No reviews yet for this service.</p>
+                        <p class="text-muted mb-0">@App.Resources.Views.Booking.Details.NoReviews</p>
                         <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@Model.ServiceId" class="btn btn-outline-primary btn-sm mt-2">
-                            View All Reviews <i class="bi bi-arrow-right"></i>
+                            @App.Resources.Views.Booking.Details.ViewAllReviews <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
                 </div>

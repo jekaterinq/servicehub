@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Доступность</value>
+  </data>
+  <data name="BackToMyOffice" xml:space="preserve">
+    <value>Вернуться в Мой офис</value>
+  </data>
+  <data name="AddAvailabilitySlot" xml:space="preserve">
+    <value>Добавить время доступности</value>
+  </data>
+  <data name="NeedServiceFirst" xml:space="preserve">
+    <value>Сначала нужно создать услугу, прежде чем добавлять время доступности.</value>
+  </data>
+  <data name="CreateService" xml:space="preserve">
+    <value>Создать услугу</value>
+  </data>
+  <data name="Service" xml:space="preserve">
+    <value>Услуга</value>
+  </data>
+  <data name="SelectService" xml:space="preserve">
+    <value>Выберите услугу...</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>мин</value>
+  </data>
+  <data name="TimeSlotsAutoCreated" xml:space="preserve">
+    <value>Временные слоты будут созданы автоматически на основе продолжительности услуги.</value>
+  </data>
+  <data name="StartTime" xml:space="preserve">
+    <value>Время начала</value>
+  </data>
+  <data name="EndTimeAutoCalculated" xml:space="preserve">
+    <value>Время окончания будет рассчитано автоматически на основе продолжительности услуги.</value>
+  </data>
+  <data name="NotesOptional" xml:space="preserve">
+    <value>Заметки (необязательно)</value>
+  </data>
+  <data name="NotesPlaceholder" xml:space="preserve">
+    <value>например, Работаю из домашнего офиса</value>
+  </data>
+  <data name="AddSlot" xml:space="preserve">
+    <value>Добавить слот</value>
+  </data>
+  <data name="CurrentAvailability" xml:space="preserve">
+    <value>Текущая доступность (следующие 30 дней)</value>
+  </data>
+  <data name="NoAvailabilitySlots" xml:space="preserve">
+    <value>Нет доступных слотов на следующие 30 дней.</value>
+  </data>
+  <data name="Available" xml:space="preserve">
+    <value>Доступно</value>
+  </data>
+  <data name="DeleteSlotConfirm" xml:space="preserve">
+    <value>Удалить этот временной слот?</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+</root>

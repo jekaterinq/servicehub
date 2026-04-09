@@ -92,6 +92,8 @@ public class ServiceService
             .Include(s => s.Provider)
             .ThenInclude(p => p!.Profile)
             .Include(s => s.Reviews)
+            .ThenInclude(r => r.Client)
+            .ThenInclude(c => c!.Profile)
             .Include(s => s.ServiceTags)
             .ThenInclude(st => st.Tag)
             .AsQueryable()

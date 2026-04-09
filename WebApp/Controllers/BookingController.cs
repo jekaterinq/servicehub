@@ -134,7 +134,7 @@ public class BookingController : Controller
             service.Price,
             note);
 
-        TempData["SuccessMessage"] = "Booking created successfully! The provider will confirm your appointment.";
+        TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCreatedSuccess;
         return RedirectToAction(nameof(MyBookings));
     }
 
@@ -215,11 +215,11 @@ public class BookingController : Controller
         
         if (success)
         {
-            TempData["SuccessMessage"] = "Booking cancelled successfully.";
+            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelledSuccess;
         }
         else
         {
-            TempData["ErrorMessage"] = "Booking not found or cannot be cancelled.";
+            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelError;
         }
 
         return RedirectToAction(nameof(MyBookings));
@@ -240,11 +240,11 @@ public class BookingController : Controller
 
         if (success)
         {
-            TempData["SuccessMessage"] = "Payment successful! Your booking is confirmed.";
+            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.PaymentSuccess;
         }
         else
         {
-            TempData["ErrorMessage"] = "Payment failed. The booking may not be confirmed yet.";
+            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.PaymentError;
         }
 
         return RedirectToAction(nameof(MyBookings));
@@ -266,11 +266,11 @@ public class BookingController : Controller
 
         if (success)
         {
-            TempData["SuccessMessage"] = "Booking cancelled successfully.";
+            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelledSuccess;
         }
         else
         {
-            TempData["ErrorMessage"] = "Booking not found or cannot be cancelled.";
+            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelError;
         }
 
         return RedirectToAction("Schedule", "MyOffice");
@@ -292,11 +292,11 @@ public class BookingController : Controller
 
         if (success)
         {
-            TempData["SuccessMessage"] = "Booking confirmed successfully.";
+            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingConfirmedSuccess;
         }
         else
         {
-            TempData["ErrorMessage"] = "Booking not found or cannot be confirmed.";
+            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingConfirmError;
         }
 
         return RedirectToAction("Schedule", "MyOffice");
@@ -318,11 +318,11 @@ public class BookingController : Controller
 
         if (success)
         {
-            TempData["SuccessMessage"] = "Booking marked as completed.";
+            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCompletedSuccess;
         }
         else
         {
-            TempData["ErrorMessage"] = "Booking not found or cannot be completed.";
+            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingCompletedError;
         }
 
         return RedirectToAction("Schedule", "MyOffice");

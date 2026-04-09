@@ -1,13 +1,13 @@
 @model App.Domain.Service
 
 @{
-    ViewData["Title"] = "Service Details";
+    ViewData["Title"] = App.Resources.Views.AllServices.Details.PageTitle;
 }
 
 <div class="container py-4">
     <div class="mb-3">
         <a asp-controller="AllServices" asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Services
+            <i class="bi bi-arrow-left"></i> @App.Resources.Views.AllServices.Details.BackToServices
         </a>
     </div>
 
@@ -26,14 +26,14 @@
                 }
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start mb-3">
-                        <span class="badge bg-secondary fs-6">@(Model.Category?.Name ?? "Uncategorized")</span>
+                        <span class="badge bg-secondary fs-6">@(Model.Category?.Name ?? App.Resources.Views.AllServices.Details.Uncategorized)</span>
                         @if (Model.IsActive)
                         {
-                            <span class="badge bg-success">Active</span>
+                            <span class="badge bg-success">@App.Resources.Views.AllServices.Details.Active</span>
                         }
                         else
                         {
-                            <span class="badge bg-secondary">Inactive</span>
+                            <span class="badge bg-secondary">@App.Resources.Views.AllServices.Details.Inactive</span>
                         }
                     </div>
                     
@@ -46,17 +46,17 @@
                         </div>
                         <div>
                             <i class="bi bi-clock text-primary"></i>
-                            <span class="fs-5">@Model.DurationMinutes min</span>
+                            <span class="fs-5">@string.Format(App.Resources.Views.AllServices.Details.DurationMinutes, Model.DurationMinutes)</span>
                         </div>
                     </div>
                     
-                    <h5>Description</h5>
+                    <h5>@App.Resources.Views.AllServices.Details.Description</h5>
                     <p class="card-text">@Model.Description</p>
                     
                     @if (Model.ServiceTags != null && Model.ServiceTags.Any())
                     {
                         <div class="mt-4">
-                            <h5>Tags</h5>
+                            <h5>@App.Resources.Views.AllServices.Details.Tags</h5>
                             <div>
                                 @foreach (var st in Model.ServiceTags.Where(st => st.Tag != null))
                                 {
@@ -71,7 +71,7 @@
             <!-- Reviews Section -->
             <div class="card border-0 shadow-sm mt-4">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Service Reviews</h5>
+                    <h5 class="mb-0">@App.Resources.Views.AllServices.Details.ServiceReviews</h5>
                 </div>
                 <div class="card-body">
                     @if (Model.Reviews != null && Model.Reviews.Any())
@@ -84,10 +84,10 @@
                                 {
                                     <i class="bi @(i <= (int)Math.Round(avgRating) ? "bi-star-fill" : "bi-star") text-warning"></i>
                                 }
-                                <span class="text-muted">(@Model.Reviews.Count review@(Model.Reviews.Count == 1 ? "" : "s"))</span>
+                                <span class="text-muted">@string.Format(App.Resources.Views.AllServices.Details.ReviewCount, Model.Reviews.Count, Model.Reviews.Count == 1 ? "" : "s")</span>
                             </div>
                             <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@Model.Id" class="btn btn-outline-primary btn-sm">
-                                View All Reviews <i class="bi bi-arrow-right"></i>
+                                @App.Resources.Views.AllServices.Details.ViewAllReviews <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>
                         
@@ -124,9 +124,9 @@
                     {
                         <div class="text-center py-3">
                             <i class="bi bi-chat-left-text display-6 text-muted mb-2"></i>
-                            <p class="text-muted mb-2">No reviews yet</p>
+                            <p class="text-muted mb-2">@App.Resources.Views.AllServices.Details.NoReviewsYet</p>
                             <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@Model.Id" class="btn btn-outline-primary btn-sm">
-                                Be the first to review <i class="bi bi-arrow-right"></i>
+                                @App.Resources.Views.AllServices.Details.BeTheFirstToReview <i class="bi bi-arrow-right"></i>
                             </a>
                         </div>
                     }
@@ -138,7 +138,7 @@
             <!-- Provider Card -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Service Provider</h5>
+                    <h5 class="mb-0">@App.Resources.Views.AllServices.Details.ServiceProvider</h5>
                 </div>
                 <div class="card-body">
                     @if (Model.Provider?.Profile != null)
@@ -150,7 +150,7 @@
                             <div>
                                 <h6 class="mb-0">
                                     @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) && string.IsNullOrEmpty(Model.Provider.Profile.LastName) 
-                                        ? "Service Provider" 
+                                        ? App.Resources.Views.AllServices.Details.ServiceProvider 
                                         : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
                                 </h6>
                                 <small class="text-muted">@Model.Provider.UserName</small>
@@ -159,7 +159,7 @@
                     }
                     else
                     {
-                        <p class="text-muted">Provider information not available</p>
+                        <p class="text-muted">@App.Resources.Views.AllServices.Details.ProviderNotAvailable</p>
                     }
                 </div>
             </div>
@@ -167,7 +167,7 @@
             <!-- Booking Card -->
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Book This Service</h5>
+                    <h5 class="mb-0">@App.Resources.Views.AllServices.Details.BookThisService</h5>
                 </div>
                 <div class="card-body">
                     @if (User.Identity?.IsAuthenticated ?? false)
@@ -175,25 +175,25 @@
                         @if (!(ViewData["IsServiceProvider"] as bool? ?? false))
                         {
                             <a asp-controller="Booking" asp-action="Create" asp-route-serviceId="@Model.Id" class="btn btn-primary w-100">
-                                <i class="bi bi-calendar-check"></i> Book Now
+                                <i class="bi bi-calendar-check"></i> @App.Resources.Views.AllServices.Details.BookNow
                             </a>
                             <hr class="my-3">
                             <div class="d-grid gap-2">
                                 <a asp-controller="Booking" asp-action="MyBookings" class="btn btn-outline-secondary btn-sm">
-                                    <i class="bi bi-list"></i> View My Bookings
+                                    <i class="bi bi-list"></i> @App.Resources.Views.AllServices.Details.ViewMyBookings
                                 </a>
                             </div>
                         }
                         else
                         {
-                            <p class="text-muted mb-0">This is your service.</p>
+                            <p class="text-muted mb-0">@App.Resources.Views.AllServices.Details.ThisIsYourService</p>
                         }
                     }
                     else
                     {
-                        <p class="text-muted">Login to book this service and manage your appointments.</p>
+                        <p class="text-muted">@App.Resources.Views.AllServices.Details.LoginToBook</p>
                         <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary w-100">
-                            <i class="bi bi-box-arrow-in-right"></i> Login to Book
+                            <i class="bi bi-box-arrow-in-right"></i> @App.Resources.Views.AllServices.Details.LoginToBookButton
                         </a>
                     }
                 </div>

@@ -60,6 +60,69 @@ namespace App.Resources.Views.Booking {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Booking not found or cannot be cancelled..
+        /// </summary>
+        public static string BookingCancelError {
+            get {
+                return ResourceManager.GetString("BookingCancelError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking cancelled successfully..
+        /// </summary>
+        public static string BookingCancelledSuccess {
+            get {
+                return ResourceManager.GetString("BookingCancelledSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking not found or cannot be completed..
+        /// </summary>
+        public static string BookingCompletedError {
+            get {
+                return ResourceManager.GetString("BookingCompletedError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking marked as completed..
+        /// </summary>
+        public static string BookingCompletedSuccess {
+            get {
+                return ResourceManager.GetString("BookingCompletedSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking confirmed successfully..
+        /// </summary>
+        public static string BookingConfirmedSuccess {
+            get {
+                return ResourceManager.GetString("BookingConfirmedSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking not found or cannot be confirmed..
+        /// </summary>
+        public static string BookingConfirmError {
+            get {
+                return ResourceManager.GetString("BookingConfirmError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Booking created successfully! The provider will confirm your appointment..
+        /// </summary>
+        public static string BookingCreatedSuccess {
+            get {
+                return ResourceManager.GetString("BookingCreatedSuccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Booking Details.
         /// </summary>
         public static string BookingDetails {
@@ -164,6 +227,24 @@ namespace App.Resources.Views.Booking {
         public static string Pay {
             get {
                 return ResourceManager.GetString("Pay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment failed. The booking may not be confirmed yet..
+        /// </summary>
+        public static string PaymentError {
+            get {
+                return ResourceManager.GetString("PaymentError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Payment successful! Your booking is confirmed..
+        /// </summary>
+        public static string PaymentSuccess {
+            get {
+                return ResourceManager.GetString("PaymentSuccess", resourceCulture);
             }
         }
         

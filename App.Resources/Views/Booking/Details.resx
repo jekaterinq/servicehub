@@ -1,9 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-
 <root>
     <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
         <xsd:element name="root" msdata:IsDataSet="true">
-            
         </xsd:element>
     </xsd:schema>
     <resheader name="resmimetype">
@@ -18,4 +16,97 @@
     <resheader name="writer">
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
+    <data name="PageTitle" xml:space="preserve">
+        <value>Booking Details</value>
+    </data>
+    <data name="BackToMyBookings" xml:space="preserve">
+        <value>Back to My Bookings</value>
+    </data>
+    <data name="BookingDetails" xml:space="preserve">
+        <value>Booking Details</value>
+    </data>
+    <data name="Service" xml:space="preserve">
+        <value>Service</value>
+    </data>
+    <data name="Uncategorized" xml:space="preserve">
+        <value>Uncategorized</value>
+    </data>
+    <data name="TotalPrice" xml:space="preserve">
+        <value>Total Price</value>
+    </data>
+    <data name="ClientNote" xml:space="preserve">
+        <value>Client Note</value>
+    </data>
+    <data name="ProviderNote" xml:space="preserve">
+        <value>Provider Note</value>
+    </data>
+    <data name="DateAndTime" xml:space="preserve">
+        <value>Date &amp; Time</value>
+    </data>
+    <data name="Duration" xml:space="preserve">
+        <value>Duration: {0} minutes</value>
+    </data>
+    <data name="ServiceProvider" xml:space="preserve">
+        <value>Service Provider</value>
+    </data>
+    <data name="ProviderInformationNotAvailable" xml:space="preserve">
+        <value>Provider information not available</value>
+    </data>
+    <data name="ViewService" xml:space="preserve">
+        <value>View Service</value>
+    </data>
+    <data name="CancelBooking" xml:space="preserve">
+        <value>Cancel Booking</value>
+    </data>
+    <data name="CancelBookingConfirm" xml:space="preserve">
+        <value>Are you sure you want to cancel this booking?</value>
+    </data>
+    <data name="PayForBooking" xml:space="preserve">
+        <value>Pay for Booking ({0} €)</value>
+    </data>
+    <data name="BookingTimeline" xml:space="preserve">
+        <value>Booking Timeline</value>
+    </data>
+    <data name="Created" xml:space="preserve">
+        <value>Created</value>
+    </data>
+    <data name="Confirmed" xml:space="preserve">
+        <value>Confirmed</value>
+    </data>
+    <data name="ByProvider" xml:space="preserve">
+        <value>By provider</value>
+    </data>
+    <data name="Paid" xml:space="preserve">
+        <value>Paid</value>
+    </data>
+    <data name="Completed" xml:space="preserve">
+        <value>Completed</value>
+    </data>
+    <data name="Cancelled" xml:space="preserve">
+        <value>Cancelled</value>
+    </data>
+    <data name="ByClient" xml:space="preserve">
+        <value>By client</value>
+    </data>
+    <data name="NeedHelp" xml:space="preserve">
+        <value>Need Help?</value>
+    </data>
+    <data name="NeedHelpDescription" xml:space="preserve">
+        <value>If you have any questions about your booking, please contact the service provider directly.</value>
+    </data>
+    <data name="ViewServiceDetails" xml:space="preserve">
+        <value>View Service Details</value>
+    </data>
+    <data name="ServiceReviews" xml:space="preserve">
+        <value>Service Reviews</value>
+    </data>
+    <data name="ReviewCount" xml:space="preserve">
+        <value>({0} review(s))</value>
+    </data>
+    <data name="ViewAllReviews" xml:space="preserve">
+        <value>View All Reviews</value>
+    </data>
+    <data name="NoReviews" xml:space="preserve">
+        <value>No reviews yet for this service.</value>
+    </data>
 </root>

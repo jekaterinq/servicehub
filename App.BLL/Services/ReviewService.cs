@@ -42,9 +42,9 @@ public class ReviewService
     }
 
     // 🔹 Проверка, был ли booking
-    public async Task<bool> HasCompletedBookingAsync(Guid serviceId, Guid clientId)
+    public async Task<Booking?> GetCompletedBookingAsync(Guid serviceId, Guid clientId)
     {
-        return await _uow.Bookings.AnyAsync(b =>
+        return await _uow.Bookings.FirstOrDefaultAsync(b =>
             b.ServiceId == serviceId &&
             b.ClientId == clientId &&
             b.Status == BookingStatus.Completed
@@ -59,8 +59,8 @@ public class ReviewService
         string? comment)
     {
         // проверка booking
-        var hasBooking = await HasCompletedBookingAsync(serviceId, clientId);
-        if (!hasBooking)
+        var booking = await GetCompletedBookingAsync(serviceId, clientId);
+        if (booking == null)
             throw new Exception("User has not completed this service");
 
         var existing = await GetExistingReviewAsync(serviceId, clientId);
@@ -78,12 +78,19 @@ public class ReviewService
             return existing;
         }
 
+        // Получаем сервис для получения ProviderId
+        var service = await GetServiceWithProviderAsync(serviceId);
+        if (service == null || service.ProviderId == Guid.Empty)
+            throw new Exception("Service or provider not found");
+
         // create
         var review = new Review
         {
             Id = Guid.NewGuid(),
             ServiceId = serviceId,
             ClientId = clientId,
+            ProviderId = service.ProviderId,
+            BookingId = booking.Id,
             Rating = rating,
             Comment = comment,
             CreatedAt = DateTime.UtcNow

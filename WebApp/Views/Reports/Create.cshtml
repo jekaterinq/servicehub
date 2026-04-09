@@ -1,7 +1,7 @@
 @model App.Domain.Report
 
 @{
-    ViewData["Title"] = "Create Report";
+    ViewData["Title"] = App.Resources.Views.Reports.Create.PageTitle;
     var booking = ViewData["Booking"] as App.Domain.Booking;
     var service = ViewData["Service"] as App.Domain.Service;
     var reasons = ViewData["Reasons"] as List<App.Domain.ReportReason>;
@@ -16,11 +16,11 @@
             <h5>
                 @if (booking != null)
                 {
-                    <text>Booking Details</text>
+                    <text>@App.Resources.Views.Reports._ReportFormFields.BookingDetails</text>
                 }
                 else if (service != null)
                 {
-                    <text>Service Details</text>
+                    <text>@App.Resources.Views.Reports._ReportFormFields.ServiceDetails</text>
                 }
             </h5>
         </div>
@@ -28,29 +28,29 @@
             @if (booking != null)
             {
                 <dl class="row">
-                    <dt class="col-sm-3">Service</dt>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ServiceLabel</dt>
                     <dd class="col-sm-9">@booking.Service?.Title</dd>
                     
-                    <dt class="col-sm-3">Provider</dt>
-                    <dd class="col-sm-9">@(booking.Provider?.Profile != null ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}" : "N/A")</dd>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ProviderLabel</dt>
+                    <dd class="col-sm-9">@(booking.Provider?.Profile != null ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}" : App.Resources.Views.Reports._ReportFormFields.NotAvailable)</dd>
                     
-                    <dt class="col-sm-3">Scheduled At</dt>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ScheduledAtLabel</dt>
                     <dd class="col-sm-9">@booking.ScheduledAt.ToString("g")</dd>
                     
-                    <dt class="col-sm-3">Status</dt>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.StatusLabel</dt>
                     <dd class="col-sm-9">@booking.Status</dd>
                 </dl>
             }
             else if (service != null)
             {
                 <dl class="row">
-                    <dt class="col-sm-3">Title</dt>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.TitleLabel2</dt>
                     <dd class="col-sm-9">@service.Title</dd>
                     
-                    <dt class="col-sm-3">Provider</dt>
-                    <dd class="col-sm-9">@(service.Provider?.Profile != null ? $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}" : "N/A")</dd>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ProviderLabel</dt>
+                    <dd class="col-sm-9">@(service.Provider?.Profile != null ? $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}" : App.Resources.Views.Reports._ReportFormFields.NotAvailable)</dd>
                     
-                    <dt class="col-sm-3">Category</dt>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.CategoryLabel</dt>
                     <dd class="col-sm-9">@service.Category?.Name</dd>
                 </dl>
             }
@@ -61,18 +61,16 @@
         <div class="col-md-8">
             @if (service != null)
             {
-                <form asp-action="CreateService" method="post">
+                <form asp-action="CreateService" asp-route-serviceId="@Context.Request.Query["serviceId"]" method="post">
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="serviceId" value="@Context.Request.Query["serviceId"]" />
                     
                     <partial name="_ReportFormFields" model="reasons" />
                 </form>
             }
             else
             {
-                <form asp-action="Create" method="post">
+                <form asp-action="Create" asp-route-bookingId="@Context.Request.Query["bookingId"]" method="post">
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="bookingId" value="@Context.Request.Query["bookingId"]" />
                     
                     <partial name="_ReportFormFields" model="reasons" />
                 </form>

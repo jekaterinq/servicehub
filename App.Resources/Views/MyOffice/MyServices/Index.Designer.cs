@@ -168,6 +168,15 @@ namespace App.Resources.Views.MyOffice.MyServices {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string MinutesAbbrev {
+            get {
+                return ResourceManager.GetString("MinutesAbbrev", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Click here to add your first service..
         /// </summary>
         public static string NoServicesMessage {

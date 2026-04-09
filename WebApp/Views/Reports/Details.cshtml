@@ -1,7 +1,7 @@
 @model App.Domain.Report
 
 @{
-    ViewData["Title"] = "Report Details";
+    ViewData["Title"] = App.Resources.Views.Reports.Details.PageTitle;
 }
 
 <div class="container">
@@ -9,32 +9,32 @@
     
     <div class="card">
         <div class="card-header">
-            <h5>Report Information</h5>
+            <h5>@App.Resources.Views.Reports.Details.ReportInformation</h5>
         </div>
         <div class="card-body">
             <dl class="row">
-                <dt class="col-sm-3">Title</dt>
+                <dt class="col-sm-3">@App.Resources.Views.Reports.Details.TitleLabel</dt>
                 <dd class="col-sm-9">@Model.Title</dd>
                 
-                <dt class="col-sm-3">Category</dt>
-                <dd class="col-sm-9">@(Model.ReportReason?.Name.Translate() ?? "General")</dd>
+                <dt class="col-sm-3">@App.Resources.Views.Reports.Details.CategoryLabel</dt>
+                <dd class="col-sm-9">@(Model.ReportReason?.Name.Translate() ?? App.Resources.Views.Reports.Details.General)</dd>
                 
-                <dt class="col-sm-3">Status</dt>
+                <dt class="col-sm-3">@App.Resources.Views.Reports.Details.StatusLabel</dt>
                 <dd class="col-sm-9">
                     <span class="badge bg-@GetStatusBadgeClass(Model.Status)">
                         @Model.Status
                     </span>
                 </dd>
                 
-                <dt class="col-sm-3">Created At</dt>
+                <dt class="col-sm-3">@App.Resources.Views.Reports.Details.CreatedAtLabel</dt>
                 <dd class="col-sm-9">@Model.CreatedAt.ToString("g")</dd>
                 
-                <dt class="col-sm-3">Description</dt>
+                <dt class="col-sm-3">@App.Resources.Views.Reports.Details.DescriptionLabel</dt>
                 <dd class="col-sm-9">@Model.Description</dd>
                 
                 @if (!string.IsNullOrEmpty(Model.AdminResponse))
                 {
-                    <dt class="col-sm-3">Admin Response</dt>
+                    <dt class="col-sm-3">@App.Resources.Views.Reports.Details.AdminResponseLabel</dt>
                     <dd class="col-sm-9">@Model.AdminResponse</dd>
                 }
             </dl>
@@ -42,7 +42,7 @@
     </div>
     
     <div class="mt-3">
-        <a asp-action="Index" class="btn btn-secondary">Back to My Reports</a>
+        <a asp-action="Index" class="btn btn-secondary">@App.Resources.Views.Reports.Details.BackToMyReports</a>
     </div>
 </div>
 

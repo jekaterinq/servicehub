@@ -1,7 +1,7 @@
 @model App.Domain.Service
 
 @{
-    ViewData["Title"] = "Book Service";
+    ViewData["Title"] = App.Resources.Views.Booking.Create.PageTitle;
     var slotsByDate = (Dictionary<DateTime, List<App.Domain.AvailabilitySlot>>)ViewData["SlotsByDate"]!;
     var availableDates = (List<DateTime>)ViewData["AvailableDates"]!;
 }
@@ -9,7 +9,7 @@
 <div class="container py-4">
     <div class="mb-3">
         <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Service Details
+            <i class="bi bi-arrow-left"></i> @App.Resources.Views.Booking.Create.BackToServiceDetails
         </a>
     </div>
 
@@ -17,7 +17,7 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white">
-                    <h4 class="mb-0">Book: @Model.Title</h4>
+                    <h4 class="mb-0">@string.Format(App.Resources.Views.Booking.Create.Book, Model.Title)</h4>
                 </div>
                 <div class="card-body">
                     <div class="row mb-4">
@@ -29,12 +29,12 @@
                                 </div>
                                 <div>
                                     <i class="bi bi-clock text-primary"></i>
-                                    <span class="fs-5">@Model.DurationMinutes min</span>
+                                    <span class="fs-5">@string.Format(App.Resources.Views.Booking.Create.DurationMinutes, Model.DurationMinutes)</span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <span class="badge bg-secondary fs-6">@(Model.Category?.Name ?? "Uncategorized")</span>
+                            <span class="badge bg-secondary fs-6">@(Model.Category?.Name ?? App.Resources.Views.Booking.Create.Uncategorized)</span>
                         </div>
                     </div>
 
@@ -42,7 +42,7 @@
 
                     @if (availableDates.Any())
                     {
-                        <h5 class="mb-3">Select a Time Slot</h5>
+                        <h5 class="mb-3">@App.Resources.Views.Booking.Create.SelectTimeSlot</h5>
                         
                         <form asp-controller="Booking" asp-action="Create"  method="post" onsubmit="return validateForm()">
                             @Html.AntiForgeryToken()
@@ -51,7 +51,7 @@
                                 function validateForm() {
                                     var slotId = document.querySelector('input[name="slotId"]:checked');
                                     if (!slotId) {
-                                        alert('Please select a time slot');
+                                        alert('@App.Resources.Views.Booking.Create.PleaseSelectSlot');
                                         return false;
                                     }
                                     console.log('Form submitting with slotId:', slotId.value);
@@ -61,7 +61,7 @@
                             
                             <!-- Date Selection -->
                             <div class="mb-4">
-                                <label class="form-label fw-bold">Available Dates</label>
+                                <label class="form-label fw-bold">@App.Resources.Views.Booking.Create.AvailableDates</label>
                                 <div class="d-flex flex-wrap gap-2">
                                     @foreach (var date in availableDates)
                                     {
@@ -81,7 +81,7 @@
                             @foreach (var dateGroup in slotsByDate)
                             {
                                 <div class="mb-4 time-slots-group" id="slots_@dateGroup.Key.ToString("yyyy-MM-dd")" style="display: none;">
-                                    <label class="form-label fw-bold">Available Times for @dateGroup.Key.ToString("MMMM d, yyyy")</label>
+                                    <label class="form-label fw-bold">@string.Format(App.Resources.Views.Booking.Create.AvailableTimesFor, dateGroup.Key.ToString("MMMM d, yyyy"))</label>
                                     <div class="row g-2">
                                         @foreach (var slot in dateGroup.Value)
                                         {
@@ -106,14 +106,14 @@
                             <!-- Booking Summary -->
                             <div class="card bg-light mb-4">
                                 <div class="card-body">
-                                    <h6 class="card-title">Booking Summary</h6>
+                                    <h6 class="card-title">@App.Resources.Views.Booking.Create.BookingSummary</h6>
                                     <div class="row">
                                         <div class="col-6">
-                                            <small class="text-muted">Service:</small><br />
+                                            <small class="text-muted">@App.Resources.Views.Booking.Create.Service:</small><br />
                                             <strong>@Model.Title</strong>
                                         </div>
                                         <div class="col-6 text-end">
-                                            <small class="text-muted">Total Price:</small><br />
+                                            <small class="text-muted">@App.Resources.Views.Booking.Create.TotalPrice:</small><br />
                                             <strong class="text-primary fs-5">@Model.Price.ToString("F2") €</strong>
                                         </div>
                                     </div>
@@ -122,7 +122,7 @@
 
                             <div class="d-grid gap-2">
                                 <button type="submit" class="btn btn-primary btn-lg" onclick="console.log('Button clicked!');">
-                                    <i class="bi bi-calendar-check"></i> Confirm Booking
+                                    <i class="bi bi-calendar-check"></i> @App.Resources.Views.Booking.Create.ConfirmBooking
                                 </button>
                             </div>
                         </form>
@@ -130,8 +130,7 @@
                     else
                     {
                         <div class="alert alert-info">
-                            <i class="bi bi-info-circle"></i> 
-                            No available time slots at the moment. Please check back later or contact the service provider directly.
+                            <i class="bi bi-info-circle"></i> @App.Resources.Views.Booking.Create.NoAvailableSlots
                         </div>
                     }
                 </div>
@@ -142,7 +141,7 @@
             <!-- Provider Card -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Service Provider</h5>
+                    <h5 class="mb-0">@App.Resources.Views.Booking.Create.ServiceProvider</h5>
                 </div>
                 <div class="card-body">
                     @if (Model.Provider?.Profile != null)
@@ -154,7 +153,7 @@
                             <div>
                                 <h6 class="mb-0">
                                     @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) && string.IsNullOrEmpty(Model.Provider.Profile.LastName) 
-                                        ? "Service Provider" 
+                                        ? App.Resources.Views.Booking.Create.ServiceProvider 
                                         : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
                                 </h6>
                                 @if (!string.IsNullOrEmpty(Model.Provider.Profile.Description))
@@ -166,7 +165,7 @@
                     }
                     else
                     {
-                        <p class="text-muted">Provider information not available</p>
+                        <p class="text-muted">@App.Resources.Views.Booking.Create.ProviderNotAvailable</p>
                     }
                 </div>
             </div>
@@ -174,21 +173,21 @@
             <!-- Booking Info Card -->
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Booking Information</h5>
+                    <h5 class="mb-0">@App.Resources.Views.Booking.Create.BookingInformation</h5>
                 </div>
                 <div class="card-body">
                     <ul class="list-unstyled mb-0">
                         <li class="mb-2">
                             <i class="bi bi-check-circle text-success"></i>
-                            <small>Free cancellation up to 24 hours before the appointment</small>
+                            <small>@App.Resources.Views.Booking.Create.FreeCancellation</small>
                         </li>
                         <li class="mb-2">
                             <i class="bi bi-check-circle text-success"></i>
-                            <small>Instant booking confirmation</small>
+                            <small>@App.Resources.Views.Booking.Create.InstantConfirmation</small>
                         </li>
                         <li>
                             <i class="bi bi-check-circle text-success"></i>
-                            <small>Secure online payment</small>
+                            <small>@App.Resources.Views.Booking.Create.SecurePayment</small>
                         </li>
                     </ul>
                 </div>

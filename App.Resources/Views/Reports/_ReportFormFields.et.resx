@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="ReportReasonLabel" xml:space="preserve">
+        <value>Põhjus (valikuline)</value>
+    </data>
+    <data name="SelectReason" xml:space="preserve">
+        <value>-- Vali põhjus --</value>
+    </data>
+    <data name="DescriptionLabel" xml:space="preserve">
+        <value>Kirjeldus:</value>
+    </data>
+    <data name="TitleLabel" xml:space="preserve">
+        <value>Pealkiri *</value>
+    </data>
+    <data name="TitlePlaceholder" xml:space="preserve">
+        <value>Lühike kokkuvõte probleemist</value>
+    </data>
+    <data name="DescriptionLabel2" xml:space="preserve">
+        <value>Kirjeldus *</value>
+    </data>
+    <data name="DescriptionPlaceholder" xml:space="preserve">
+        <value>Kirjelda probleemi üksikasjalikult...</value>
+    </data>
+    <data name="SubmitButton" xml:space="preserve">
+        <value>Esita raport</value>
+    </data>
+    <data name="CancelButton" xml:space="preserve">
+        <value>Tühista</value>
+    </data>
+    <data name="BookingDetails" xml:space="preserve">
+        <value>Broneeringu detailid</value>
+    </data>
+    <data name="ServiceDetails" xml:space="preserve">
+        <value>Teenuse detailid</value>
+    </data>
+    <data name="ServiceLabel" xml:space="preserve">
+        <value>Teenus</value>
+    </data>
+    <data name="ProviderLabel" xml:space="preserve">
+        <value>Pakkuja</value>
+    </data>
+    <data name="ScheduledAtLabel" xml:space="preserve">
+        <value>Aeg</value>
+    </data>
+    <data name="StatusLabel" xml:space="preserve">
+        <value>Olek</value>
+    </data>
+    <data name="TitleLabel2" xml:space="preserve">
+        <value>Pealkiri</value>
+    </data>
+    <data name="CategoryLabel" xml:space="preserve">
+        <value>Kategooria</value>
+    </data>
+    <data name="NotAvailable" xml:space="preserve">
+        <value>PUUDUB</value>
+    </data>
+</root>

@@ -11,7 +11,7 @@
     <!-- Back Link -->
     <div class="mb-3">
         <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@service.Id" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Reviews
+            <i class="bi bi-arrow-left"></i> @App.Resources.Views.ServiceReviews.Create.BackToReviews
         </a>
     </div>
 
@@ -22,8 +22,8 @@
             @if (service.Provider?.Profile != null)
             {
                 <p class="text-muted mb-0">
-                    by @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
-                        ? "Service Provider" 
+                    @App.Resources.Views.ServiceReviews.Create.By @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
+                        ? App.Resources.Views.ServiceReviews.Create.ServiceProvider 
                         : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
                 </p>
             }
@@ -35,7 +35,7 @@
         <div class="col-md-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
-                    <h5 class="mb-0">Write a Review</h5>
+                    <h5 class="mb-0">@App.Resources.Views.ServiceReviews.Create.WriteReviewHeader</h5>
                 </div>
                 <div class="card-body">
                     @if (TempData["Error"] != null)
@@ -49,8 +49,8 @@
                     {
                         <div class="alert alert-warning">
                             <i class="bi bi-exclamation-triangle me-2"></i>
-                            You need to have a completed booking to review this service.
-                            <a asp-controller="Booking" asp-action="Create" asp-route-serviceId="@service.Id" class="alert-link">Book this service now</a>
+                            @App.Resources.Views.ServiceReviews.Create.NeedBookingMessage
+                            <a asp-controller="Booking" asp-action="Create" asp-route-serviceId="@service.Id" class="alert-link">@App.Resources.Views.ServiceReviews.Create.BookThisServiceNow</a>
                         </div>
                     }
 
@@ -58,7 +58,7 @@
                         @Html.AntiForgeryToken()
 
                         <div class="mb-4">
-                            <label class="form-label fw-medium">How would you rate this service?</label>
+                            <label class="form-label fw-medium">@App.Resources.Views.ServiceReviews.Create.RatingQuestion</label>
                             <div class="star-rating">
                                 @for (int i = 5; i >= 1; i--)
                                 {
@@ -68,23 +68,23 @@
                                     </label>
                                 }
                             </div>
-                            <div class="invalid-feedback d-block">Please select a rating.</div>
+                            <div class="invalid-feedback d-block">@App.Resources.Views.ServiceReviews.Create.SelectRating</div>
                         </div>
 
                         <div class="mb-4">
-                            <label asp-for="Comment" class="form-label fw-medium">Your Review (optional)</label>
+                            <label asp-for="Comment" class="form-label fw-medium">@App.Resources.Views.ServiceReviews.Create.CommentLabel</label>
                             <textarea asp-for="Comment" class="form-control" rows="4" 
-                                placeholder="Share your experience with this service..."
+                                placeholder="@App.Resources.Views.ServiceReviews.Create.CommentPlaceholder"
                                 maxlength="500"></textarea>
-                            <div class="form-text">Maximum 500 characters</div>
+                            <div class="form-text">@App.Resources.Views.ServiceReviews.Create.MaxCharacters</div>
                         </div>
 
                         <div class="d-flex justify-content-between">
                             <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@service.Id" class="btn btn-outline-secondary">
-                                Cancel
+                                @App.Resources.Views.ServiceReviews.Create.Cancel
                             </a>
                             <button type="submit" class="btn btn-primary" @(hasCompletedBooking ? "" : "disabled")>
-                                <i class="bi bi-send"></i> Submit Review
+                                <i class="bi bi-send"></i> @App.Resources.Views.ServiceReviews.Create.SubmitReview
                             </button>
                         </div>
                     </form>
@@ -95,36 +95,36 @@
 </div>
 
 <style>
-.star-rating {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    gap: 0.25rem;
-}
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 0.25rem;
+    }
 
-.star-input {
-    position: absolute;
-    opacity: 0;
-    width: 0;
-    height: 0;
-}
+    .star-input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
 
-.star-label {
-    cursor: pointer;
-    padding: 0.25rem;
-    transition: transform 0.1s;
-}
+    .star-label {
+        cursor: pointer;
+        padding: 0.25rem;
+        transition: transform 0.1s;
+    }
 
-.star-label:hover,
-.star-label:hover ~ .star-label,
-.star-input:checked ~ .star-label .star-icon {
-    color: #ffc107;
-    transform: scale(1.1);
-}
+    .star-label:hover,
+    .star-label:hover ~ .star-label,
+    .star-input:checked ~ .star-label .star-icon {
+        color: #ffc107;
+        transform: scale(1.1);
+    }
 
-.star-icon {
-    font-size: 2rem;
-    color: #6c757d;
-    transition: color 0.1s;
-}
+    .star-icon {
+        font-size: 2rem;
+        color: #6c757d;
+        transition: color 0.1s;
+    }
 </style>

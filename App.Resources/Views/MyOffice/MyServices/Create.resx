@@ -124,4 +124,7 @@
     <data name="ErrorDurationPositive" xml:space="preserve">
         <value>The duration must be specified within the range of 1 to 1,440 minutes.</value>
     </data>
+    <data name="DurationMinutesAbbrev" xml:space="preserve">
+        <value>min</value>
+    </data>
 </root>

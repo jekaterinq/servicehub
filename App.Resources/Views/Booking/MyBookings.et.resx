@@ -69,4 +69,31 @@
     <data name="SelectService" xml:space="preserve">
         <value>Valige teenus üksikasjade vaatamiseks</value>
     </data>
+    <data name="BookingCreatedSuccess" xml:space="preserve">
+        <value>Broneering edukalt loodud! Teenusepakkuja kinnitab teie kohtumise.</value>
+    </data>
+    <data name="BookingCancelledSuccess" xml:space="preserve">
+        <value>Broneering edukalt tühistatud.</value>
+    </data>
+    <data name="BookingCancelError" xml:space="preserve">
+        <value>Broneeringu ei leitud või seda ei saa tühistada.</value>
+    </data>
+    <data name="PaymentSuccess" xml:space="preserve">
+        <value>Maksmine edukalt! Teie broneering on kinnitatud.</value>
+    </data>
+    <data name="PaymentError" xml:space="preserve">
+        <value>Maksmine ebaõnnestus. Broneering võib veel kinnitamata olla.</value>
+    </data>
+    <data name="BookingConfirmedSuccess" xml:space="preserve">
+        <value>Broneering edukalt kinnitatud.</value>
+    </data>
+    <data name="BookingConfirmError" xml:space="preserve">
+        <value>Broneeringu ei leitud või seda ei saa kinnitada.</value>
+    </data>
+    <data name="BookingCompletedSuccess" xml:space="preserve">
+        <value>Broneering märgiti lõppenuks.</value>
+    </data>
+    <data name="BookingCompletedError" xml:space="preserve">
+        <value>Broneeringu ei leitud või seda ei saa lõpetada.</value>
+    </data>
 </root>

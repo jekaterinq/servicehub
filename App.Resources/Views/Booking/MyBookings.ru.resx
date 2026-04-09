@@ -69,4 +69,31 @@
     <data name="SelectService" xml:space="preserve">
         <value>Выберите услугу для просмотра деталей</value>
     </data>
+    <data name="BookingCreatedSuccess" xml:space="preserve">
+        <value>Бронирование успешно создано! Поставщик услуги подтвердит вашу встречу.</value>
+    </data>
+    <data name="BookingCancelledSuccess" xml:space="preserve">
+        <value>Бронирование успешно отменено.</value>
+    </data>
+    <data name="BookingCancelError" xml:space="preserve">
+        <value>Бронирование не найдено или не может быть отменено.</value>
+    </data>
+    <data name="PaymentSuccess" xml:space="preserve">
+        <value>Оплата успешна! Ваше бронирование подтверждено.</value>
+    </data>
+    <data name="PaymentError" xml:space="preserve">
+        <value>Оплата не удалась. Бронирование может быть ещё не подтверждено.</value>
+    </data>
+    <data name="BookingConfirmedSuccess" xml:space="preserve">
+        <value>Бронирование успешно подтверждено.</value>
+    </data>
+    <data name="BookingConfirmError" xml:space="preserve">
+        <value>Бронирование не найдено или не может быть подтверждено.</value>
+    </data>
+    <data name="BookingCompletedSuccess" xml:space="preserve">
+        <value>Бронирование отмечено как завершённое.</value>
+    </data>
+    <data name="BookingCompletedError" xml:space="preserve">
+        <value>Бронирование не найдено или не может быть завершено.</value>
+    </data>
 </root>

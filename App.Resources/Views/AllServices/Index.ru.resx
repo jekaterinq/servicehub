@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>1.3</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PageTitle" xml:space="preserve">
+    <value>Все услуги</value>
+  </data>
+  <data name="PageSubtitle" xml:space="preserve">
+    <value>Просмотр и фильтрация услуг</value>
+  </data>
+  <data name="ServicesFound" xml:space="preserve">
+    <value>услуг найдено</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Фильтры</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Название или описание...</value>
+  </data>
+  <data name="Provider" xml:space="preserve">
+    <value>Поставщик</value>
+  </data>
+  <data name="ProviderPlaceholder" xml:space="preserve">
+    <value>Имя поставщика...</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Категория</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Все категории</value>
+  </data>
+  <data name="Tag" xml:space="preserve">
+    <value>Тег</value>
+  </data>
+  <data name="TagPlaceholder" xml:space="preserve">
+    <value>Поиск по тегу...</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Цена (€)</value>
+  </data>
+  <data name="Min" xml:space="preserve">
+    <value>Мин</value>
+  </data>
+  <data name="Max" xml:space="preserve">
+    <value>Макс</value>
+  </data>
+  <data name="Duration" xml:space="preserve">
+    <value>Длительность (мин)</value>
+  </data>
+  <data name="ApplyFilters" xml:space="preserve">
+    <value>Применить фильтры</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Очистить фильтры</value>
+  </data>
+  <data name="NoServicesFound" xml:space="preserve">
+    <value>Услуги не найдены. Попробуйте изменить фильтры.</value>
+  </data>
+  <data name="Uncategorized" xml:space="preserve">
+    <value>Без категории</value>
+  </data>
+  <data name="MinAbbrev" xml:space="preserve">
+    <value>мин</value>
+  </data>
+  <data name="ProviderDefault" xml:space="preserve">
+    <value>Поставщик</value>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>Подробнее</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Далее</value>
+  </data>
+  <data name="ShowingServices" xml:space="preserve">
+    <value>Показано {0} - {1} из {2} услуг</value>
+  </data>
+  <data name="ValidationMinPrice" xml:space="preserve">
+    <value>Минимальная цена должна быть больше или равна 0</value>
+  </data>
+  <data name="ValidationMaxPrice" xml:space="preserve">
+    <value>Максимальная цена должна быть больше или равна 0</value>
+  </data>
+  <data name="ValidationMinDuration" xml:space="preserve">
+    <value>Минимальная длительность должна быть больше или равна 0</value>
+  </data>
+  <data name="ValidationMaxDuration" xml:space="preserve">
+    <value>Максимальная длительность должна быть больше или равна 0</value>
+  </data>
+  <data name="ValidationInvalidPriceRange" xml:space="preserve">
+    <value>Максимальная цена должна быть больше или равна минимальной</value>
+  </data>
+  <data name="ValidationInvalidDurationRange" xml:space="preserve">
+    <value>Максимальная длительность должна быть больше или равна минимальной</value>
+  </data>
+</root>

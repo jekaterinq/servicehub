@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="BackToReviews" xml:space="preserve">
+        <value>Назад к отзывам</value>
+    </data>
+    <data name="WriteReviewHeader" xml:space="preserve">
+        <value>Написать отзыв</value>
+    </data>
+    <data name="NeedBookingMessage" xml:space="preserve">
+        <value>Вы должны иметь завершённое бронирование, чтобы оставить отзыв об этой услуге.</value>
+    </data>
+    <data name="BookThisServiceNow" xml:space="preserve">
+        <value>Забронировать услугу сейчас</value>
+    </data>
+    <data name="RatingQuestion" xml:space="preserve">
+        <value>Как бы вы оценили эту услугу?</value>
+    </data>
+    <data name="SelectRating" xml:space="preserve">
+        <value>Пожалуйста, выберите оценку.</value>
+    </data>
+    <data name="CommentLabel" xml:space="preserve">
+        <value>Ваш отзыв (необязательно)</value>
+    </data>
+    <data name="CommentPlaceholder" xml:space="preserve">
+        <value>Поделитесь своим опытом использования этой услуги...</value>
+    </data>
+    <data name="MaxCharacters" xml:space="preserve">
+        <value>Максимум 500 символов</value>
+    </data>
+    <data name="Cancel" xml:space="preserve">
+        <value>Отмена</value>
+    </data>
+    <data name="SubmitReview" xml:space="preserve">
+        <value>Отправить отзыв</value>
+    </data>
+    <data name="By" xml:space="preserve">
+        <value>от</value>
+    </data>
+    <data name="ServiceProvider" xml:space="preserve">
+        <value>Поставщик услуг</value>
+    </data>
+</root>
