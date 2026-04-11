@@ -19,15 +19,22 @@ public class LangStr : Dictionary<string, string>
 
     public LangStr()
     {
+        if (!ContainsKey(DefaultCulture))
+        {
+            this[DefaultCulture] = "";
+        }
     }
 
-    public LangStr(string value) : this(value, Thread.CurrentThread.CurrentUICulture.Name)
+    public LangStr(string value) : this(value, DefaultCulture)
     {
     }
 
     public LangStr(string value, string culture)
     {
-        if (culture.Length < 1) throw new ApplicationException("Culture is required!");
+        if (string.IsNullOrWhiteSpace(culture))
+        {
+            culture = DefaultCulture;
+        }
 
         var neutralCulture = culture.Split('-')[0];
         this[neutralCulture] = value;
@@ -42,7 +49,7 @@ public class LangStr : Dictionary<string, string>
     public string? Translate(string? culture = null)
     {
         if (Count == 0) return null;
-        culture = culture?.Trim() ?? Thread.CurrentThread.CurrentUICulture.Name;
+        culture = string.IsNullOrWhiteSpace(culture) ? DefaultCulture : culture.Trim();
 
         if (ContainsKey(culture))
         {
@@ -65,7 +72,7 @@ public class LangStr : Dictionary<string, string>
 
     public void SetTranslation(string value, string? culture = null)
     {
-        culture = culture?.Trim() ?? Thread.CurrentThread.CurrentUICulture.Name;
+        culture = string.IsNullOrWhiteSpace(culture) ? DefaultCulture : culture.Trim();
         var neutralCulture = culture.Split('-')[0];
         this[neutralCulture] = value;
     }
