@@ -1,5 +1,16 @@
+version: '3.8'
 
 services:
+  web:
+    build: .
+    container_name: servicemanager_web
+    ports:
+      - "8080:80"
+    depends_on:
+      - postgres
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=servicemanager;Username=postgres;Password=postgres
+
   postgres:
     image: postgres:16
     container_name: servicemanager_postgres
