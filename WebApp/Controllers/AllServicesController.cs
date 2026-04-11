@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace WebApp.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 [Route("Services")]
 public class AllServicesController : Controller
 {

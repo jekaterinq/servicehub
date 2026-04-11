@@ -63,18 +63,18 @@ public class AccountController : ControllerBase
     /// <summary>
     /// User authentication, returns JWT and refresh token
     /// </summary>
-    /// <param name="loginInfo">Login model</param>
+    /// <param name="loginDtoInfo">LoginDto model</param>
     /// <param name="jwtExpiresInSeconds">Optional, use custom jwt expiration</param>
     /// <param name="refreshTokenExpiresInSeconds">Optional, use custom refresh token expiration</param>
     /// <returns>JWT and refresh token</returns>
     [Produces("application/json")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(JWTResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(App.Dto.v1.Message), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status404NotFound)]
     [HttpPost]
     public async Task<ActionResult<JWTResponse>> Login(
         [FromBody]
-        Login loginInfo,
+        LoginDto loginDtoInfo,
         [FromQuery]
         int? jwtExpiresInSeconds,
         [FromQuery]
@@ -82,22 +82,22 @@ public class AccountController : ControllerBase
     )
     {
         // verify user
-        var appUser = await _userManager.FindByEmailAsync(loginInfo.Email);
+        var appUser = await _userManager.FindByEmailAsync(loginDtoInfo.Email);
         if (appUser == null)
         {
-            _logger.LogWarning("WebApi login failed, email {} not found", loginInfo.Email);
+            _logger.LogWarning("WebApi login failed, email {} not found", loginDtoInfo.Email);
             await Task.Delay(_random.Next(RandomDelayMin, RandomDelayMax));
-            return NotFound(new App.Dto.v1.Message(UserPassProblem));
+            return NotFound(new App.DTO.v1.Message(UserPassProblem));
         }
 
         // verify password
-        var result = await _signInManager.CheckPasswordSignInAsync(appUser, loginInfo.Password, false);
+        var result = await _signInManager.CheckPasswordSignInAsync(appUser, loginDtoInfo.Password, false);
         if (!result.Succeeded)
         {
-            _logger.LogWarning("WebApi login failed, password {} for email {} was wrong", loginInfo.Password,
-                loginInfo.Email);
+            _logger.LogWarning("WebApi login failed, password {} for email {} was wrong", loginDtoInfo.Password,
+                loginDtoInfo.Email);
             await Task.Delay(_random.Next(RandomDelayMin, RandomDelayMax));
-            return NotFound(new App.Dto.v1.Message(UserPassProblem));
+            return NotFound(new App.DTO.v1.Message(UserPassProblem));
         }
 
         var claimsPrincipal = await _signInManager.CreateUserPrincipalAsync(appUser);
@@ -138,31 +138,31 @@ public class AccountController : ControllerBase
 
 
     /// <summary>
-    /// Register new user, returns JWT and refresh token
+    /// RegisterDto new user, returns JWT and refresh token
     /// </summary>
-    /// <param name="registerModel">Reg info</param>
+    /// <param name="registerDtoModel">Reg info</param>
     /// <param name="jwtExpiresInSeconds">Optional custom jwt expiration</param>
     /// <param name="refreshTokenExpiresInSeconds">Optional custom refresh token expiration</param>
     /// <returns></returns>
     [Produces("application/json")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(JWTResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(App.Dto.v1.Message), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status400BadRequest)]
     [HttpPost]
     public async Task<ActionResult<JWTResponse>> Register(
         [FromBody]
-        Register registerModel,
+        RegisterDto registerDtoModel,
         [FromQuery]
         int? jwtExpiresInSeconds,
         [FromQuery]
         int? refreshTokenExpiresInSeconds
     )
     {
-        var appUser = await _userManager.FindByEmailAsync(registerModel.Email);
+        var appUser = await _userManager.FindByEmailAsync(registerDtoModel.Email);
         if (appUser != null)
         {
-            _logger.LogWarning(" User {User} already registered", registerModel.Email);
-            return BadRequest(new App.Dto.v1.Message("User already registered"));
+            _logger.LogWarning(" User {User} already registered", registerDtoModel.Email);
+            return BadRequest(new App.DTO.v1.Message("User already registered"));
         }
 
         var refreshToken = new AppRefreshToken()
@@ -172,13 +172,13 @@ public class AccountController : ControllerBase
 
         appUser = new AppUser()
         {
-            Email = registerModel.Email,
-            UserName = registerModel.Username,
+            Email = registerDtoModel.Email,
+            UserName = registerDtoModel.Username,
             
             Profile = new Profile
             {
-                FirstName = registerModel.FirstName,
-                LastName = registerModel.LastName
+                FirstName = registerDtoModel.FirstName,
+                LastName = registerDtoModel.LastName
             },
 
             RefreshTokens = new List<AppRefreshToken>()
@@ -186,7 +186,7 @@ public class AccountController : ControllerBase
                 refreshToken
             }
         };
-        var result = await _userManager.CreateAsync(appUser, registerModel.Password);
+        var result = await _userManager.CreateAsync(appUser, registerDtoModel.Password);
 
         if (result.Succeeded)
         {
@@ -203,7 +203,7 @@ public class AccountController : ControllerBase
                 _configuration.GetValue<string>(SettingsJWTAudience)!,
                 GetExpirationDateTime(jwtExpiresInSeconds, SettingsJWTExpiresInSeconds)
             );
-            _logger.LogInformation("WebApi login. User {User}", registerModel.Email);
+            _logger.LogInformation("WebApi login. User {User}", registerDtoModel.Email);
             return Ok(new JWTResponse()
             {
                 JWT = jwt,
@@ -212,25 +212,25 @@ public class AccountController : ControllerBase
         }
 
         var errors = result.Errors.Select(error => error.Description).ToList();
-        return BadRequest(new App.Dto.v1.Message() { Messages = errors });
+        return BadRequest(new App.DTO.v1.Message() { Messages = errors });
     }
 
     /// <summary>
     /// Renew JWT using refresh token
     /// </summary>
-    /// <param name="refreshTokenModel">Data for renewal</param>
+    /// <param name="refreshTokenModelDto">Data for renewal</param>
     /// <param name="jwtExpiresInSeconds">Optional custom expiration for jwt</param>
     /// <param name="refreshTokenExpiresInSeconds">Optional custom expiration for refresh token</param>
     /// <returns></returns>
     [Produces("application/json")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(JWTResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(App.Dto.v1.Message), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     [HttpPost]
     public async Task<ActionResult<JWTResponse>> RenewRefreshToken(
         [FromBody]
-        RefreshTokenModel refreshTokenModel,
+        RefreshTokenModelDto refreshTokenModelDto,
         [FromQuery]
         int? jwtExpiresInSeconds,
         [FromQuery]
@@ -241,20 +241,20 @@ public class AccountController : ControllerBase
         // get user info from jwt
         try
         {
-            jwtToken = new JwtSecurityTokenHandler().ReadJwtToken(refreshTokenModel.Jwt);
+            jwtToken = new JwtSecurityTokenHandler().ReadJwtToken(refreshTokenModelDto.Jwt);
             if (jwtToken == null)
             {
-                return BadRequest(new App.Dto.v1.Message("No token"));
+                return BadRequest(new App.DTO.v1.Message("No token"));
             }
         }
         catch (Exception e)
         {
-            return BadRequest(new App.Dto.v1.Message($"Cant parse the token, {e.Message}"));
+            return BadRequest(new App.DTO.v1.Message($"Cant parse the token, {e.Message}"));
         }
 
         // validate jwt, ignore expiration date
         if (!IdentityExtensions.ValidateJwt(
-                refreshTokenModel.Jwt,
+                refreshTokenModelDto.Jwt,
                 _configuration.GetValue<string>(SettingsJWTKey)!,
                 _configuration.GetValue<string>(SettingsJWTIssuer)!,
                 _configuration.GetValue<string>(SettingsJWTAudience)!
@@ -266,7 +266,7 @@ public class AccountController : ControllerBase
         var userEmail = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Email)?.Value;
         if (userEmail == null)
         {
-            return BadRequest(new App.Dto.v1.Message("No email in jwt"));
+            return BadRequest(new App.DTO.v1.Message("No email in jwt"));
         }
 
         // get user and tokens
@@ -281,8 +281,8 @@ public class AccountController : ControllerBase
 
         var validTokens = await _uow.RefreshTokens.FindAsync(
             t => t.UserId == appUser.Id &&
-            ((t.RefreshToken == refreshTokenModel.RefreshToken && t.Expiration > DateTime.UtcNow) ||
-             (t.PreviousRefreshToken == refreshTokenModel.RefreshToken && t.PreviousExpiration > DateTime.UtcNow)));
+            ((t.RefreshToken == refreshTokenModelDto.RefreshToken && t.Expiration > DateTime.UtcNow) ||
+             (t.PreviousRefreshToken == refreshTokenModelDto.RefreshToken && t.PreviousExpiration > DateTime.UtcNow)));
 
         var validTokenList = validTokens.ToList();
 
@@ -312,7 +312,7 @@ public class AccountController : ControllerBase
 
         // make new refresh token, obsolete old ones
         var refreshToken = validTokenList.First();
-        if (refreshToken.RefreshToken == refreshTokenModel.RefreshToken)
+        if (refreshToken.RefreshToken == refreshTokenModelDto.RefreshToken)
         {
             refreshToken.PreviousRefreshToken = refreshToken.RefreshToken;
             refreshToken.PreviousExpiration = DateTime.UtcNow.AddMinutes(1);
@@ -336,10 +336,10 @@ public class AccountController : ControllerBase
 
     [Produces("application/json")]
     [Consumes("application/json")]
-    [ProducesResponseType(typeof(App.Dto.v1.Message), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status404NotFound)]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpPost]
-    public async Task<ActionResult> Logout([FromBody] LogoutInfo logout)
+    public async Task<ActionResult> Logout([FromBody] LogoutInfoDto logout)
     {
         // delete the refresh token - so user is kicked out after jwt expiration
         // We do not invalidate the jwt on serverside - that would require pipeline modification and checking against db on every request

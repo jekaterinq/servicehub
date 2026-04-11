@@ -1,9 +1,12 @@
+using System.Text;
 using WebApp.Helpers;
 using WebApp.Setup;
 using App.DAL.EF;
 using App.BLL;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +26,29 @@ builder.Services.AddAppSwagger();
 builder.Services.AddAppLocalization(builder.Configuration);
 builder.Services.AddAppBllServices();
 
+// 🔥 ВАЖНО: берём ключ из appsettings.json
+var jwtKey = builder.Configuration["JWT:Key"];
+
+// 🔐 Authentication (Identity + JWT)
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultAuthenticateScheme = IdentityConstants.ApplicationScheme;
+        options.DefaultChallengeScheme = IdentityConstants.ApplicationScheme;
+    })
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = false,
+            ValidateAudience = false,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey!))
+        };
+    });
+
 // Build and configure pipeline
 var app = builder.Build();
 
@@ -34,7 +60,6 @@ app.MapAppEndpoints();
 app.Run();
 
 // this is needed for unit testing
-// ReSharper disable once ClassNeverInstantiated.Global
 public partial class Program
 {
 }

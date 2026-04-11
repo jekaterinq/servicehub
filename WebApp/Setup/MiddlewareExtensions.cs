@@ -43,16 +43,7 @@ public static class MiddlewareExtensions
         app.UseSwagger();
         app.UseSwaggerUI(options =>
         {
-            var provider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
-            foreach (var description in provider.ApiVersionDescriptions)
-            {
-                options.SwaggerEndpoint(
-                    $"/swagger/{description.GroupName}/swagger.json",
-                    description.GroupName.ToUpperInvariant()
-                );
-            }
-            // serve from root
-            // options.RoutePrefix = string.Empty;
+            options.SwaggerEndpoint("/swagger/v1/swagger.json", "Service Manager API v1");
         });
 
         return app;
@@ -61,6 +52,9 @@ public static class MiddlewareExtensions
     public static WebApplication MapAppEndpoints(this WebApplication app)
     {
         app.MapStaticAssets();
+
+        // Map API controllers (v1)
+        app.MapControllers();
 
         app.MapControllerRoute(
                 name: "area",

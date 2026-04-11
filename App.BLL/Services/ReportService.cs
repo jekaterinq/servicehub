@@ -384,4 +384,15 @@ public class ReportService
         await _uow.SaveChangesAsync();
         return true;
     }
+
+    public async Task<bool> TargetExistsAsync(ReportTargetType targetType, Guid targetId)
+    {
+        return targetType switch
+        {
+            ReportTargetType.Booking => await _uow.Bookings.GetByIdAsync(targetId) != null,
+            ReportTargetType.Service => await _uow.Services.GetByIdAsync(targetId) != null,
+            ReportTargetType.Profile => await _uow.Profiles.GetByIdAsync(targetId) != null,
+            _ => false
+        };
+    }
 }

@@ -2,7 +2,7 @@
 
 namespace App.DTO.v1.Identity;
 
-public class LogoutInfo
+public class LogoutInfoDto
 {
     [MaxLength(128)]
     [Required]

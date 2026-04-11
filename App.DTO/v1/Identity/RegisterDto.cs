@@ -2,7 +2,7 @@
 
 namespace App.DTO.v1.Identity;
 
-public class Register
+public class RegisterDto
 {
     [MaxLength(100)]
     [Required]

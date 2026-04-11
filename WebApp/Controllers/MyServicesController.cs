@@ -10,6 +10,7 @@ using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 [Authorize]
 public class MyServicesController : Controller
 {

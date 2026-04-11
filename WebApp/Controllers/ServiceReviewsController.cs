@@ -9,6 +9,8 @@ using App.Domain.Identity;
 
 namespace WebApp.Controllers;
 
+
+[ApiExplorerSettings(IgnoreApi = true)]
 [Route("Services/{serviceId}/[controller]")]
 public class ServiceReviewsController : Controller
 {

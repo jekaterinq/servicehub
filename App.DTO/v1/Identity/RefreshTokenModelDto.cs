@@ -1,6 +1,6 @@
 ﻿namespace App.DTO.v1.Identity;
 
-public class RefreshTokenModel
+public class RefreshTokenModelDto
 {
     public string Jwt { get; set; } = default!;
     public string RefreshToken { get; set; } = default!;

@@ -96,16 +96,27 @@ public class MyServicesService
     }
 
     // 🔹 Удаление сервиса
-    public async Task DeleteServiceAsync(Guid id, Guid userId)
+    public async Task<bool> DeleteServiceAsync(Guid id, Guid userId)
     {
-        var service = await _uow.Services.FirstOrDefaultAsync(
-            s => s.Id == id && s.ProviderId == userId
-        );
+        var service = await _uow.Services.FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == userId);
 
-        if (service == null) return;
+        if (service == null)
+            return false;
 
+        // 🔥 1. Загружаем связанные ServiceTags
+        var serviceTags = await _uow.ServiceTags.FindAsync(t => t.ServiceId == id);
+        _uow.ServiceTags.RemoveRange(serviceTags);
+
+        // 🔥 2. (если есть ещё зависимости — добавь сюда)
+        // например:
+        // bookings, reviews и т.д.
+
+        // 🔥 3. Удаляем сам сервис
         _uow.Services.Remove(service);
+
         await _uow.SaveChangesAsync();
+
+        return true;
     }
 
     // 🔹 Получить слоты сервиса (с фильтрами)

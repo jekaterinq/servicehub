@@ -2,7 +2,7 @@
 
 namespace App.DTO.v1.Identity;
 
-public class Login
+public class LoginDto
 {
     [MaxLength(256)]
     [EmailAddress]

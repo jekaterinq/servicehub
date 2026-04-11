@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace WebApp.Controllers;
 
+[ApiExplorerSettings(IgnoreApi = true)]
 [Authorize]
 public class BookingController : Controller
 {

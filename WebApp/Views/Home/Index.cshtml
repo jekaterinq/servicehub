@@ -140,7 +140,7 @@
         </p>
         @if (!User.Identity?.IsAuthenticated ?? true)
         {
-            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">
+            <a asp-area="Identity" asp-page="/Account/RegisterDto" class="btn btn-light btn-lg">
                 <i class="bi bi-person-plus"></i> @App.Resources.Views.Home.Index.RegisterNow
             </a>
         }
