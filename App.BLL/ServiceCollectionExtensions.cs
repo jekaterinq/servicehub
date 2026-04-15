@@ -22,6 +22,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CategoryService>();
         services.AddScoped<TagService>();
         services.AddScoped<ReportService>();
+        services.AddScoped<CountryService>();
+        services.AddScoped<CurrencyService>();
         
         return services;
     }
