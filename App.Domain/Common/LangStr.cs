@@ -9,6 +9,36 @@ public class LangStr : Dictionary<string, string>
     // look at appsettings.json LangStrDefaultCulture value
     public static string DefaultCulture { get; set; } = "en";
 
+    // Delegate to get current request culture - set by middleware
+    public static Func<string?>? CurrentCultureProvider { get; set; }
+
+    // Get current request culture if available, otherwise fall back to DefaultCulture
+    private string GetCurrentCulture()
+    {
+        try
+        {
+            var culture = CurrentCultureProvider?.Invoke();
+            
+            // Debug: If we're in development, log what we're getting
+#if DEBUG
+            if (!string.IsNullOrWhiteSpace(culture))
+            {
+                System.Diagnostics.Debug.WriteLine($"[LangStr] GetCurrentCulture returning: {culture}");
+            }
+#endif
+            
+            if (!string.IsNullOrWhiteSpace(culture))
+            {
+                return culture;
+            }
+        }
+        catch
+        {
+            // Ignore - fallback to DefaultCulture
+        }
+        return DefaultCulture;
+    }
+
     // s["en"] = "foo";
     // var bar = s["en"];
     public new string this[string key]
@@ -49,14 +79,17 @@ public class LangStr : Dictionary<string, string>
     public string? Translate(string? culture = null)
     {
         if (Count == 0) return null;
-        culture = string.IsNullOrWhiteSpace(culture) ? DefaultCulture : culture.Trim();
+        
+        // If no explicit culture provided, use current request culture (dynamic)
+        // Otherwise use the provided culture or fall back to DefaultCulture
+        var targetCulture = string.IsNullOrWhiteSpace(culture) ? GetCurrentCulture() : culture.Trim();
 
-        if (ContainsKey(culture))
+        if (ContainsKey(targetCulture))
         {
-            return this[culture];
+            return this[targetCulture];
         }
 
-        var neutralCulture = culture.Split('-')[0];
+        var neutralCulture = targetCulture.Split('-')[0];
         if (ContainsKey(neutralCulture))
         {
             return this[neutralCulture];
@@ -79,7 +112,8 @@ public class LangStr : Dictionary<string, string>
 
     public override string ToString()
     {
-        return Translate() ?? "????";
+        // Use current request culture for ToString() as well
+        return Translate(GetCurrentCulture()) ?? "????";
     }
 
     // string xxx = new LangStr("foo","et-EE"); xxx == "foo";
