@@ -8,6 +8,7 @@ public class AvailabilitySlotDto
     public bool IsAvailable { get; set; }
     public Guid ServiceId { get; set; }
     public string ServiceTitle { get; set; } = default!;
+    public string? ProviderName { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAt { get; set; }
 }

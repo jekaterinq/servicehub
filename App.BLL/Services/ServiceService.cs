@@ -104,4 +104,27 @@ public class ServiceService
     {
         return await _uow.Categories.FindAsync(c => c.IsActive);
     }
+
+    // Get availability slots for a public service (no auth required)
+    public async Task<IEnumerable<AvailabilitySlot>> GetServiceAvailabilitySlotsAsync(
+        Guid serviceId,
+        DateTime? startDate = null,
+        DateTime? endDate = null)
+    {
+        var query = _uow.AvailabilitySlots.Query()
+            .Include(s => s.Service)
+            .ThenInclude(svc => svc!.Provider)
+            .ThenInclude(p => p!.Profile)
+            .Where(s => s.ServiceId == serviceId);
+
+        if (startDate.HasValue)
+            query = query.Where(s => s.StartTime >= startDate.Value);
+
+        if (endDate.HasValue)
+            query = query.Where(s => s.StartTime <= endDate.Value);
+
+        return await query
+            .OrderBy(s => s.StartTime)
+            .ToListAsync();
+    }
 }
