@@ -3,22 +3,21 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Contracts.DAL;
+using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
-using Microsoft.EntityFrameworkCore;
 
 namespace WebApp.Areas.Root.Controllers
 {
     [Area("Root")]
-    [Authorize(Roles = "root")]
+    [Authorize(Roles = "root, admin")]
     public class ServicesController : Controller
     {
-        private readonly IUnitOfWork _uow;
+        private readonly ServiceService _serviceService;
 
-        public ServicesController(IUnitOfWork uow)
+        public ServicesController(ServiceService serviceService)
         {
-            _uow = uow;
+            _serviceService = serviceService;
         }
 
         // GET: /Root/Services
@@ -28,13 +27,11 @@ namespace WebApp.Areas.Root.Controllers
             Guid? categoryId,
             bool? isActive)
         {
-            var query = _uow.Services.Query()
-                .Include(s => s.Category)
-                .Include(s => s.Provider)
-                .ThenInclude(p => p!.Profile)
-                .AsQueryable();
+            var services = await _serviceService.GetAllServicesWithDetailsAsync();
 
-            // Apply filters
+            // Apply filters in memory (for admin panel, dataset is typically manageable)
+            var query = services.AsQueryable();
+
             if (!string.IsNullOrEmpty(searchString))
             {
                 var s = searchString.ToLower();
@@ -61,8 +58,8 @@ namespace WebApp.Areas.Root.Controllers
                 query = query.Where(x => x.IsActive == isActive.Value);
             }
 
-            var services = await query.OrderByDescending(x => x.CreatedAt).ToListAsync();
-            var categories = await _uow.Categories.GetAllAsync();
+            var filteredServices = await Task.FromResult(query.OrderByDescending(x => x.CreatedAt).ToList());
+            var categories = await _serviceService.GetCategoriesAsync();
             
             ViewData["Categories"] = categories.ToList();
             ViewData["SearchString"] = searchString;
@@ -70,23 +67,13 @@ namespace WebApp.Areas.Root.Controllers
             ViewData["CategoryId"] = categoryId;
             ViewData["IsActive"] = isActive;
 
-            return View(services);
+            return View(filteredServices);
         }
 
         // GET: /Root/Services/Details/{id}
         public async Task<IActionResult> Details(Guid id)
         {
-            var service = await _uow.Services.Query()
-                .Include(s => s.Category)
-                .Include(s => s.Provider)
-                .ThenInclude(p => p!.Profile)
-                .Include(s => s.Reviews)
-                .ThenInclude(r => r.Client)
-                .ThenInclude(c => c!.Profile)
-                .Include(s => s.ServiceTags)
-                .ThenInclude(st => st.Tag)
-                .FirstOrDefaultAsync(s => s.Id == id);
-                
+            var service = await _serviceService.GetServiceWithDetailsAsync(id);
             if (service == null)
             {
                 return NotFound();
@@ -99,7 +86,7 @@ namespace WebApp.Areas.Root.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(Guid id)
         {
-            var service = await _uow.Services.GetByIdAsync(id);
+            var service = await _serviceService.GetServiceWithDetailsAsync(id);
             if (service == null)
             {
                 return NotFound();
@@ -113,15 +100,11 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Guid id, bool IsActive)
         {
-            var service = await _uow.Services.GetByIdAsync(id);
-            if (service == null)
+            var success = await _serviceService.AdminToggleActiveAsync(id);
+            if (!success)
             {
                 return NotFound();
             }
-
-            service.IsActive = IsActive;
-            _uow.Services.Update(service);
-            await _uow.SaveChangesAsync();
 
             TempData["Success"] = "Service updated successfully.";
             return RedirectToAction("Index");
@@ -131,12 +114,7 @@ namespace WebApp.Areas.Root.Controllers
         [HttpGet]
         public async Task<IActionResult> Delete(Guid id)
         {
-            var service = await _uow.Services.Query()
-                .Include(s => s.Category)
-                .Include(s => s.Provider)
-                .ThenInclude(p => p!.Profile)
-                .FirstOrDefaultAsync(s => s.Id == id);
-                
+            var service = await _serviceService.GetServiceWithDetailsAsync(id);
             if (service == null)
             {
                 return NotFound();
@@ -150,36 +128,15 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id, bool cascadeBookings = false)
         {
-            var service = await _uow.Services.GetByIdAsync(id);
-            if (service == null)
+            // Note: cascadeBookings parameter is kept for UI compatibility but not used in admin delete
+            // Admin delete always cancels active bookings (not full cascade delete)
+            var success = await _serviceService.AdminDeleteServiceAsync(id);
+            if (!success)
             {
                 return NotFound();
             }
 
-            if (cascadeBookings)
-            {
-                // Cancel related bookings before deleting
-                var bookings = await _uow.Bookings.FindAsync(b => b.ServiceId == id);
-                foreach (var booking in bookings)
-                {
-                    if (booking.Status != BookingStatus.CancelledByClient && 
-                        booking.Status != BookingStatus.CancelledByProvider &&
-                        booking.Status != BookingStatus.Completed)
-                    {
-                        booking.Status = BookingStatus.CancelledByProvider;
-                        booking.CancelledAt = DateTime.UtcNow;
-                        _uow.Bookings.Update(booking);
-                    }
-                }
-            }
-
-            _uow.Services.Remove(service);
-            await _uow.SaveChangesAsync();
-
-            TempData["Success"] = cascadeBookings 
-                ? "Service deleted successfully. Related bookings have been cancelled." 
-                : "Service deleted successfully.";
-            
+            TempData["Success"] = "Service deleted successfully. Related bookings have been cancelled.";
             return RedirectToAction("Index");
         }
 
@@ -188,20 +145,13 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(Guid id)
         {
-            var service = await _uow.Services.GetByIdAsync(id);
-            if (service == null)
+            var success = await _serviceService.AdminToggleActiveAsync(id);
+            if (!success)
             {
                 return NotFound();
             }
 
-            service.IsActive = !service.IsActive;
-            _uow.Services.Update(service);
-            await _uow.SaveChangesAsync();
-
-            TempData["Success"] = service.IsActive 
-                ? "Service is now active." 
-                : "Service is now inactive.";
-            
+            TempData["Success"] = "Service status toggled successfully.";
             return RedirectToAction("Index");
         }
     }

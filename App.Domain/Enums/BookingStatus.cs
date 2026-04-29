@@ -27,6 +27,11 @@ public enum BookingStatus
     /// <summary>
     /// Service has been completed automatically after payment and after booking ending time
     /// </summary>
-    Completed = 5
+    Completed = 5,
+
+    /// <summary>
+    /// Booking has been cancelled by the system (e.g., past booking)
+    /// </summary>
+    CancelledBySystem = 6
     
 }

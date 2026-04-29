@@ -10,6 +10,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ISolutionFolder", "ISolutio
 		..\README-TECH.md = ..\README-TECH.md
 		Directory.Build.props = Directory.Build.props
 		docker-compose.yml = docker-compose.yml
+		Dockerfile = Dockerfile
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "App.DAL.EF", "App.DAL.EF\App.DAL.EF.csproj", "{F8588B1C-BAC3-493D-84D6-A43296D91E1C}"

@@ -1,4 +1,5 @@
 using App.Domain;
+using App.Domain.Enums;
 using Contracts.DAL;
 using Contracts.DAL.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -126,5 +127,82 @@ public class ServiceService
         return await query
             .OrderBy(s => s.StartTime)
             .ToListAsync();
+    }
+
+    /// <summary>
+    /// Gets all services with full details for admin view
+    /// </summary>
+    public async Task<IEnumerable<Service>> GetAllServicesWithDetailsAsync()
+    {
+        return await _uow.Services.Query()
+            .Include(s => s.Category)
+            .Include(s => s.Provider)
+            .ThenInclude(p => p!.Profile)
+            .Include(s => s.Reviews)
+            .ThenInclude(r => r.Client)
+            .ThenInclude(c => c!.Profile)
+            .Include(s => s.ServiceTags)
+            .ThenInclude(st => st.Tag)
+            .AsQueryable()
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync();
+    }
+
+    /// <summary>
+    /// Gets a service by ID with full details for admin
+    /// </summary>
+    public async Task<Service?> GetServiceWithDetailsAsync(Guid id)
+    {
+        return await _uow.Services.Query()
+            .Include(s => s.Category)
+            .Include(s => s.Provider)
+            .ThenInclude(p => p!.Profile)
+            .Include(s => s.Reviews)
+            .ThenInclude(r => r.Client)
+            .ThenInclude(c => c!.Profile)
+            .Include(s => s.ServiceTags)
+            .ThenInclude(st => st.Tag)
+            .FirstOrDefaultAsync(s => s.Id == id);
+    }
+
+    /// <summary>
+    /// Admin deletes a service and cancels related active bookings
+    /// </summary>
+    public async Task<bool> AdminDeleteServiceAsync(Guid serviceId)
+    {
+        var service = await _uow.Services.GetByIdAsync(serviceId);
+        if (service == null) return false;
+
+        // Cancel related active bookings (not completed or already cancelled)
+        var relatedBookings = await _uow.Bookings.FindAsync(b => b.ServiceId == serviceId);
+        foreach (var booking in relatedBookings)
+        {
+            if (booking.Status != BookingStatus.CancelledByClient &&
+                booking.Status != BookingStatus.CancelledByProvider &&
+                booking.Status != BookingStatus.Completed)
+            {
+                booking.Status = BookingStatus.CancelledByProvider;
+                booking.CancelledAt = DateTime.UtcNow;
+                _uow.Bookings.Update(booking);
+            }
+        }
+
+        _uow.Services.Remove(service);
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Admin toggles service active status
+    /// </summary>
+    public async Task<bool> AdminToggleActiveAsync(Guid serviceId)
+    {
+        var service = await _uow.Services.GetByIdAsync(serviceId);
+        if (service == null) return false;
+
+        service.IsActive = !service.IsActive;
+        _uow.Services.Update(service);
+        await _uow.SaveChangesAsync();
+        return true;
     }
 }

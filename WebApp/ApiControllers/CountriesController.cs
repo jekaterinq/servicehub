@@ -4,7 +4,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using App.BLL.Services;
 using App.DTO.v1.Countries;
+using App.BLL.Mappers;
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApp.ApiControllers;
@@ -12,6 +14,7 @@ namespace WebApp.ApiControllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
+[AllowAnonymous]
 public class CountriesController : ControllerBase
 {
     private readonly CountryService _countryService;
@@ -27,12 +30,7 @@ public class CountriesController : ControllerBase
     {
         var countries = await _countryService.GetAllCountriesAsync();
         
-        var countryDtos = countries.Select(c => new CountryDto
-        {
-            Id = c.Id,
-            Code = c.Code,
-            Name = c.Name
-        }).ToList();
+         var countryDtos = countries.Select(CountryMapper.ToDto).Where(x => x != null).ToList()!;
 
         return Ok(new CountryListDto
         {

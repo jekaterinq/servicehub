@@ -4,7 +4,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using App.BLL.Services;
 using App.DTO.v1.Currencies;
+using App.BLL.Mappers;
 using Asp.Versioning;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace WebApp.ApiControllers;
@@ -12,6 +14,7 @@ namespace WebApp.ApiControllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
+[AllowAnonymous]
 public class CurrenciesController : ControllerBase
 {
     private readonly CurrencyService _currencyService;
@@ -27,12 +30,7 @@ public class CurrenciesController : ControllerBase
     {
         var currencies = await _currencyService.GetAllCurrenciesAsync();
         
-        var currencyDtos = currencies.Select(c => new CurrencyDto
-        {
-            Id = c.Id,
-            Code = c.Code,
-            Symbol = c.Symbol
-        }).ToList();
+         var currencyDtos = currencies.Select(CurrencyMapper.ToDto).Where(x => x != null).ToList()!;
 
         return Ok(new CurrencyListDto
         {

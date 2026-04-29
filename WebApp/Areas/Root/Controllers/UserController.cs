@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
+using App.BLL.Services;
 using App.Domain.Identity;
 using Contracts.DAL;
 using Microsoft.AspNetCore.Authorization;
@@ -16,22 +17,22 @@ using WebApp.Areas.Root.ViewModels;
 namespace WebApp.Areas.Root.Controllers;
 
 [Area("Root")]
-[Authorize(Roles = "root")]
+[Authorize(Roles = "root,admin")]
 public class UsersController : Controller
 {
     private readonly ILogger<UsersController> _logger;
     private readonly UserManager<AppUser> _userManager;
     private readonly RoleManager<AppRole> _roleManager;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly ProfileService _profileService;
 
 
     public UsersController(ILogger<UsersController> logger, UserManager<AppUser> userManager,
-        RoleManager<AppRole> roleManager, IUnitOfWork unitOfWork)
+        RoleManager<AppRole> roleManager, ProfileService profileService)
     {
         _logger = logger;
         _userManager = userManager;
         _roleManager = roleManager;
-        _unitOfWork = unitOfWork;
+        _profileService = profileService;
     }
 
     public async Task<IActionResult> Index(string? search)
@@ -135,26 +136,10 @@ public class UsersController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(Guid id)
     {
-        var user = await _userManager.FindByIdAsync(id.ToString());
-        if (user != null)
+        var success = await _profileService.DeleteUserWithRelatedDataAsync(id);
+        if (!success)
         {
-            // Delete related reviews where user is Client or Provider
-            var reviews = await _unitOfWork.Reviews.FindAsync(r => r.ClientId == user.Id || r.ProviderId == user.Id);
-            _unitOfWork.Reviews.RemoveRange(reviews);
-
-            // Delete related bookings where user is Client or Provider
-            var bookings = await _unitOfWork.Bookings.FindAsync(b => b.ClientId == user.Id || b.ProviderId == user.Id);
-            _unitOfWork.Bookings.RemoveRange(bookings);
-
-            // Save changes to delete related entities
-            await _unitOfWork.SaveChangesAsync();
-
-            // Now delete the user (this will cascade delete Profile, Services, and AvailabilitySlots)
-            var result = await _userManager.DeleteAsync(user);
-            if (!result.Succeeded)
-            {
-                return RedirectToAction("Index", new { error = result.Errors.Select(e => e.Description).First() });
-            }
+            return RedirectToAction("Index", new { error = "User not found or could not be deleted." });
         }
 
         return RedirectToAction(nameof(Index));

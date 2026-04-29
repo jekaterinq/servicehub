@@ -24,6 +24,14 @@ public class ReportService
         return reasons.ToList();
     }
 
+    /// <summary>
+    /// Gets all report reasons (including inactive) - for admin use
+    /// </summary>
+    public async Task<IEnumerable<ReportReason>> GetAllReasonsAsync()
+    {
+        return await _uow.ReportReasons.GetAllAsync();
+    }
+
     public async Task<ReportReason?> GetReasonByIdAsync(Guid reasonId)
     {
         return await _uow.ReportReasons.GetByIdAsync(reasonId);
@@ -337,6 +345,34 @@ public class ReportService
             }
         }
 
+        _uow.Services.Remove(service);
+        await _uow.SaveChangesAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Admin deletes a service and cancels related active bookings (not completed/cancelled ones)
+    /// </summary>
+    public async Task<bool> AdminDeleteServiceAsync(Guid serviceId)
+    {
+        var service = await _uow.Services.GetByIdAsync(serviceId);
+        if (service == null) return false;
+
+        // Cancel related active bookings (not completed or already cancelled)
+        var relatedBookings = await _uow.Bookings.FindAsync(b => b.ServiceId == serviceId);
+        foreach (var booking in relatedBookings)
+        {
+            if (booking.Status != BookingStatus.CancelledByClient &&
+                booking.Status != BookingStatus.CancelledByProvider &&
+                booking.Status != BookingStatus.Completed)
+            {
+                booking.Status = BookingStatus.CancelledByProvider;
+                booking.CancelledAt = DateTime.UtcNow;
+                _uow.Bookings.Update(booking);
+            }
+        }
+
+        // Delete the service
         _uow.Services.Remove(service);
         await _uow.SaveChangesAsync();
         return true;

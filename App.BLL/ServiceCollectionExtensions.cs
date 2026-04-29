@@ -3,6 +3,7 @@ using App.DAL.EF;
 using Contracts.DAL;
 using Contracts.DAL.Repositories;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace App.BLL;
 
@@ -22,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CategoryService>();
         services.AddScoped<TagService>();
         services.AddScoped<ReportService>();
+        services.AddScoped<ReportReasonService>();
         services.AddScoped<CountryService>();
         services.AddScoped<CurrencyService>();
         

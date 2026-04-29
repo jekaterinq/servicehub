@@ -4,28 +4,27 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Contracts.DAL;
+using App.BLL.Services;
 using App.Domain;
 using WebApp.Areas.Root.ViewModels;
 
 namespace WebApp.Areas.Root.Controllers
 {
     [Area("Root")]
-    [Authorize(Roles = "root")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "root, admin")]
     public class CategoriesController : Controller
     {
-        private readonly IUnitOfWork _uow;
+        private readonly CategoryService _categoryService;
 
-        public CategoriesController(IUnitOfWork uow)
+        public CategoriesController(CategoryService categoryService)
         {
-            _uow = uow;
+            _categoryService = categoryService;
         }
 
         // GET: Categories
         public async Task<IActionResult> Index()
         {
-            return View(await _uow.Categories.GetAllAsync());
+            return View(await _categoryService.GetAllAsync());
         }
 
         // GET: Categories/Details/5
@@ -36,7 +35,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var category = await _uow.Categories.FirstOrDefaultAsync(c => c.Id == id);
+            var category = await _categoryService.GetByIdAsync(id.Value);
             if (category == null)
             {
                 return NotFound();
@@ -67,8 +66,7 @@ namespace WebApp.Areas.Root.Controllers
                     Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu)
                 };
                 
-                await _uow.Categories.AddAsync(category);
-                await _uow.SaveChangesAsync();
+                await _categoryService.AddAsync(category);
                 return RedirectToAction(nameof(Index));
             }
             return View(model);
@@ -82,7 +80,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var category = await _uow.Categories.GetByIdAsync(id.Value);
+            var category = await _categoryService.GetByIdAsync(id.Value);
             if (category == null)
             {
                 return NotFound();
@@ -114,7 +112,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var category = await _uow.Categories.GetByIdAsync(id);
+            var category = await _categoryService.GetByIdAsync(id);
             if (category == null)
             {
                 return NotFound();
@@ -122,27 +120,12 @@ namespace WebApp.Areas.Root.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    category.Slug = model.Slug;
-                    category.IsActive = model.IsActive;
-                    category.Name = MapToLangStr(model.NameEn, model.NameEt, model.NameRu);
-                    category.Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu);
-                    
-                    _uow.Categories.Update(category);
-                    await _uow.SaveChangesAsync();
-                }
-                catch
-                {
-                    if (!await CategoryExists(category.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                category.Slug = model.Slug;
+                category.IsActive = model.IsActive;
+                category.Name = MapToLangStr(model.NameEn, model.NameEt, model.NameRu);
+                category.Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu);
+                
+                await _categoryService.UpdateAsync(category);
                 return RedirectToAction(nameof(Index));
             }
             return View(model);
@@ -156,7 +139,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var category = await _uow.Categories.FirstOrDefaultAsync(c => c.Id == id);
+            var category = await _categoryService.GetByIdAsync(id.Value);
             if (category == null)
             {
                 return NotFound();
@@ -170,19 +153,8 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            var category = await _uow.Categories.FirstOrDefaultAsync(c => c.Id == id);
-            if (category != null)
-            {
-                _uow.Categories.Remove(category);
-            }
-
-            await _uow.SaveChangesAsync();
+            await _categoryService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        private async Task<bool> CategoryExists(Guid id)
-        {
-            return (await _uow.Categories.GetByIdAsync(id)) != null;
         }
 
         private static LangStr MapToLangStr(string nameEn, string? nameEt, string? nameRu)

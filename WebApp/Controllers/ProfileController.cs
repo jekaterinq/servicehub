@@ -92,6 +92,12 @@ public class ProfileController : Controller
             return View(viewModel);
         }
 
+        // 🔐 SECURITY: Verify user can only edit their own profile
+        if (profile.AppUserId != user.Id)
+        {
+            return Forbid();
+        }
+
         // Update profile
         profile.FirstName = viewModel.FirstName;
         profile.LastName = viewModel.LastName;

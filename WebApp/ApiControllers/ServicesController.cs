@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using App.BLL.Services;
 using App.DTO.v1;
 using App.DTO.v1.Services;
+using App.BLL.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -39,19 +40,19 @@ public class ServicesController : ControllerBase
         [FromQuery] decimal? maxPrice = null,
         [FromQuery] string? tag = null)
     {
-        var (services, totalCount, totalPages) = await _serviceService.GetServicesAsync(
-            page, pageSize, search, categoryId, providerName, minPrice, maxPrice, tag);
-
-        var serviceDtos = services.Select(MapToServiceDto).ToList();
-
-        return Ok(new ServiceListDto
-        {
-            Services = serviceDtos,
-            TotalCount = totalCount,
-            TotalPages = totalPages,
-            Page = page,
-            PageSize = pageSize
-        });
+         var (services, totalCount, totalPages) = await _serviceService.GetServicesAsync(
+             page, pageSize, search, categoryId, providerName, minPrice, maxPrice, tag);
+ 
+         var serviceDtos = services.Select(ServiceMapper.ToDto).Where(x => x != null).ToList()!;
+ 
+         return Ok(new ServiceListDto
+         {
+             Services = serviceDtos,
+             TotalCount = totalCount,
+             TotalPages = totalPages,
+             Page = page,
+             PageSize = pageSize
+         });
     }
 
     [HttpGet("{id}")]
@@ -60,10 +61,10 @@ public class ServicesController : ControllerBase
     public async Task<ActionResult<ServiceDto>> GetService(Guid id)
     {
         var service = await _serviceService.GetServiceDetailsAsync(id);
-        if (service == null)
-            return NotFound();
-
-        return Ok(MapToServiceDto(service));
+         if (service == null)
+             return NotFound();
+ 
+         return Ok(ServiceMapper.ToDto(service));
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
@@ -72,9 +73,9 @@ public class ServicesController : ControllerBase
     public async Task<ActionResult<List<ServiceDto>>> GetMyServices()
     {
         var userId = User.UserId();
-        var services = await _myServicesService.GetUserServicesAsync(userId);
-        var serviceDtos = services.Select(MapToServiceDto).ToList();
-        return Ok(serviceDtos);
+         var services = await _myServicesService.GetUserServicesAsync(userId);
+         var serviceDtos = services.Select(ServiceMapper.ToDto).Where(x => x != null).ToList()!;
+         return Ok(serviceDtos);
     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
@@ -103,44 +104,44 @@ public class ServicesController : ControllerBase
             CreatedAt = DateTime.UtcNow
         };
 
-        var created = await _myServicesService.CreateServiceAsync(service, createDto.Tags);
-        return CreatedAtAction(nameof(GetService), new { id = created.Id }, MapToServiceDto(created));
+         var created = await _myServicesService.CreateServiceAsync(service, createDto.Tags);
+         return CreatedAtAction(nameof(GetService), new { id = created.Id }, ServiceMapper.ToDto(created));
     }
 
-    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
-    [HttpPut("{id}")]
-    [ProducesResponseType(typeof(ServiceDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ServiceDto>> UpdateService(Guid id, [FromBody] UpdateServiceDto updateDto)
-    {
-        var userId = User.UserId();
-        var existing = await _myServicesService.GetServiceAsync(id, userId);
-        
-        if (existing == null)
-            return NotFound();
-
-        if (existing.ProviderId != userId)
-            return Forbid();
-
-        existing.Title = updateDto.Title;
-        existing.Description = updateDto.Description;
-        existing.Price = updateDto.Price;
-        existing.CurrencyId = updateDto.CurrencyId;
-        existing.CountryId = updateDto.CountryId;
-        existing.CityId = updateDto.CityId;
-        existing.AddressLine = updateDto.AddressLine;
-        existing.DurationMinutes = updateDto.DurationMinutes;
-        existing.CategoryId = updateDto.CategoryId;
-        existing.IsActive = updateDto.IsActive;
-        existing.ImageUrl = updateDto.ImageUrl;
-        existing.UpdatedAt = DateTime.UtcNow;
-
-        await _myServicesService.UpdateServiceAsync(existing, updateDto.Tags);
-
-        var updated = await _myServicesService.GetServiceAsync(id, userId);
-        return Ok(MapToServiceDto(updated!));
-    }
+     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+     [HttpPut("{id}")]
+     [ProducesResponseType(typeof(ServiceDto), StatusCodes.Status200OK)]
+     [ProducesResponseType(StatusCodes.Status403Forbidden)]
+     [ProducesResponseType(StatusCodes.Status404NotFound)]
+     public async Task<ActionResult<ServiceDto>> UpdateService(Guid id, [FromBody] UpdateServiceDto updateDto)
+     {
+         var userId = User.UserId();
+         var existing = await _myServicesService.GetServiceAsync(id, userId);
+         
+         if (existing == null)
+             return NotFound();
+ 
+         if (existing.ProviderId != userId)
+             return Forbid();
+ 
+         existing.Title = updateDto.Title;
+         existing.Description = updateDto.Description;
+         existing.Price = updateDto.Price;
+         existing.CurrencyId = updateDto.CurrencyId;
+         existing.CountryId = updateDto.CountryId;
+         existing.CityId = updateDto.CityId;
+         existing.AddressLine = updateDto.AddressLine;
+         existing.DurationMinutes = updateDto.DurationMinutes;
+         existing.CategoryId = updateDto.CategoryId;
+         existing.IsActive = updateDto.IsActive;
+         existing.ImageUrl = updateDto.ImageUrl;
+         existing.UpdatedAt = DateTime.UtcNow;
+ 
+         await _myServicesService.UpdateServiceAsync(existing, updateDto.Tags);
+ 
+         var updated = await _myServicesService.GetServiceAsync(id, userId);
+         return Ok(ServiceMapper.ToDto(updated!));
+     }
 
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpDelete("{id}")]
@@ -167,29 +168,5 @@ public class ServicesController : ControllerBase
         return NoContent();
     }
 
-    private static ServiceDto MapToServiceDto(App.Domain.Service s)
-    {
-        return new ServiceDto
-        {
-            Id = s.Id,
-            Title = s.Title ?? string.Empty,
-            Description = s.Description ?? string.Empty,
-            Price = s.Price,
-            CurrencyCode = s.Currency?.Code ?? "EUR",
-            CountryName = s.Country?.Name ?? string.Empty,
-            CityName = s.City?.Name,
-            AddressLine = s.AddressLine,
-            DurationMinutes = s.DurationMinutes,
-            IsActive = s.IsActive,
-            ImageUrl = s.ImageUrl,
-            ProviderId = s.ProviderId,
-            ProviderUserName = s.Provider?.UserName ?? string.Empty,
-            ProviderFirstName = s.Provider?.Profile?.FirstName ?? string.Empty,
-            ProviderLastName = s.Provider?.Profile?.LastName ?? string.Empty,
-            CategoryId = s.CategoryId,
-            CategoryName = s.Category?.Name?.ToString() ?? string.Empty,
-            Tags = s.ServiceTags?.Select(st => st.Tag?.Title ?? string.Empty).ToList() ?? new List<string>(),
-            CreatedAt = s.CreatedAt
-        };
-    }
+
 }

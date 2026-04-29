@@ -36,4 +36,36 @@ public class CategoryService
         var categories = await _uow.Categories.FindAsync(c => c.IsActive);
         return categories.OrderBy(c => c.Name.ToString());
     }
+
+    public async Task<IEnumerable<Category>> GetAllAsync()
+    {
+        return await _uow.Categories.GetAllAsync();
+    }
+
+    public async Task<Category?> GetByIdAsync(Guid id)
+    {
+        return await _uow.Categories.GetByIdAsync(id);
+    }
+
+    public async Task AddAsync(Category category)
+    {
+        await _uow.Categories.AddAsync(category);
+        await _uow.SaveChangesAsync();
+    }
+
+    public async Task UpdateAsync(Category category)
+    {
+        _uow.Categories.Update(category);
+        await _uow.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var category = await _uow.Categories.GetByIdAsync(id);
+        if (category != null)
+        {
+            _uow.Categories.Remove(category);
+            await _uow.SaveChangesAsync();
+        }
+    }
 }

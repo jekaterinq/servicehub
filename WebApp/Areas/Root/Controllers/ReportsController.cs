@@ -4,7 +4,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Contracts.DAL;
 using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
@@ -12,18 +11,14 @@ using App.Domain.Enums;
 namespace WebApp.Areas.Root.Controllers
 {
     [Area("Root")]
-    [Authorize(Roles = "root")]
+    [Authorize(Roles = "root, admin")]
     public class ReportsController : Controller
     {
         private readonly ReportService _reportService;
-        private readonly IUnitOfWork _uow;
 
-        public ReportsController(
-            ReportService reportService,
-            IUnitOfWork uow)
+        public ReportsController(ReportService reportService)
         {
             _reportService = reportService;
-            _uow = uow;
         }
 
         // GET: /Root/Reports
@@ -34,14 +29,14 @@ namespace WebApp.Areas.Root.Controllers
             Guid? reportReasonId,
             ReportTargetType? targetType)
         {
-            var reports = await _reportService.GetAllReportsFilteredAsync(
-                startDate,
-                endDate,
-                status,
-                reportReasonId,
-                targetType);
+        var reports = await _reportService.GetAllReportsFilteredAsync(
+            startDate,
+            endDate,
+            status,
+            reportReasonId,
+            targetType);
 
-            var reasons = await _uow.ReportReasons.GetAllAsync();
+            var reasons = await _reportService.GetAllReasonsAsync();
 
             ViewData["StartDate"] = startDate;
             ViewData["EndDate"] = endDate;
@@ -75,7 +70,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var reasons = await _uow.ReportReasons.GetAllAsync();
+            var reasons = await _reportService.GetAllReasonsAsync();
             ViewData["Reasons"] = reasons.ToList();
 
             return View(report);
@@ -106,7 +101,7 @@ namespace WebApp.Areas.Root.Controllers
                 return RedirectToAction("Index");
             }
 
-            var reasons = await _uow.ReportReasons.GetAllAsync();
+            var reasons = await _reportService.GetAllReasonsAsync();
             ViewData["Reasons"] = reasons.ToList();
 
             return View(report);
@@ -117,29 +112,11 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteService(Guid id)
         {
-            var service = await _reportService.GetServiceByIdAsync(id);
-            if (service == null)
+            var success = await _reportService.AdminDeleteServiceAsync(id);
+            if (!success)
             {
                 return NotFound();
             }
-
-            // Cancel related bookings before deleting
-            var relatedBookings = await _reportService.GetBookingsByServiceIdAsync(id);
-            foreach (var booking in relatedBookings)
-            {
-                if (booking.Status != BookingStatus.CancelledByClient && 
-                    booking.Status != BookingStatus.CancelledByProvider &&
-                    booking.Status != BookingStatus.Completed)
-                {
-                    booking.Status = BookingStatus.CancelledByProvider;
-                    booking.CancelledAt = DateTime.UtcNow;
-                    _uow.Bookings.Update(booking);
-                }
-            }
-
-            // Delete the service
-            _uow.Services.Remove(service);
-            await _uow.SaveChangesAsync();
 
             TempData["Success"] = "Service deleted successfully. Related bookings have been cancelled.";
             return RedirectToAction("Index");
@@ -150,17 +127,11 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BlockProfile(Guid id, string? blockReason)
         {
-            var profile = await _reportService.GetProfileByIdAsync(id);
-            if (profile == null)
+            var success = await _reportService.SetProfileBlockedAsync(id, true, blockReason);
+            if (!success)
             {
                 return NotFound();
             }
-
-            profile.IsBlocked = true;
-            profile.BlockReason = blockReason;
-            
-            _uow.Profiles.Update(profile);
-            await _uow.SaveChangesAsync();
 
             TempData["Success"] = "Profile has been blocked.";
             return RedirectToAction("Index");
@@ -171,17 +142,11 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UnblockProfile(Guid id)
         {
-            var profile = await _reportService.GetProfileByIdAsync(id);
-            if (profile == null)
+            var success = await _reportService.SetProfileBlockedAsync(id, false);
+            if (!success)
             {
                 return NotFound();
             }
-
-            profile.IsBlocked = false;
-            profile.BlockReason = null;
-            
-            _uow.Profiles.Update(profile);
-            await _uow.SaveChangesAsync();
 
             TempData["Success"] = "Profile has been unblocked.";
             return RedirectToAction("Index");
@@ -192,17 +157,11 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CancelBooking(Guid id)
         {
-            var booking = await _reportService.GetBookingByIdAsync(id);
-            if (booking == null)
+            var success = await _reportService.CancelBookingAsync(id);
+            if (!success)
             {
                 return NotFound();
             }
-
-            booking.Status = BookingStatus.CancelledByProvider;
-            booking.CancelledAt = DateTime.UtcNow;
-            
-            _uow.Bookings.Update(booking);
-            await _uow.SaveChangesAsync();
 
             TempData["Success"] = "Booking has been cancelled.";
             return RedirectToAction("Index");
@@ -213,14 +172,11 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteBooking(Guid id)
         {
-            var booking = await _reportService.GetBookingByIdAsync(id);
-            if (booking == null)
+            var success = await _reportService.DeleteBookingAsync(id);
+            if (!success)
             {
                 return NotFound();
             }
-
-            _uow.Bookings.Remove(booking);
-            await _uow.SaveChangesAsync();
 
             TempData["Success"] = "Booking has been deleted.";
             return RedirectToAction("Index");

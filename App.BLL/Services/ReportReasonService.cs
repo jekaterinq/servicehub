@@ -28,4 +28,26 @@ public class ReportReasonService
     {
         return await _uow.ReportReasons.GetByIdAsync(id);
     }
+
+    public async Task AddAsync(ReportReason reason)
+    {
+        await _uow.ReportReasons.AddAsync(reason);
+        await _uow.SaveChangesAsync();
+    }
+
+    public async Task UpdateAsync(ReportReason reason)
+    {
+        _uow.ReportReasons.Update(reason);
+        await _uow.SaveChangesAsync();
+    }
+
+    public async Task DeleteAsync(Guid id)
+    {
+        var reason = await _uow.ReportReasons.GetByIdAsync(id);
+        if (reason != null)
+        {
+            _uow.ReportReasons.Remove(reason);
+            await _uow.SaveChangesAsync();
+        }
+    }
 }

@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using App.BLL.Services;
 using App.DTO.v1;
 using App.DTO.v1.Bookings;
+using App.BLL.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -35,12 +36,12 @@ public class BookingsController : ControllerBase
         var userId = User.UserId();
         var (upcoming, past) = await _bookingService.GetClientBookingsAsync(userId, startDate, endDate);
         
-        var allBookings = upcoming.Concat(past).ToList();
-        var bookingDtos = allBookings.Select(MapToBookingDto).ToList();
+         var allBookings = upcoming.Concat(past).ToList();
+         var bookingDtos = allBookings.Select(BookingMapper.ToDto).Where(x => x != null).ToList()!;
 
-        return Ok(new BookingListDto { 
-            Bookings = bookingDtos,
-            TotalCount = bookingDtos.Count });
+         return Ok(new BookingListDto { 
+             Bookings = bookingDtos,
+             TotalCount = bookingDtos.Count });
     }
 
     [HttpGet("{id}")]
@@ -58,7 +59,7 @@ public class BookingsController : ControllerBase
         if (booking.ClientId != userId && booking.ProviderId != userId)
             return Forbid();
 
-        return Ok(MapToBookingDto(booking));
+         return Ok(BookingMapper.ToDto(booking));
     }
 
     [HttpPost]
@@ -92,12 +93,13 @@ public class BookingsController : ControllerBase
                 service.Price,
                 createDto.Note);
 
-            var createdBooking = await _bookingService.GetBookingDetailsForUserAsync(booking.Id, userId);
-            return CreatedAtAction(nameof(GetBooking), new { id = booking.Id }, MapToBookingDto(createdBooking!));
+             var createdBooking = await _bookingService.GetBookingDetailsForUserAsync(booking.Id, userId);
+             return CreatedAtAction(nameof(GetBooking), new { id = booking.Id }, BookingMapper.ToDto(createdBooking!));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return BadRequest(new Message(ex.Message));
+            // Log error internally, don't expose details
+            return BadRequest(new Message("Failed to create booking. Please try again."));
         }
     }
 
@@ -124,48 +126,20 @@ public class BookingsController : ControllerBase
         return NoContent();
     }
 
-    [HttpGet("provider")]
-    [ProducesResponseType(typeof(BookingListDto), StatusCodes.Status200OK)]
-    public async Task<ActionResult<BookingListDto>> GetProviderBookings(
-        [FromQuery] DateTime? startDate = null,
-        [FromQuery] DateTime? endDate = null)
-    {
-        var userId = User.UserId();
-        var (upcoming, past) = await _bookingService.GetProviderBookingsAsync(userId, startDate, endDate);
-        
-        var allBookings = upcoming.Concat(past).ToList();
-        var bookingDtos = allBookings.Select(MapToBookingDto).ToList();
+     [HttpGet("provider")]
+     [ProducesResponseType(typeof(BookingListDto), StatusCodes.Status200OK)]
+     public async Task<ActionResult<BookingListDto>> GetProviderBookings(
+         [FromQuery] DateTime? startDate = null,
+         [FromQuery] DateTime? endDate = null)
+     {
+         var userId = User.UserId();
+         var (upcoming, past) = await _bookingService.GetProviderBookingsAsync(userId, startDate, endDate);
+         
+         var allBookings = upcoming.Concat(past).ToList();
+         var bookingDtos = allBookings.Select(BookingMapper.ToDto).Where(x => x != null).ToList()!;
 
-        return Ok(new BookingListDto { 
-            Bookings = bookingDtos,
-            TotalCount = bookingDtos.Count });
-    }
-
-    private static BookingDto MapToBookingDto(App.Domain.Booking b)
-    {
-        return new BookingDto
-        {
-            Id = b.Id,
-            Status = b.Status.ToString(),
-            ScheduledAt = b.ScheduledAt,
-            TotalPrice = b.TotalPrice,
-            CurrencyCode = b.Service?.Currency?.Code ?? "EUR",
-            PaidAt = b.PaidAt,
-            CompletedAt = b.CompletedAt,
-            CancelledAt = b.CancelledAt,
-            Note = b.Note,
-            ServiceId = b.ServiceId,
-            ServiceTitle = b.Service?.Title ?? string.Empty,
-            ServiceImageUrl = b.Service?.ImageUrl,
-            ClientId = b.ClientId,
-            ClientFirstName = b.Client?.Profile?.FirstName ?? string.Empty,
-            ClientLastName = b.Client?.Profile?.LastName ?? string.Empty,
-            ProviderId = b.ProviderId,
-            ProviderFirstName = b.Provider?.Profile?.FirstName ?? string.Empty,
-            ProviderLastName = b.Provider?.Profile?.LastName ?? string.Empty,
-            AvailabilitySlotId = b.AvailabilitySlotId,
-            SlotStartTime = b.AvailabilitySlot?.StartTime,
-            CreatedAt = b.CreatedAt
-        };
-    }
+         return Ok(new BookingListDto { 
+             Bookings = bookingDtos,
+             TotalCount = bookingDtos.Count });
+     }
 }

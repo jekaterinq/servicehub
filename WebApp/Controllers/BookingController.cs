@@ -19,13 +19,11 @@ public class BookingController : Controller
 {
     private readonly BookingService _bookingService;
     private readonly UserManager<App.Domain.Identity.AppUser> _userManager;
-    private readonly IUnitOfWork _uow;
 
-    public BookingController(BookingService bookingService, UserManager<App.Domain.Identity.AppUser> userManager, IUnitOfWork uow)
+    public BookingController(BookingService bookingService, UserManager<App.Domain.Identity.AppUser> userManager)
     {
         _bookingService = bookingService;
         _userManager = userManager;
-        _uow = uow;
     }
 
     // GET: /Booking/Create/{serviceId}
@@ -45,7 +43,12 @@ public class BookingController : Controller
             return Challenge();
         }
     
-        var availableSlots = service.AvailabilitySlots!.Where(s => s.IsAvailable).ToList();
+        var now = DateTime.UtcNow;
+
+        var availableSlots = service.AvailabilitySlots!
+            .Where(s => s.IsAvailable && s.StartTime > now)
+            .ToList();
+        
         var slotsByDate = availableSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
     
         ViewData["SlotsByDate"] = slotsByDate;
@@ -96,7 +99,11 @@ public class BookingController : Controller
 
             if (service != null)
             {
-                var availableSlots = service.AvailabilitySlots!.Where(s => s.IsAvailable).ToList();
+                var now = DateTime.UtcNow;
+
+                var availableSlots = service.AvailabilitySlots!
+                    .Where(s => s.IsAvailable && s.StartTime > now)
+                    .ToList();
                 var slotsByDate = availableSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
 
                 ViewData["SlotsByDate"] = slotsByDate;
@@ -116,7 +123,10 @@ public class BookingController : Controller
 
             if (service != null)
             {
-                var reloadedSlots = service.AvailabilitySlots!.Where(s => s.IsAvailable).ToList();
+                var now = DateTime.UtcNow;
+                var reloadedSlots = service.AvailabilitySlots!
+                    .Where(s => s.IsAvailable && s.StartTime > now)
+                    .ToList();
                 var reloadedSlotsByDate = reloadedSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
 
                 ViewData["SlotsByDate"] = reloadedSlotsByDate;
@@ -149,33 +159,8 @@ public class BookingController : Controller
             return Challenge();
         }
 
-        // Load bookings with all required related entities
-        var bookings = await _uow.Bookings.GetAllAsync(
-            b => b.ClientId == currentUser.Id,
-            b => b.Service!,
-            b => b.Service!.Category!,
-            b => b.Provider!,
-            b => b.Provider!.Profile!,
-            b => b.AvailabilitySlot!
-        );
-
-        var now = DateTime.UtcNow;
-
-        var upcoming = bookings
-            .Where(b => b.ScheduledAt > now &&
-                        b.Status != BookingStatus.CancelledByClient &&
-                        b.Status != BookingStatus.CancelledByProvider &&
-                        b.Status != BookingStatus.Completed)
-            .OrderBy(b => b.ScheduledAt)
-            .AsEnumerable();
-
-        var past = bookings
-            .Where(b => b.ScheduledAt <= now ||
-                        b.Status == BookingStatus.CancelledByClient ||
-                        b.Status == BookingStatus.CancelledByProvider ||
-                        b.Status == BookingStatus.Completed)
-            .OrderByDescending(b => b.ScheduledAt)
-            .AsEnumerable();
+        // Use service layer instead of direct repository access
+        var (upcoming, past) = await _bookingService.GetClientBookingsAsync(currentUser.Id);
 
         var viewModel = (Upcoming: upcoming, Past: past);
         return View(viewModel);

@@ -5,6 +5,7 @@ using App.BLL.Services;
 using App.DTO.v1;
 using App.DTO.v1.Availability;
 using App.Domain;
+using App.BLL.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -46,21 +47,10 @@ public class AvailabilityController : ControllerBase
         if (service == null || !service.IsActive)
             return NotFound(new Message("Service not found"));
 
-        var slots = await _serviceService.GetServiceAvailabilitySlotsAsync(
-            serviceId.Value, startDate, endDate);
-
-        var slotDtos = slots.Select(s => new AvailabilitySlotDto
-        {
-            Id = s.Id,
-            StartTime = s.StartTime,
-            EndTime = s.EndTime,
-            IsAvailable = s.IsAvailable,
-            ServiceId = s.ServiceId,
-            ServiceTitle = service.Title ?? string.Empty,
-            ProviderName = service.Provider?.Profile?.FirstName + " " + service.Provider?.Profile?.LastName,
-            Notes = s.Notes,
-            CreatedAt = s.CreatedAt
-        }).ToList();
+         var slots = await _serviceService.GetServiceAvailabilitySlotsAsync(
+             serviceId.Value, startDate, endDate);
+ 
+         var slotDtos = slots.Select(s => AvailabilityMapper.ToDto(s, service)).Where(x => x != null).ToList()!;
 
         return Ok(new AvailabilityListDto { Slots = slotDtos });
     }
@@ -80,6 +70,7 @@ public class AvailabilityController : ControllerBase
         
         var services = await _myServicesService.GetUserServicesAsync(userId);
         var serviceList = services.ToList();
+        var serviceDict = serviceList.ToDictionary(s => s.Id);
 
         if (!serviceList.Any())
             return Ok(new AvailabilityListDto { Slots = new() });
@@ -92,9 +83,10 @@ public class AvailabilityController : ControllerBase
             
             var slots = await _myServicesService.GetAvailabilitySlotsAsync(
                 serviceId.Value, startDate, endDate);
-            
-            var slotDtos = slots.Select(s => MapToAvailabilitySlotDto(s, 
-                serviceList.FirstOrDefault(serv => serv.Id == s.ServiceId))).ToList();
+
+            var slotDtos = slots
+                .Select(s => AvailabilityMapper.ToDto(s, serviceDict[s.ServiceId]))
+                .ToList();
             
             return Ok(new AvailabilityListDto { Slots = slotDtos });
         }
@@ -106,10 +98,12 @@ public class AvailabilityController : ControllerBase
                 service.Id, startDate, endDate);
             allSlots.AddRange(slots);
         }
+        
 
-        var allSlotDtos = allSlots.Select(s => MapToAvailabilitySlotDto(s,
-            serviceList.FirstOrDefault(serv => serv.Id == s.ServiceId))).ToList();
-
+        var allSlotDtos = allSlots
+            .Select(s => MapToAvailabilitySlotDto(s, serviceDict[s.ServiceId]))
+            .ToList();
+        
         return Ok(new AvailabilityListDto { Slots = allSlotDtos });
     }
 
@@ -158,9 +152,11 @@ public class AvailabilityController : ControllerBase
             await _myServicesService.DeleteAvailabilitySlotAsync(id, targetSlot.ServiceId, userId);
             return NoContent();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return BadRequest(new Message(ex.Message));
+            // Log the error internally (logger not available in this context)
+            // Return generic error message to avoid information disclosure
+            return BadRequest(new Message("Failed to delete availability slot. Please try again."));
         }
     }
 
@@ -202,18 +198,18 @@ public class AvailabilityController : ControllerBase
         }
     }
 
-    private static AvailabilitySlotDto MapToAvailabilitySlotDto(AvailabilitySlot s, Service? service)
+    private AvailabilitySlotDto MapToAvailabilitySlotDto(AvailabilitySlot slot, App.Domain.Service service)
     {
-        return new AvailabilitySlotDto
+        return AvailabilityMapper.ToDto(slot, service) ?? new AvailabilitySlotDto
         {
-            Id = s.Id,
-            StartTime = s.StartTime,
-            EndTime = s.EndTime,
-            IsAvailable = s.IsAvailable,
-            ServiceId = s.ServiceId,
+            Id = slot.Id,
+            StartTime = slot.StartTime,
+            EndTime = slot.StartTime.AddMinutes(30),
+            IsAvailable = slot.IsAvailable,
+            ServiceId = slot.ServiceId,
             ServiceTitle = service?.Title ?? string.Empty,
-            Notes = s.Notes,
-            CreatedAt = s.CreatedAt
+            Notes = slot.Notes,
+            CreatedAt = slot.CreatedAt
         };
     }
 }

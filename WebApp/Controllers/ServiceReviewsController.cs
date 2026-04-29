@@ -62,7 +62,7 @@ public class ServiceReviewsController : Controller
         var userId = _userManager.GetUserId(User);
         
         // Check if current user is the provider - providers cannot review their own service
-        if (service.ProviderId.ToString() == userId)
+        if (service.ProviderId == Guid.Parse(userId!))
         {
             return Forbid();
         }
@@ -102,7 +102,7 @@ public class ServiceReviewsController : Controller
         var userId = _userManager.GetUserId(User);
         
         // Check if current user is the provider
-        if (service.ProviderId.ToString() == userId)
+        if (service.ProviderId == Guid.Parse(userId!))
         {
             return Forbid();
         }

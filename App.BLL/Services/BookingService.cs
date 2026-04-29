@@ -17,15 +17,24 @@ public class BookingService
     // 🔹 Получить сервис с слотами
     public async Task<Service?> GetServiceWithSlotsAsync(Guid serviceId)
     {
-        return await _uow.Services.FirstOrDefaultAsync(
+        var service = await _uow.Services.FirstOrDefaultAsync(
             s => s.Id == serviceId,
-#pragma warning disable CS8604 // Possible null reference argument
             s => s.Category!,
             s => s.Provider!,
             s => s.Provider!.Profile!,
             s => s.AvailabilitySlots!
-#pragma warning restore CS8604
         );
+
+        if (service == null) return null;
+
+        var now = DateTime.Now;
+
+        service.AvailabilitySlots = service.AvailabilitySlots!
+            .Where(s => s.IsAvailable && s.StartTime > now)
+            .OrderBy(s => s.StartTime)
+            .ToList();
+
+        return service;
     }
 
     // 🔹 Получить конкретный слот
@@ -48,6 +57,11 @@ public class BookingService
         var slot = await _uow.AvailabilitySlots.GetByIdAsync(slotId);
         if (slot == null || !slot.IsAvailable)
             throw new Exception("Slot is not available");
+
+        // Prevent booking slots in the past
+        var now = DateTime.Now;
+        if (slot.StartTime <= now)
+            throw new Exception("Cannot book a slot that has already started or is in the past");
 
         var booking = new Booking
         {
@@ -189,11 +203,11 @@ public class BookingService
 
     // 🔹 Список бронирований клиента (with date filter)
     public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetClientBookingsAsync(
-        Guid clientId, 
-        DateTime? startDate = null, 
+        Guid clientId,
+        DateTime? startDate = null,
         DateTime? endDate = null)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
 
         var query = _uow.Bookings.Query()
             .Include(b => b.Service)!
@@ -234,11 +248,11 @@ public class BookingService
 
     // 🔹 Список бронирований провайдера (with date filter)
     public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetProviderBookingsAsync(
-        Guid providerId, 
-        DateTime? startDate = null, 
+        Guid providerId,
+        DateTime? startDate = null,
         DateTime? endDate = null)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
 
         var query = _uow.Bookings.Query()
             .Include(b => b.Service)!
@@ -280,7 +294,7 @@ public class BookingService
     // 🔹 Слоты провайдера
     public async Task<IEnumerable<AvailabilitySlot>> GetProviderSlotsAsync(Guid providerId)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
 
         return await _uow.AvailabilitySlots.GetAllAsync(
             s => s.ProviderId == providerId &&
@@ -335,5 +349,47 @@ public class BookingService
         await _uow.SaveChangesAsync();
 
         return true;
+    }
+
+    // 🔹 Отменить прошлые бронирования (вызывается фоновым сервисом)
+    public async Task<int> CancelPastBookingsAsync()
+    {
+        var now = DateTime.Now;
+        var pastBookings = await _uow.Bookings.Query()
+            .Where(b => b.ScheduledAt <= now &&
+                       b.Status != BookingStatus.CancelledByClient &&
+                       b.Status != BookingStatus.CancelledByProvider &&
+                       b.Status != BookingStatus.Completed &&
+                       b.Status != BookingStatus.CancelledBySystem)
+            .ToListAsync();
+
+        int cancelledCount = 0;
+
+        foreach (var booking in pastBookings)
+        {
+            booking.Status = BookingStatus.CancelledBySystem;
+            booking.CancelledAt = now;
+            
+            // вернуть слот
+            if (booking.AvailabilitySlotId.HasValue)
+            {
+                var slot = await _uow.AvailabilitySlots.GetByIdAsync(booking.AvailabilitySlotId.Value);
+                if (slot != null)
+                {
+                    slot.IsAvailable = true;
+                    _uow.AvailabilitySlots.Update(slot);
+                }
+            }
+
+            _uow.Bookings.Update(booking);
+            cancelledCount++;
+        }
+
+        if (cancelledCount > 0)
+        {
+            await _uow.SaveChangesAsync();
+        }
+
+        return cancelledCount;
     }
 }

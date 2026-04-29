@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace WebApp.Areas.Root.Controllers;
 
 [Area("Root")]
-[Authorize(Roles = "root")]
+[Authorize(Roles = "root, admin")]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;

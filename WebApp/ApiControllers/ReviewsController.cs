@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using App.BLL.Services;
 using App.DTO.v1;
 using App.DTO.v1.Reviews;
+using App.BLL.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -32,20 +33,7 @@ public class ReviewsController : ControllerBase
         
         var (average, distribution) = ReviewService.CalculateRatingStats(reviews);
 
-        var reviewDtos = reviews.Select(r => new ReviewDto
-        {
-            Id = r.Id,
-            Rating = r.Rating,
-            Comment = r.Comment,
-            CreatedAt = r.CreatedAt,
-            RespondedAt = r.RespondedAt,
-            ServiceId = r.ServiceId,
-            ServiceTitle = r.Service?.Title ?? string.Empty,
-            ClientId = r.ClientId,
-            ClientFirstName = r.Client?.Profile?.FirstName ?? string.Empty,
-            ClientLastName = r.Client?.Profile?.LastName ?? string.Empty,
-            ClientImageUrl = null
-        }).ToList();
+         var reviewDtos = reviews.Select(ReviewMapper.ToDto).Where(x => x != null).ToList()!;
 
         return Ok(new ReviewListDto
         {
@@ -77,34 +65,15 @@ public class ReviewsController : ControllerBase
             var reviews = await _reviewService.GetServiceReviewsAsync(createDto.ServiceId);
             var createdReview = reviews.FirstOrDefault(r => r.Id == review.Id);
 
-            if (createdReview == null)
-                return CreatedAtAction(nameof(GetServiceReviews), new { serviceId = createDto.ServiceId }, new ReviewDto
-                {
-                    Id = review.Id,
-                    Rating = review.Rating,
-                    Comment = review.Comment,
-                    CreatedAt = review.CreatedAt,
-                    ServiceId = review.ServiceId,
-                    ClientId = review.ClientId
-                });
+             if (createdReview == null)
+                 return CreatedAtAction(nameof(GetServiceReviews), new { serviceId = createDto.ServiceId }, ReviewMapper.ToDto(review));
 
-            return CreatedAtAction(nameof(GetServiceReviews), new { serviceId = createDto.ServiceId }, new ReviewDto
-            {
-                Id = createdReview.Id,
-                Rating = createdReview.Rating,
-                Comment = createdReview.Comment,
-                CreatedAt = createdReview.CreatedAt,
-                RespondedAt = createdReview.RespondedAt,
-                ServiceId = createdReview.ServiceId,
-                ServiceTitle = createdReview.Service?.Title ?? string.Empty,
-                ClientId = createdReview.ClientId,
-                ClientFirstName = createdReview.Client?.Profile?.FirstName ?? string.Empty,
-                ClientLastName = createdReview.Client?.Profile?.LastName ?? string.Empty
-            });
+             return CreatedAtAction(nameof(GetServiceReviews), new { serviceId = createDto.ServiceId }, ReviewMapper.ToDto(createdReview));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return BadRequest(new Message(ex.Message));
+            // Log error internally, don't expose details
+            return BadRequest(new Message("Failed to create review. Please try again."));
         }
     }
 }

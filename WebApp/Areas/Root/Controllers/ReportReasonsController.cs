@@ -4,28 +4,27 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Contracts.DAL;
+using App.BLL.Services;
 using App.Domain;
 using WebApp.Areas.Root.ViewModels;
 
 namespace WebApp.Areas.Root.Controllers
 {
     [Area("Root")]
-    [Authorize(Roles = "root")]
-    [Authorize(Roles = "admin")]
+    [Authorize(Roles = "root,admin")]
     public class ReportReasonsController : Controller
     {
-        private readonly IUnitOfWork _uow;
+        private readonly ReportReasonService _reportReasonService;
 
-        public ReportReasonsController(IUnitOfWork uow)
+        public ReportReasonsController(ReportReasonService reportReasonService)
         {
-            _uow = uow;
+            _reportReasonService = reportReasonService;
         }
 
         // GET: ReportReasons
         public async Task<IActionResult> Index()
         {
-            return View(await _uow.ReportReasons.GetAllAsync());
+            return View(await _reportReasonService.GetReportReasonsAsync());
         }
 
         // GET: ReportReasons/Details/5
@@ -36,7 +35,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var reason = await _uow.ReportReasons.FirstOrDefaultAsync(r => r.Id == id);
+            var reason = await _reportReasonService.GetByIdAsync(id.Value);
             if (reason == null)
             {
                 return NotFound();
@@ -66,8 +65,7 @@ namespace WebApp.Areas.Root.Controllers
                     Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu)
                 };
                 
-                await _uow.ReportReasons.AddAsync(reason);
-                await _uow.SaveChangesAsync();
+                await _reportReasonService.AddAsync(reason);
                 return RedirectToAction(nameof(Index));
             }
             return View(model);
@@ -81,7 +79,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var reason = await _uow.ReportReasons.GetByIdAsync(id.Value);
+            var reason = await _reportReasonService.GetByIdAsync(id.Value);
             if (reason == null)
             {
                 return NotFound();
@@ -112,7 +110,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var reason = await _uow.ReportReasons.GetByIdAsync(id);
+            var reason = await _reportReasonService.GetByIdAsync(id);
             if (reason == null)
             {
                 return NotFound();
@@ -120,26 +118,11 @@ namespace WebApp.Areas.Root.Controllers
 
             if (ModelState.IsValid)
             {
-                try
-                {
-                    reason.IsActive = model.IsActive;
-                    reason.Name = MapToLangStr(model.NameEn, model.NameEt, model.NameRu);
-                    reason.Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu);
-                    
-                    _uow.ReportReasons.Update(reason);
-                    await _uow.SaveChangesAsync();
-                }
-                catch
-                {
-                    if (!await ReportReasonExists(reason.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                reason.IsActive = model.IsActive;
+                reason.Name = MapToLangStr(model.NameEn, model.NameEt, model.NameRu);
+                reason.Description = MapToLangStr(model.DescriptionEn, model.DescriptionEt, model.DescriptionRu);
+                
+                await _reportReasonService.UpdateAsync(reason);
                 return RedirectToAction(nameof(Index));
             }
             return View(model);
@@ -153,7 +136,7 @@ namespace WebApp.Areas.Root.Controllers
                 return NotFound();
             }
 
-            var reason = await _uow.ReportReasons.FirstOrDefaultAsync(r => r.Id == id);
+            var reason = await _reportReasonService.GetByIdAsync(id.Value);
             if (reason == null)
             {
                 return NotFound();
@@ -167,19 +150,8 @@ namespace WebApp.Areas.Root.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(Guid id)
         {
-            var reason = await _uow.ReportReasons.FirstOrDefaultAsync(r => r.Id == id);
-            if (reason != null)
-            {
-                _uow.ReportReasons.Remove(reason);
-            }
-
-            await _uow.SaveChangesAsync();
+            await _reportReasonService.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        private async Task<bool> ReportReasonExists(Guid id)
-        {
-            return (await _uow.ReportReasons.GetByIdAsync(id)) != null;
         }
 
         private static LangStr MapToLangStr(string nameEn, string? nameEt, string? nameRu)

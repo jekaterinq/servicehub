@@ -5,6 +5,7 @@ using App.BLL.Services;
 using App.DTO.v1;
 using App.DTO.v1.Reports;
 using App.Domain.Enums;
+using App.BLL.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -33,8 +34,8 @@ public class ReportsController : ControllerBase
         var userId = User.UserId();
         var reports = await _reportService.GetReportsByUserAsync(userId);
         
-        var reportDtos = reports.Select(MapToReportDto).ToList();
-        return Ok(new ReportListDto { Reports = reportDtos });
+         var reportDtos = reports.Select(ReportMapper.ToDto).Where(x => x != null).ToList()!;
+         return Ok(new ReportListDto { Reports = reportDtos });
     }
 
     [HttpGet("{id}")]
@@ -52,7 +53,7 @@ public class ReportsController : ControllerBase
         if (report.ReporterId != userId)
             return Forbid();
 
-        return Ok(MapToReportDto(report));
+         return Ok(ReportMapper.ToDto(report));
     }
 
     [HttpPost]
@@ -83,52 +84,32 @@ public class ReportsController : ControllerBase
             var createdReport = await _reportService.GetReportByIdAsync(report.Id);
             return CreatedAtAction(nameof(GetReport), new { id = report.Id }, MapToReportDto(createdReport!));
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return BadRequest(new Message(ex.Message));
+            // Log error internally, don't expose details
+            return BadRequest(new Message("Failed to create report. Please try again."));
         }
     }
 
-    private static ReportDto MapToReportDto(App.Domain.Report r)
+    private ReportDto MapToReportDto(App.Domain.Report report)
     {
-        string? targetTitle = null;
-        
-        if (r.TargetEntity != null)
+        return ReportMapper.ToDto(report) ?? new ReportDto
         {
-            if (r.TargetType == ReportTargetType.Service)
-            {
-                var service = r.TargetEntity as App.Domain.Service;
-                targetTitle = service?.Title;
-            }
-            else if (r.TargetType == ReportTargetType.Booking)
-            {
-                var booking = r.TargetEntity as App.Domain.Booking;
-                targetTitle = booking?.Service?.Title;
-            }
-            else if (r.TargetType == ReportTargetType.Profile)
-            {
-                var profile = r.TargetEntity as App.Domain.Profile;
-                targetTitle = $"{profile?.FirstName} {profile?.LastName}";
-            }
-        }
-
-        return new ReportDto
-        {
-            Id = r.Id,
-            TargetType = r.TargetType.ToString(),
-            TargetId = r.TargetId,
-            TargetTitle = targetTitle,
-            ReportReasonId = r.ReportReasonId,
-            ReportReasonName = r.ReportReason?.Name?.ToString(),
-            Title = r.Title ?? string.Empty,
-            Description = r.Description ?? string.Empty,
-            Status = r.Status.ToString(),
-            AdminResponse = r.AdminResponse,
-            CreatedAt = r.CreatedAt,
-            UpdatedAt = r.UpdatedAt,
-            ReporterId = r.ReporterId,
-            ReporterFirstName = r.Reporter?.Profile?.FirstName ?? string.Empty,
-            ReporterLastName = r.Reporter?.Profile?.LastName ?? string.Empty
+            Id = report.Id,
+            TargetType = report.TargetType.ToString(),
+            TargetId = report.TargetId,
+            TargetTitle = null,
+            ReportReasonId = report.ReportReasonId,
+            ReportReasonName = report.ReportReason?.Name?.ToString(),
+            Title = report.Title ?? string.Empty,
+            Description = report.Description ?? string.Empty,
+            Status = report.Status.ToString(),
+            AdminResponse = report.AdminResponse,
+            CreatedAt = report.CreatedAt,
+            UpdatedAt = report.UpdatedAt,
+            ReporterId = report.ReporterId,
+            ReporterFirstName = report.Reporter?.Profile?.FirstName ?? string.Empty,
+            ReporterLastName = report.Reporter?.Profile?.LastName ?? string.Empty
         };
     }
 }
