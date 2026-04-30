@@ -60,6 +60,15 @@ namespace App.Resources.Views.Reports {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Already Reported.
+        /// </summary>
+        public static string AlreadyReported {
+            get {
+                return ResourceManager.GetString("AlreadyReported", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Back to My Bookings.
         /// </summary>
         public static string BackToMyBookings {

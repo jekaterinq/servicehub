@@ -1,11 +1,7 @@
-@model IEnumerable<App.Domain.Report>
-
-@{
-    ViewData["Title"] = App.Resources.Views.Reports.Index.PageTitle;
-}
+@model WebApp.ViewModels.ReportsIndexViewModel
 
 <div class="container">
-    <h1>@ViewData["Title"]</h1>
+    <h1>@App.Resources.Views.Reports.Index.PageTitle</h1>
     
     @if (TempData["Success"] != null)
     {
@@ -21,7 +17,7 @@
         </div>
     }
     
-    @if (Model.Any())
+    @if (Model.Reports.Any())
     {
         <table class="table table-striped">
             <thead>
@@ -34,16 +30,16 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var report in Model)
+                @foreach (var report in Model.Reports)
                 {
                     <tr>
                         <td>
                             <a asp-action="Details" asp-route-id="@report.Id">@report.Title</a>
                         </td>
-                        <td>@report.ReportReason?.Name.Translate()</td>
+                        <td>@report.Category</td>
                         <td>
                             <span class="badge bg-@GetStatusBadgeClass(report.Status)">
-                                @GetLocalizedStatus(report.Status)
+                                @report.Status
                             </span>
                         </td>
                         <td>@report.CreatedAt.ToString("g")</td>

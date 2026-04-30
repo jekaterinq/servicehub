@@ -127,4 +127,13 @@
     <data name="DurationMinutesAbbrev" xml:space="preserve">
         <value>мин</value>
     </data>
+    <data name="Save" xml:space="preserve">
+        <value>Сохранить</value>
+    </data>
+    <data name="EditPageTitle" xml:space="preserve">
+        <value>Изменить</value>
+    </data>
+    <data name="Success" xml:space="preserve">
+        <value>Услуга создана успешно.</value>
+    </data>
 </root>

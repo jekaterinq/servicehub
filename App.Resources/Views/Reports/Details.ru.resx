@@ -20,7 +20,7 @@
         <value>Детали отчёта</value>
     </data>
     <data name="ReportInformation" xml:space="preserve">
-        <value>Информация об отчёте</value>
+        <value>Информация о жалобе</value>
     </data>
     <data name="TitleLabel" xml:space="preserve">
         <value>Заголовок</value>
@@ -41,7 +41,7 @@
         <value>Ответ администратора</value>
     </data>
     <data name="BackToMyReports" xml:space="preserve">
-        <value>Назад к моим отчётам</value>
+        <value>Назад к моим жалобам</value>
     </data>
     <data name="General" xml:space="preserve">
         <value>Общее</value>

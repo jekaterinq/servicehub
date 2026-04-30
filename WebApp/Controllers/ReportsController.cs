@@ -1,12 +1,9 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using App.BLL.Services;
-using App.Domain;
 using App.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
@@ -28,221 +25,136 @@ public class ReportsController : Controller
         _userManager = userManager;
     }
 
-    // GET: /Reports
+    // ---------- INDEX ----------
     public async Task<IActionResult> Index()
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
 
-        var reports = await _reportService.GetReportsByUserAsync(currentUser.Id);
-        return View(reports);
+        var reports = await _reportService.GetReportsByUserAsync(user.Id);
+
+        var vm = new ReportsIndexViewModel
+        {
+            Reports = reports.Select(r => new ReportItemViewModel
+            {
+                Id = r.Id,
+                Title = r.Title,
+                Category = r.ReportReason?.Name?.Translate(),
+                Status = r.Status,
+                CreatedAt = r.CreatedAt
+            }).ToList()
+        };
+
+        return View(vm);
     }
 
-    // GET: /Reports/Create/{bookingId}
+    // ---------- CREATE GET ----------
     [HttpGet]
     public async Task<IActionResult> Create(Guid bookingId)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
+
+        var booking = await _bookingService.GetBookingDetailsForUserAsync(bookingId, user.Id);
+        if (booking == null) return NotFound();
+
+        if (await _reportService.HasUserReportedTargetAsync(
+            ReportTargetType.Booking, bookingId, user.Id))
         {
-            return Challenge();
+            TempData["Error"] = @App.Resources.Views.Reports.Index.AlreadyReported;
+            return RedirectToAction("Index");
         }
 
-        // Get the booking details (supports both client and provider)
-        var booking = await _bookingService.GetBookingDetailsForUserAsync(bookingId, currentUser.Id);
-        if (booking == null)
-        {
-            return NotFound("Booking not found or you don't have permission to report this booking.");
-        }
-
-        // Check if user already reported this booking
-        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Booking, bookingId, currentUser.Id);
-        if (alreadyReported)
-        {
-            TempData["Error"] = "You have already reported this booking.";
-            return RedirectToAction("Index", "Reports");
-        }
-
-        // Get available reasons
         var reasons = await _reportService.GetActiveReasonsAsync();
 
-        ViewData["Booking"] = booking;
-        ViewData["Reasons"] = reasons.ToList();
+        var vm = new ReportCreateViewModel
+        {
+            TargetId = bookingId,
+            TargetTitle = booking.Service?.Title ?? "Unknown",
+            ProviderName = booking.Provider?.Profile != null
+                ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}"
+                : null,
+            ScheduledAt = booking.ScheduledAt,
+            Reasons = reasons.Select(r => new ReportReasonItemViewModel
+            {
+                Id = r.Id,
+                Name = r.Name?.Translate() ?? "",
+                Description = r.Description?.Translate()
+            }).ToList()
+        };
 
-        return View();
+        return View(vm);
     }
 
-    // POST: /Reports/Create/{bookingId}
+    // ---------- CREATE POST ----------
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Guid bookingId, Guid? ReportReasonId, string Title, string Description)
+    public async Task<IActionResult> Create(Guid bookingId, ReportCreateViewModel vm)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
 
-        // Validate booking exists and user is part of it (supports both client and provider)
-        var booking = await _bookingService.GetBookingDetailsForUserAsync(bookingId, currentUser.Id);
-        if (booking == null)
-        {
-            return NotFound("Booking not found or you don't have permission to report this booking.");
-        }
+        var booking = await _bookingService.GetBookingDetailsForUserAsync(bookingId, user.Id);
+        if (booking == null) return NotFound();
 
-        // Check if user already reported this booking
-        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Booking, bookingId, currentUser.Id);
-        if (alreadyReported)
-        {
-            TempData["Error"] = "You have already reported this booking.";
-            return RedirectToAction("Index", "Reports");
-        }
+        if (string.IsNullOrWhiteSpace(vm.CreateTitle))
+            ModelState.AddModelError(nameof(vm.CreateTitle), "Required");
 
-        if (string.IsNullOrWhiteSpace(Title))
-        {
-            ModelState.AddModelError("Title", "Title is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(Description))
-        {
-            ModelState.AddModelError("Description", "Description is required.");
-        }
+        if (string.IsNullOrWhiteSpace(vm.CreateDescription))
+            ModelState.AddModelError(nameof(vm.CreateDescription), "Required");
 
         if (!ModelState.IsValid)
         {
             var reasons = await _reportService.GetActiveReasonsAsync();
-            ViewData["Booking"] = booking;
-            ViewData["Reasons"] = reasons.ToList();
-            return View();
+
+            vm.TargetTitle = booking.Service?.Title ?? "";
+            vm.ProviderName = booking.Provider?.Profile != null
+                ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}"
+                : null;
+            vm.ScheduledAt = booking.ScheduledAt;
+            vm.Reasons = reasons.Select(r => new ReportReasonItemViewModel
+            {
+                Id = r.Id,
+                Name = r.Name?.Translate() ?? "",
+                Description = r.Description?.Translate()
+            }).ToList();
+
+            return View(vm);
         }
 
         await _reportService.CreateReportAsync(
             ReportTargetType.Booking,
             bookingId,
-            ReportReasonId,
-            Title.Trim(),
-            Description.Trim(),
-            currentUser.Id);
+            vm.ReportReasonId,
+            vm.CreateTitle!,
+            vm.CreateDescription!,
+            user.Id);
 
-        TempData["Success"] = "Report submitted successfully.";
         return RedirectToAction("Index");
     }
 
-    // GET: /Reports/Details/{id}
-    [HttpGet]
+    // ---------- DETAILS ----------
     public async Task<IActionResult> Details(Guid id)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null) return Challenge();
 
         var report = await _reportService.GetReportByIdAsync(id);
-        if (report == null)
+        if (report == null) return NotFound();
+
+        if (report.ReporterId != user.Id) return Forbid();
+
+        var vm = new ReportDetailsViewModel
         {
-            return NotFound();
-        }
+            Id = report.Id,
+            Title = report.Title,
+            Category = report.ReportReason?.Name?.Translate(),
+            Status = report.Status,
+            CreatedAt = report.CreatedAt,
+            Description = report.Description,
+            AdminResponse = report.AdminResponse
+        };
 
-        // Only allow the reporter to see their own reports
-        if (report.ReporterId != currentUser.Id)
-        {
-            return Forbid();
-        }
-
-        return View(report);
-    }
-
-    // GET: /Reports/CreateService/{serviceId}
-    [HttpGet]
-    public async Task<IActionResult> CreateService(Guid serviceId)
-    {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
-
-        // Get the service details
-        var service = await _reportService.GetServiceByIdAsync(serviceId);
-        if (service == null)
-        {
-            return NotFound("Service not found.");
-        }
-
-        // Check if user already reported this service
-        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Service, serviceId, currentUser.Id);
-        if (alreadyReported)
-        {
-            TempData["Error"] = "You have already reported this service.";
-            return RedirectToAction("Index", "Reports");
-        }
-
-        // Get available reasons
-        var reasons = await _reportService.GetActiveReasonsAsync();
-
-        ViewData["Service"] = service;
-        ViewData["Reasons"] = reasons.ToList();
-
-        return View("Create");
-    }
-
-    // POST: /Reports/CreateService/{serviceId}
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateService(Guid serviceId, Guid? ReportReasonId, string Title, string Description)
-    {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
-
-        // Validate service exists
-        var service = await _reportService.GetServiceByIdAsync(serviceId);
-        if (service == null)
-        {
-            return NotFound("Service not found.");
-        }
-
-        // Check if user already reported this service
-        var alreadyReported = await _reportService.HasUserReportedTargetAsync(ReportTargetType.Service, serviceId, currentUser.Id);
-        if (alreadyReported)
-        {
-            TempData["Error"] = "You have already reported this service.";
-            return RedirectToAction("Index", "Reports");
-        }
-
-        if (string.IsNullOrWhiteSpace(Title))
-        {
-            ModelState.AddModelError("Title", "Title is required.");
-        }
-
-        if (string.IsNullOrWhiteSpace(Description))
-        {
-            ModelState.AddModelError("Description", "Description is required.");
-        }
-
-        if (!ModelState.IsValid)
-        {
-            var reasons = await _reportService.GetActiveReasonsAsync();
-            ViewData["Service"] = service;
-            ViewData["Reasons"] = reasons.ToList();
-            return View("Create");
-        }
-
-        await _reportService.CreateReportAsync(
-            ReportTargetType.Service,
-            serviceId,
-            ReportReasonId,
-            Title.Trim(),
-            Description.Trim(),
-            currentUser.Id);
-
-        TempData["Success"] = "Report submitted successfully.";
-        return RedirectToAction("Index");
+        return View(vm);
     }
 }

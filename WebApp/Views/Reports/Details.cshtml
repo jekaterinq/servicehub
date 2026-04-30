@@ -1,11 +1,7 @@
-@model App.Domain.Report
-
-@{
-    ViewData["Title"] = App.Resources.Views.Reports.Details.PageTitle;
-}
+@model WebApp.ViewModels.ReportDetailsViewModel
 
 <div class="container">
-    <h1>@ViewData["Title"]</h1>
+    <h1>@App.Resources.Views.Reports.Details.PageTitle</h1>
     
     <div class="card">
         <div class="card-header">
@@ -17,7 +13,7 @@
                 <dd class="col-sm-9">@Model.Title</dd>
                 
                 <dt class="col-sm-3">@App.Resources.Views.Reports.Details.CategoryLabel</dt>
-                <dd class="col-sm-9">@(Model.ReportReason?.Name.Translate() ?? App.Resources.Views.Reports.Details.General)</dd>
+                <dd class="col-sm-9">@(Model.Category ?? App.Resources.Views.Reports.Details.General)</dd>
                 
                 <dt class="col-sm-3">@App.Resources.Views.Reports.Details.StatusLabel</dt>
                 <dd class="col-sm-9">

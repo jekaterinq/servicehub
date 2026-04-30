@@ -64,4 +64,10 @@
   <data name="NotAvailable" xml:space="preserve">
     <value>N/A</value>
   </data>
+  <data name="SuccessDelete" xml:space="preserve">
+    <value>Service deleted successfully.</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value />
+  </data>
 </root>

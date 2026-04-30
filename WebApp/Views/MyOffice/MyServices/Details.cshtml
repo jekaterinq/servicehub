@@ -1,4 +1,4 @@
-@model App.Domain.Service
+@model WebApp.ViewModels.MyServiceDetailsViewModel
 
 @{
     ViewData["Title"] = "Service Details";
@@ -15,44 +15,32 @@
         <hr />
         
         <dl class="row">
-            <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Title)
-            </dt>
+            <dt class="col-sm-3">Title</dt>
+            <dd class="col-sm-9">@Model.Title</dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9">@Model.Description</dd>
+
+            <dt class="col-sm-3">Price</dt>
+            <dd class="col-sm-9">@Model.Price €</dd>
+
+            <dt class="col-sm-3">Duration</dt>
+            <dd class="col-sm-9">@Model.DurationMinutes min</dd>
+
+            <dt class="col-sm-3">Category</dt>
+            <dd class="col-sm-9">@Model.Category</dd>
+
+            <dt class="col-sm-3">Location</dt>
             <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Title)
+                @Model.City
+                @if (!string.IsNullOrEmpty(Model.City) && !string.IsNullOrEmpty(Model.Country))
+                {
+                    <text>, </text>
+                }
+                @Model.Country
             </dd>
-            
-            <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Description)
-            </dt>
-            <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Description)
-            </dd>
-            
-            <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Price)
-            </dt>
-            <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.Price) €
-            </dd>
-            
-            <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.DurationMinutes)
-            </dt>
-            <dd class="col-sm-9">
-                @Html.DisplayFor(model => model.DurationMinutes) min
-            </dd>
-            
-            <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.Category)
-            </dt>
-            <dd class="col-sm-9">
-                @(Model.Category?.Name ?? "N/A")
-            </dd>
-            
-            <dt class="col-sm-3">
-                @Html.DisplayNameFor(model => model.IsActive)
-            </dt>
+
+            <dt class="col-sm-3">Status</dt>
             <dd class="col-sm-9">
                 @if (Model.IsActive)
                 {

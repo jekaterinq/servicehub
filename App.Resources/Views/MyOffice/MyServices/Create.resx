@@ -127,4 +127,10 @@
     <data name="DurationMinutesAbbrev" xml:space="preserve">
         <value>min</value>
     </data>
+    <data name="Save" xml:space="preserve">
+        <value>Save</value>
+    </data>
+    <data name="Success" xml:space="preserve">
+        <value>Service created successfully.</value>
+    </data>
 </root>

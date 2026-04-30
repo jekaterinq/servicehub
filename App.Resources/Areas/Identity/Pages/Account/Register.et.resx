@@ -23,12 +23,6 @@
     <data name="CreateNewAccount" xml:space="preserve">
         <value>Loo uus konto.</value>
     </data>
-    <data name="FirstName" xml:space="preserve">
-        <value>Eesnimi</value>
-    </data>
-    <data name="LastName" xml:space="preserve">
-        <value>Perenimi</value>
-    </data>
     <data name="Username" xml:space="preserve">
         <value>Kasutajanimi</value>
     </data>

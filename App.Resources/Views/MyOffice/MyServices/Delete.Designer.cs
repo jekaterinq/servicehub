@@ -69,6 +69,15 @@ namespace App.Resources.Views.MyOffice.MyServices {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        public static string BackToList {
+            get {
+                return ResourceManager.GetString("BackToList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Back to My Services.
         /// </summary>
         public static string BackToMyServices {
@@ -191,6 +200,15 @@ namespace App.Resources.Views.MyOffice.MyServices {
         public static string Status {
             get {
                 return ResourceManager.GetString("Status", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Service deleted successfully..
+        /// </summary>
+        public static string SuccessDelete {
+            get {
+                return ResourceManager.GetString("SuccessDelete", resourceCulture);
             }
         }
         

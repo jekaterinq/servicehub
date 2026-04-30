@@ -38,7 +38,7 @@
         <value>Пожалуйста, опишите проблему подробно...</value>
     </data>
     <data name="SubmitButton" xml:space="preserve">
-        <value>Отправить отчёт</value>
+        <value>Отправить жалобу</value>
     </data>
     <data name="CancelButton" xml:space="preserve">
         <value>Отмена</value>

@@ -1,130 +1,45 @@
-@model App.Domain.Review
-
-@{
-    var service = (App.Domain.Service)ViewData["Service"]!;
-    var hasCompletedBooking = (bool)ViewData["HasCompletedBooking"]!;
-
-    ViewData["Title"] = $"Write Review - {service.Title}";
-}
+@model WebApp.ViewModels.ServiceReviewsViewModel
 
 <div class="container py-4">
-    <!-- Back Link -->
+
     <div class="mb-3">
-        <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@service.Id" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> @App.Resources.Views.ServiceReviews.Create.BackToReviews
+        <a asp-action="Index"
+           asp-route-serviceId="@Model.ServiceId"
+           class="btn btn-outline-secondary">
+            ← Back
         </a>
     </div>
 
-    <!-- Service Header -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <h2 class="card-title mb-2">@service.Title</h2>
-            @if (service.Provider?.Profile != null)
+    <h2>@Model.ServiceTitle</h2>
+
+    @if (!Model.HasCompletedBooking)
+    {
+        <div class="alert alert-warning">
+            You must complete booking before review
+        </div>
+    }
+
+    <form asp-action="Create" asp-route-serviceId="@Model.ServiceId" method="post">
+
+        <div class="mb-3">
+            <label>Rating</label>
+
+            @for (int i = 1; i <= 5; i++)
             {
-                <p class="text-muted mb-0">
-                    @App.Resources.Views.ServiceReviews.Create.By @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
-                        ? App.Resources.Views.ServiceReviews.Create.ServiceProvider 
-                        : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
-                </p>
+                <input type="radio" name="Rating" value="@i" /> @i
             }
         </div>
-    </div>
 
-    <!-- Review Form -->
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">@App.Resources.Views.ServiceReviews.Create.WriteReviewHeader</h5>
-                </div>
-                <div class="card-body">
-                    @if (TempData["Error"] != null)
-                    {
-                        <div class="alert alert-danger">
-                            @TempData["Error"]
-                        </div>
-                    }
-
-                    @if (!hasCompletedBooking)
-                    {
-                        <div class="alert alert-warning">
-                            <i class="bi bi-exclamation-triangle me-2"></i>
-                            @App.Resources.Views.ServiceReviews.Create.NeedBookingMessage
-                            <a asp-controller="Booking" asp-action="Create" asp-route-serviceId="@service.Id" class="alert-link">@App.Resources.Views.ServiceReviews.Create.BookThisServiceNow</a>
-                        </div>
-                    }
-
-                    <form asp-controller="ServiceReviews" asp-action="Create" asp-route-serviceId="@service.Id" method="post">
-                        @Html.AntiForgeryToken()
-
-                        <div class="mb-4">
-                            <label class="form-label fw-medium">@App.Resources.Views.ServiceReviews.Create.RatingQuestion</label>
-                            <div class="star-rating">
-                                @for (int i = 5; i >= 1; i--)
-                                {
-                                    <input type="radio" class="star-input" name="Rating" id="rating@(i)" value="@i" required />
-                                    <label class="star-label" for="rating@(i)">
-                                        <i class="bi bi-star-fill star-icon"></i>
-                                    </label>
-                                }
-                            </div>
-                            <div class="invalid-feedback d-block">@App.Resources.Views.ServiceReviews.Create.SelectRating</div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label asp-for="Comment" class="form-label fw-medium">@App.Resources.Views.ServiceReviews.Create.CommentLabel</label>
-                            <textarea asp-for="Comment" class="form-control" rows="4" 
-                                placeholder="@App.Resources.Views.ServiceReviews.Create.CommentPlaceholder"
-                                maxlength="500"></textarea>
-                            <div class="form-text">@App.Resources.Views.ServiceReviews.Create.MaxCharacters</div>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@service.Id" class="btn btn-outline-secondary">
-                                @App.Resources.Views.ServiceReviews.Create.Cancel
-                            </a>
-                            <button type="submit" class="btn btn-primary" @(hasCompletedBooking ? "" : "disabled")>
-                                <i class="bi bi-send"></i> @App.Resources.Views.ServiceReviews.Create.SubmitReview
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+        <div class="mb-3">
+            <label>Comment</label>
+            <textarea asp-for="Comment" class="form-control"></textarea>
         </div>
-    </div>
+
+        <button type="submit" class="btn btn-primary"
+                @(Model.HasCompletedBooking ? "" : "disabled")>
+            Submit
+        </button>
+
+    </form>
+
 </div>
-
-<style>
-    .star-rating {
-        display: flex;
-        flex-direction: row-reverse;
-        justify-content: flex-end;
-        gap: 0.25rem;
-    }
-
-    .star-input {
-        position: absolute;
-        opacity: 0;
-        width: 0;
-        height: 0;
-    }
-
-    .star-label {
-        cursor: pointer;
-        padding: 0.25rem;
-        transition: transform 0.1s;
-    }
-
-    .star-label:hover,
-    .star-label:hover ~ .star-label,
-    .star-input:checked ~ .star-label .star-icon {
-        color: #ffc107;
-        transform: scale(1.1);
-    }
-
-    .star-icon {
-        font-size: 2rem;
-        color: #6c757d;
-        transition: color 0.1s;
-    }
-</style>

@@ -64,4 +64,7 @@
   <data name="NotAvailable" xml:space="preserve">
     <value>Puudub</value>
   </data>
+  <data name="SuccessDelete" xml:space="preserve">
+    <value>Teenus kustutati edukalt.</value>
+  </data>
 </root>

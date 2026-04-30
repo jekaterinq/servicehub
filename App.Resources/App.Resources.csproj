@@ -105,6 +105,10 @@
         <Generator>PublicResXFileCodeGenerator</Generator>
         <LastGenOutput>_ReportFormFields.Designer.cs</LastGenOutput>
       </EmbeddedResource>
+      <EmbeddedResource Update="Views\MyOffice\MyServices\Edit.resx">
+        <Generator>PublicResXFileCodeGenerator</Generator>
+        <LastGenOutput>Edit.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -227,6 +231,11 @@
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>
         <DependentUpon>_ReportFormFields.resx</DependentUpon>
+      </Compile>
+      <Compile Update="Views\MyOffice\MyServices\Edit.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>Edit.resx</DependentUpon>
       </Compile>
     </ItemGroup>
 

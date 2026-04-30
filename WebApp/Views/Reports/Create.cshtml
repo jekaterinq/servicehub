@@ -1,80 +1,60 @@
-@model App.Domain.Report
-
-@{
-    ViewData["Title"] = App.Resources.Views.Reports.Create.PageTitle;
-    var booking = ViewData["Booking"] as App.Domain.Booking;
-    var service = ViewData["Service"] as App.Domain.Service;
-    var reasons = ViewData["Reasons"] as List<App.Domain.ReportReason>;
-    var targetType = Context.Request.Query["targetType"].ToString();
-}
+@model WebApp.ViewModels.ReportCreateViewModel
 
 <div class="container">
-    <h1>@ViewData["Title"]</h1>
-    
+
+    <h2>@App.Resources.Views.Reports.Create.PageTitle</h2>
+
     <div class="card mb-4">
-        <div class="card-header">
-            <h5>
-                @if (booking != null)
-                {
-                    <text>@App.Resources.Views.Reports._ReportFormFields.BookingDetails</text>
-                }
-                else if (service != null)
-                {
-                    <text>@App.Resources.Views.Reports._ReportFormFields.ServiceDetails</text>
-                }
-            </h5>
-        </div>
         <div class="card-body">
-            @if (booking != null)
+
+            <p><strong>@Model.TargetTitle</strong></p>
+
+            @if (!string.IsNullOrEmpty(Model.ProviderName))
             {
-                <dl class="row">
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ServiceLabel</dt>
-                    <dd class="col-sm-9">@booking.Service?.Title</dd>
-                    
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ProviderLabel</dt>
-                    <dd class="col-sm-9">@(booking.Provider?.Profile != null ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}" : App.Resources.Views.Reports._ReportFormFields.NotAvailable)</dd>
-                    
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ScheduledAtLabel</dt>
-                    <dd class="col-sm-9">@booking.ScheduledAt.ToString("g")</dd>
-                    
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.StatusLabel</dt>
-                    <dd class="col-sm-9">@booking.Status</dd>
-                </dl>
+                <p>@Model.ProviderName</p>
             }
-            else if (service != null)
+
+            @if (Model.ScheduledAt != null)
             {
-                <dl class="row">
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.TitleLabel2</dt>
-                    <dd class="col-sm-9">@service.Title</dd>
-                    
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.ProviderLabel</dt>
-                    <dd class="col-sm-9">@(service.Provider?.Profile != null ? $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}" : App.Resources.Views.Reports._ReportFormFields.NotAvailable)</dd>
-                    
-                    <dt class="col-sm-3">@App.Resources.Views.Reports._ReportFormFields.CategoryLabel</dt>
-                    <dd class="col-sm-9">@service.Category?.Name</dd>
-                </dl>
+                <p>@Model.ScheduledAt.Value.ToString("g")</p>
             }
+
         </div>
     </div>
 
-    <div class="row">
-        <div class="col-md-8">
-            @if (service != null)
-            {
-                <form asp-action="CreateService" asp-route-serviceId="@Context.Request.Query["serviceId"]" method="post">
-                    @Html.AntiForgeryToken()
-                    
-                    <partial name="_ReportFormFields" model="reasons" />
-                </form>
-            }
-            else
-            {
-                <form asp-action="Create" asp-route-bookingId="@Context.Request.Query["bookingId"]" method="post">
-                    @Html.AntiForgeryToken()
-                    
-                    <partial name="_ReportFormFields" model="reasons" />
-                </form>
-            }
+    <form asp-action="Create" asp-route-bookingId="@Model.TargetId" method="post">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label>@App.Resources.Views.Reports._ReportFormFields.ReportReasonLabel</label>
+            <select asp-for="ReportReasonId" class="form-control">
+                <option value="">
+                    @App.Resources.Views.Reports._ReportFormFields.SelectReason
+                </option>
+                @foreach (var r in Model.Reasons ?? new List<WebApp.ViewModels.ReportReasonItemViewModel>())
+                {
+                    <option value="@r.Id">@r.Name</option>
+                }
+            </select>
         </div>
-    </div>
+
+        <div class="mb-3">
+            <label>@App.Resources.Views.Reports._ReportFormFields.TitleLabel</label>
+            <input asp-for="CreateTitle" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>@App.Resources.Views.Reports._ReportFormFields.DescriptionLabel2</label>
+            <textarea asp-for="CreateDescription" class="form-control"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            @App.Resources.Views.Reports._ReportFormFields.SubmitButton
+        </button>
+
+    </form>
+
 </div>

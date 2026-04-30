@@ -36,7 +36,25 @@ public class MyServicesController : Controller
 
         var services = await _myServicesService.GetUserServicesAsync(user.Id);
 
-        return View("~/Views/MyOffice/MyServices/Index.cshtml", services);
+        var vm = new MyServicesIndexViewModel
+        {
+            Services = services.Select(s => new MyServiceItemViewModel
+            {
+                Id = s.Id,
+                Title = s.Title ?? "",
+                Category = s.Category?.Name?.Translate() ?? "N/A",
+
+                Price = s.Price,
+                DurationMinutes = s.DurationMinutes,
+
+                City = s.City?.Name,
+                Country = s.Country.Name,
+
+                IsActive = s.IsActive
+            }).ToList()
+        };
+
+        return View("~/Views/MyOffice/MyServices/Index.cshtml", vm);
     }
 
     // GET: /MyServices/Create
@@ -48,14 +66,14 @@ public class MyServicesController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        var viewModel = await LoadDropdownsForViewModel(new ServiceViewModel(), user.Id);
+        var viewModel = await LoadDropdownsForViewModel(new MyServicesViewModel(), user.Id);
         return View("~/Views/MyOffice/MyServices/Create.cshtml", viewModel);
     }
 
     // POST: /MyServices/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(ServiceViewModel viewModel)
+    public async Task<IActionResult> Create(MyServicesViewModel viewModel)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
@@ -87,7 +105,7 @@ public class MyServicesController : Controller
 
         await _myServicesService.CreateServiceAsync(service, viewModel.Tags);
 
-        TempData["SuccessMessage"] = "Service created successfully.";
+        TempData["SuccessMessage"] = App.Resources.Views.MyOffice.MyServices.Create.Success;
         return RedirectToAction("Index", "MyServices");
     }
 
@@ -115,7 +133,7 @@ public class MyServicesController : Controller
         // Load tags for the service
         var tagsString = await _tagService.GetTagsStringForServiceAsync(service.Id);
         
-        var viewModel = new ServiceViewModel
+        var viewModel = new MyServicesViewModel
         {
             Id = service.Id,
             Title = service.Title,
@@ -140,7 +158,7 @@ public class MyServicesController : Controller
     // POST: /MyServices/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, ServiceViewModel viewModel)
+    public async Task<IActionResult> Edit(Guid id, MyServicesViewModel viewModel)
     {
         if (id != viewModel.Id)
         {
@@ -180,7 +198,7 @@ public class MyServicesController : Controller
 
         await _myServicesService.UpdateServiceAsync(service, viewModel.Tags);
 
-        TempData["SuccessMessage"] = "Service updated successfully.";
+        TempData["SuccessMessage"] = App.Resources.Views.MyOffice.MyServices.Edit.Success;
         return RedirectToAction("Index", "MyServices");
     }
 
@@ -221,32 +239,37 @@ public class MyServicesController : Controller
 
         await _myServicesService.DeleteServiceAsync(id, user.Id);
 
-        TempData["SuccessMessage"] = "Service deleted successfully.";
+        TempData["SuccessMessage"] = App.Resources.Views.MyOffice.MyServices.Delete.SuccessDelete;
         return RedirectToAction("Index", "MyServices");
     }
 
     // GET: /MyServices/Details/5
     public async Task<IActionResult> Details(Guid? id)
     {
-        if (id == null)
-        {
-            return NotFound();
-        }
+        if (id == null) return NotFound();
 
         var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return RedirectToAction("Index", "Home");
-        }
+        if (user == null) return RedirectToAction("Index", "Home");
 
         var service = await _myServicesService.GetServiceWithCategoryAsync(id.Value, user.Id);
+        if (service == null) return NotFound();
 
-        if (service == null)
+        var vm = new MyServiceDetailsViewModel
         {
-            return NotFound();
-        }
+            Id = service.Id,
+            Title = service.Title ?? "",
+            Description = service.Description ?? "",
+            Price = service.Price,
+            DurationMinutes = service.DurationMinutes,
 
-        return View("~/Views/MyOffice/MyServices/Details.cshtml", service);
+            Category = service.Category?.Name?.Translate(),
+            City = service.City?.Name,
+            Country = service.Country?.Name,
+
+            IsActive = service.IsActive
+        };
+
+        return View("~/Views/MyOffice/MyServices/Details.cshtml", vm);
     }
 
     // API: Get cities by country
@@ -257,7 +280,7 @@ public class MyServicesController : Controller
         return Json(cities.Select(c => new { id = c.Id, name = c.Name.ToString() }));
     }
 
-    private async Task<ServiceViewModel> LoadDropdownsForViewModel(ServiceViewModel viewModel, Guid userId)
+    private async Task<MyServicesViewModel> LoadDropdownsForViewModel(MyServicesViewModel viewModel, Guid userId)
     {
         var categories = await _myServicesService.GetCategoriesAsync();
         var currencies = await _myServicesService.GetCurrenciesAsync();

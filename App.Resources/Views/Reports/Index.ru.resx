@@ -17,7 +17,7 @@
         <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
     </resheader>
     <data name="PageTitle" xml:space="preserve">
-        <value>Мои отчёты</value>
+        <value>Мои жалобы</value>
     </data>
     <data name="Title" xml:space="preserve">
         <value>Название</value>
@@ -35,7 +35,7 @@
         <value>Подробности</value>
     </data>
     <data name="NoReports" xml:space="preserve">
-        <value>Вы ещё не отправляли никаких отчётов.</value>
+        <value>Вы ещё не отправляли никаких жалоб.</value>
     </data>
     <data name="BackToMyBookings" xml:space="preserve">
         <value>Назад к моим бронированиям</value>
@@ -51,5 +51,8 @@
     </data>
     <data name="Rejected" xml:space="preserve">
         <value>Отклонено</value>
+    </data>
+    <data name="AlreadyReported" xml:space="preserve">
+        <value>Жалоба уже была сделана.</value>
     </data>
 </root>

@@ -1,84 +1,81 @@
-@model IEnumerable<App.Domain.Review>
-
-@{
-    var service = (App.Domain.Service)ViewData["Service"]!;
-    var averageRating = (double)ViewData["AverageRating"]!;
-    var totalReviews = (int)ViewData["TotalReviews"]!;
-    var ratingDistribution = (int[])ViewData["RatingDistribution"]!;
-
-    ViewData["Title"] = $"App.Resources.Views.ServiceReviews.Index.Reviews {service.Title}";
-}
+@model WebApp.ViewModels.ServiceReviewsViewModel
 
 <div class="container py-4">
-    <!-- Back Link -->
+
     <div class="mb-3">
-        <a asp-controller="AllServices" asp-action="Details" asp-route-id="@service.Id" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> @App.Resources.Views.ServiceReviews.Index.BackToService
+        <a asp-controller="AllServices"
+           asp-action="Details"
+           asp-route-id="@Model.ServiceId"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            @App.Resources.Views.ServiceReviews.Index.BackToService
         </a>
     </div>
 
-    <!-- Service Header & Write Review Button -->
     <div class="d-flex justify-content-between align-items-start mb-4">
         <div class="card border-0 shadow-sm flex-grow-1 me-3">
             <div class="card-body">
-                <h2 class="card-title mb-2">@service.Title</h2>
-                @if (service.Provider?.Profile != null)
+                <h2 class="card-title mb-2">@Model.ServiceTitle</h2>
+
+                @if (!string.IsNullOrEmpty(Model.ProviderName))
                 {
-                    <p class="text-muted mb-0">
-                        @(string.IsNullOrEmpty(service.Provider.Profile.FirstName) && string.IsNullOrEmpty(service.Provider.Profile.LastName) 
-                            ? @App.Resources.Views.ServiceReviews.Index.ServiceProvider 
-                            : $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}")
-                    </p>
+                    <p class="text-muted mb-0">@Model.ProviderName</p>
                 }
             </div>
         </div>
-        @if (User.Identity?.IsAuthenticated ?? false)
+
+        @if (Model.CanWriteReview)
         {
-            var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
-            @if (service.ProviderId.ToString() != userId)
-            {
-                <a asp-controller="ServiceReviews" asp-action="Create" asp-route-serviceId="@service.Id" class="btn btn-primary shadow-sm">
-                    <i class="bi bi-pencil-square"></i> @App.Resources.Views.ServiceReviews.Index.WriteAReview
-                </a>
-            }
-        }
-        else
-        {
-            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-primary shadow-sm">
-                <i class="bi bi-pencil-square"></i> @App.Resources.Views.ServiceReviews.Index.LoginToReview
+            <a asp-controller="ServiceReviews"
+               asp-action="Create"
+               asp-route-serviceId="@Model.ServiceId"
+               class="btn btn-primary shadow-sm">
+                <i class="bi bi-pencil-square"></i>
+                @App.Resources.Views.ServiceReviews.Index.WriteAReview
             </a>
         }
     </div>
 
-    <!-- Rating Summary -->
     <div class="row mb-4">
         <div class="col-md-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body text-center">
-                    <h1 class="display-4 mb-0">@averageRating.ToString("F1")</h1>
+                    <h1 class="display-4 mb-0">@Model.AverageRating.ToString("F1")</h1>
+
                     <div class="mb-2">
                         @for (int i = 1; i <= 5; i++)
                         {
-                            <i class="bi @(i <= (int)Math.Round(averageRating) ? "bi-star-fill" : "bi-star") text-warning"></i>
+                            <i class="bi @(i <= (int)Math.Round(Model.AverageRating) ? "bi-star-fill" : "bi-star") text-warning"></i>
                         }
                     </div>
-                    <p class="text-muted mb-0">@totalReviews @App.Resources.Views.ServiceReviews.Index.ReviewCount</p>
+
+                    <p class="text-muted mb-0">
+                        @Model.TotalReviews @App.Resources.Views.ServiceReviews.Index.ReviewCount
+                    </p>
                 </div>
             </div>
         </div>
+
         <div class="col-md-8">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     @for (int rating = 5; rating >= 1; rating--)
                     {
-                        var percentage = totalReviews > 0 ? (ratingDistribution[rating - 1] * 100.0 / totalReviews) : 0;
+                        var percentage = Model.TotalReviews > 0
+                            ? (Model.RatingDistribution[rating - 1] * 100.0 / Model.TotalReviews)
+                            : 0;
+
                         <div class="d-flex align-items-center mb-2">
-                            <span class="me-2" style="width: 20px;">@rating</span>
+                            <span class="me-2">@rating</span>
                             <i class="bi bi-star-fill text-warning me-2"></i>
+
                             <div class="progress flex-grow-1" style="height: 8px;">
-                                <div class="progress-bar bg-warning" role="progressbar" style="width: @percentage%"></div>
+                                <div class="progress-bar bg-warning" style="width: @percentage%"></div>
                             </div>
-                            <span class="ms-2 text-muted" style="width: 40px;">@ratingDistribution[rating - 1]</span>
+
+                            <span class="ms-2 text-muted">
+                                @Model.RatingDistribution[rating - 1]
+                            </span>
                         </div>
                     }
                 </div>
@@ -86,59 +83,41 @@
         </div>
     </div>
 
-    <!-- Reviews List -->
     <div class="row">
         <div class="col-12">
-            <h4 class="mb-3">@App.Resources.Views.ServiceReviews.Index.CustomerReviews</h4>
-            
-            @if (!Model.Any())
+            <h4>@App.Resources.Views.ServiceReviews.Index.CustomerReviews</h4>
+
+            @if (!Model.Reviews.Any())
             {
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body text-center py-5">
-                        <i class="bi bi-chat-left-text display-4 text-muted mb-3"></i>
-                        <h5>App.Resources.Views.ServiceReviews.Index.NoReviewsYet</h5>
-                        <p class="text-muted mb-0">App.Resources.Views.ServiceReviews.Index.BeTheFirstToReview</p>
-                    </div>
-                </div>
+                <p>No reviews yet</p>
             }
             else
             {
-                @foreach (var review in Model)
+                @foreach (var review in Model.Reviews)
                 {
-                    <div class="card border-0 shadow-sm mb-3">
+                    <div class="card mb-3">
                         <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
-                                <div class="d-flex align-items-center">
-                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; font-size: 16px;">
-                                        @((review.Client?.Profile?.FirstName?.FirstOrDefault() ?? review.Client?.UserName?.FirstOrDefault() ?? '?'))
-                                    </div>
-                                    <div>
-                                        <h6 class="mb-0">
-                                            @((review.Client?.Profile?.FirstName ?? "") + " " + (review.Client?.Profile?.LastName ?? ""))
-                                            @if (string.IsNullOrEmpty(review.Client?.Profile?.FirstName) && string.IsNullOrEmpty(review.Client?.Profile?.LastName))
-                                            {
-                                                @review.Client?.UserName
-                                            }
-                                        </h6>
-                                        <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
-                                    </div>
-                                </div>
-                                <div>
-                                    <span class="badge bg-secondary me-2">@review.Rating</span>
-                                    @for (int i = 1; i <= 5; i++)
-                                    {
-                                        <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star") text-warning"></i>
-                                    }
-                                </div>
+
+                            <strong>@review.ClientName</strong>
+                            <span class="text-muted ms-2">@review.CreatedAt.ToShortDateString()</span>
+
+                            <div>
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star") text-warning"></i>
+                                }
                             </div>
+
                             @if (!string.IsNullOrEmpty(review.Comment))
                             {
-                                <p class="mb-0">@review.Comment</p>
+                                <p>@review.Comment</p>
                             }
+
                         </div>
                     </div>
                 }
             }
         </div>
     </div>
+
 </div>

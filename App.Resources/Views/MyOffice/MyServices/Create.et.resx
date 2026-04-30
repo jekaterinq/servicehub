@@ -127,4 +127,13 @@
     <data name="DurationMinutesAbbrev" xml:space="preserve">
         <value>min</value>
     </data>
+    <data name="Save" xml:space="preserve">
+        <value>Salvesta</value>
+    </data>
+    <data name="EditPageTitle" xml:space="preserve">
+        <value>Muuda</value>
+    </data>
+    <data name="Success" xml:space="preserve">
+        <value>Teenus loodi edukalt.</value>
+    </data>
 </root>

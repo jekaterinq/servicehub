@@ -1,4 +1,4 @@
-@model IEnumerable<App.Domain.Service>
+@model WebApp.ViewModels.MyServicesIndexViewModel
 
 @{
     ViewData["Title"] = App.Resources.Views.MyOffice.MyServices.Index.PageTitle;
@@ -24,7 +24,7 @@
     </div>
 }
 
-@if (!Model.Any())
+@if (!Model.Services.Any())
 {
     <div class="alert alert-info">
         <p class="mb-0">@App.Resources.Views.MyOffice.MyServices.Index.NoServicesTitle 
@@ -48,17 +48,25 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model)
+                @foreach (var item in Model.Services)
                 {
                     <tr>
                         <td>
                             <strong>@Html.DisplayFor(modelItem => item.Title)</strong>
                         </td>
-                        <td>@(item.Category?.Name ?? App.Resources.Views.MyOffice.MyServices.Index.NotAvailable)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Price) €</td>
-                        <td>@Html.DisplayFor(modelItem => item.DurationMinutes) @App.Resources.Views.MyOffice.MyServices.Index.Minutes</td>
+                        <td>@(item.Category ?? App.Resources.Views.MyOffice.MyServices.Index.NotAvailable)</td>
+
+                        <td>@item.Price €</td>
+
+                        <td>@item.DurationMinutes @App.Resources.Views.MyOffice.MyServices.Index.Minutes</td>
+
                         <td>
-                            @(item.City?.Name ?? "")@(!string.IsNullOrEmpty(item.City?.Name) && !string.IsNullOrEmpty(item.Country?.Name) ? ", " : "")@(item.Country?.Name ?? App.Resources.Views.MyOffice.MyServices.Index.NotAvailable)
+                            @item.City
+                            @if (!string.IsNullOrEmpty(item.City) && !string.IsNullOrEmpty(item.Country))
+                            {
+                                <text>, </text>
+                            }
+                            @(item.Country ?? App.Resources.Views.MyOffice.MyServices.Index.NotAvailable)
                         </td>
                         <td>
                             @if (item.IsActive)

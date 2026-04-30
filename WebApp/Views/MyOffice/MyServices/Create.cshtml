@@ -1,13 +1,9 @@
-@model WebApp.ViewModels.ServiceViewModel
-
-@{
-    ViewData["Title"] = App.Resources.Views.MyOffice.MyServices.Create.PageTitle;
-}
+@model WebApp.ViewModels.MyServicesViewModel
 
 <div class="row">
     <div class="col-md-8 mx-auto">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2>@ViewData["Title"]</h2>
+            <h2>@App.Resources.Views.MyOffice.MyServices.Create.PageTitle</h2>
             <a asp-controller="MyServices" asp-action="Index" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i> @App.Resources.Views.MyOffice.MyServices.Create.BackToMyServices
             </a>

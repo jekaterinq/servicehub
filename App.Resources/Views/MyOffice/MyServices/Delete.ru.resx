@@ -62,6 +62,9 @@
     <value>мин</value>
   </data>
   <data name="NotAvailable" xml:space="preserve">
-    <value>Н/Д</value>
+    <value>Отсутствует</value>
+  </data>
+  <data name="SuccessDelete" xml:space="preserve">
+    <value>Служба удалена успешно.</value>
   </data>
 </root>
