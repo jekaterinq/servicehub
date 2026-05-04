@@ -1,8 +1,7 @@
-
-@model App.Domain.Booking
+@model WebApp.ViewModels.BookingDetailsViewModel
 
 @{
-    ViewData["Title"] = App.Resources.Views.Booking.Details.PageTitle;
+ViewData["Title"] = App.Resources.Views.Booking.Details.PageTitle;
 }
 
 <div class="container py-4">
@@ -17,28 +16,25 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                     <h4 class="mb-0">@App.Resources.Views.Booking.Details.BookingDetails</h4>
-                    <span class="badge fs-6 
-                        @(Model.Status == App.Domain.Enums.BookingStatus.ConfirmedByProvider ? "bg-success" :
-                          Model.Status == App.Domain.Enums.BookingStatus.Pending ? "bg-warning text-dark" :
-                          Model.Status == App.Domain.Enums.BookingStatus.CancelledByClient ? "bg-danger" :
-                          Model.Status == App.Domain.Enums.BookingStatus.CancelledByProvider ? "bg-danger" :
-                          Model.Status == App.Domain.Enums.BookingStatus.Paid ? "bg-primary" :
-                          Model.Status == App.Domain.Enums.BookingStatus.Completed ? "bg-info" : "bg-secondary")">
+                    <span class="badge bg-secondary fs-6">
                         @Model.Status
                     </span>
                 </div>
+
                 <div class="card-body">
                     <div class="row mb-4">
                         <div class="col-md-6">
                             <h5 class="text-muted mb-2">@App.Resources.Views.Booking.Details.Service</h5>
-                            <h4>@Model.Service?.Title</h4>
+                            <h4>@Model.ServiceTitle</h4>
                             <p class="text-muted mb-0">
-                                <i class="bi bi-tag"></i> @(Model.Service?.Category?.Name ?? @App.Resources.Views.Booking.Details.Uncategorized)
+                                <i class="bi bi-tag"></i>
+                                @(Model.Category ?? App.Resources.Views.Booking.Details.Uncategorized)
                             </p>
                         </div>
+
                         <div class="col-md-6 text-md-end">
                             <h5 class="text-muted mb-2">@App.Resources.Views.Booking.Details.TotalPrice</h5>
-                            <h3 class="text-primary mb-0">@Model.TotalPrice.ToString("F2") €</h3>
+                            <h3 class="text-primary mb-0">@Model.Price.ToString("F2") €</h3>
                         </div>
                     </div>
 
@@ -46,239 +42,180 @@
 
                     @if (!string.IsNullOrEmpty(Model.Note))
                     {
-                        <div class="mb-4">
-                            <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ClientNote</h6>
-                            <p class="mb-0 bg-light p-3 rounded">@Model.Note</p>
-                        </div>
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ClientNote</h6>
+                        <p class="mb-0 bg-light p-3 rounded">@Model.Note</p>
+                    </div>
                     }
 
-                    @if (!string.IsNullOrEmpty(Model.AvailabilitySlot?.Notes))
+                    @if (!string.IsNullOrEmpty(Model.ProviderNote))
                     {
-                        <div class="mb-4">
-                            <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ProviderNote</h6>
-                            <p class="mb-0 bg-info bg-opacity-10 p-3 rounded">@Model.AvailabilitySlot.Notes</p>
-                        </div>
+                    <div class="mb-4">
+                        <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ProviderNote</h6>
+                        <p class="mb-0 bg-info bg-opacity-10 p-3 rounded">@Model.ProviderNote</p>
+                    </div>
                     }
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.DateAndTime</h6>
+
                             <p class="mb-0">
-                                <i class="bi bi-calendar-event"></i> 
-                                <strong>@Model.ScheduledAt.ToString("dddd, MMMM d, yyyy")</strong>
+                                <i class="bi bi-calendar-event"></i>
+                                <strong>@Model.StartTime.ToString("dddd, MMMM d, yyyy")</strong>
                             </p>
+
                             <p class="mb-0">
-                                <i class="bi bi-clock"></i> 
-                                @Model.ScheduledAt.ToString("HH:mm") - 
-                                @Model.ScheduledAt.AddMinutes(Model.Service?.DurationMinutes ?? 60).ToString("HH:mm")
+                                <i class="bi bi-clock"></i>
+                                @Model.StartTime.ToString("HH:mm") - @Model.EndTime.ToString("HH:mm")
                             </p>
-                            <small class="text-muted">@string.Format(App.Resources.Views.Booking.Details.Duration, Model.Service?.DurationMinutes)</small>
                         </div>
-                        
+
                         <div class="col-md-6 mb-3">
                             <h6 class="text-muted mb-2">@App.Resources.Views.Booking.Details.ServiceProvider</h6>
-                            @if (Model.Provider?.Profile != null)
+
+                            @if (!string.IsNullOrEmpty(Model.ProviderName))
                             {
-                                <div class="d-flex align-items-center">
-                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px; font-size: 18px;">
-                                        @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) ? "?" : Model.Provider.Profile.FirstName[0])
-                                    </div>
-                                    <div>
-                                        <strong>
-                                            @(string.IsNullOrEmpty(Model.Provider.Profile.FirstName) && string.IsNullOrEmpty(Model.Provider.Profile.LastName) 
-                                                ? App.Resources.Views.Booking.Details.ServiceProvider 
-                                                : $"{Model.Provider.Profile.FirstName} {Model.Provider.Profile.LastName}")
-                                        </strong>
-                                        @if (!string.IsNullOrEmpty(Model.Provider.Profile.Description))
-                                        {
-                                            <p class="mb-0 small text-muted">@Model.Provider.Profile.Description</p>
-                                        }
-                                    </div>
-                                </div>
+                            <p class="mb-0 fw-bold">@Model.ProviderName</p>
                             }
                             else
                             {
-                                <p class="mb-0">@App.Resources.Views.Booking.Details.ProviderInformationNotAvailable</p>
+                            <p class="mb-0">
+                                @App.Resources.Views.Booking.Details.ProviderInformationNotAvailable
+                            </p>
                             }
                         </div>
                     </div>
 
-
-
-                    @if ((int)Model.Status == 0 || (int)Model.Status == 1) // Pending or ConfirmedByProvider
+                    <!-- ACTIONS -->
+                    @if (Model.Status == "Pending" || Model.Status == "ConfirmedByProvider")
                     {
-                        <hr />
-                        <div class="d-flex gap-2">
-                            <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.ServiceId" class="btn btn-outline-primary">
-                                <i class="bi bi-info-circle"></i> @App.Resources.Views.Booking.Details.ViewService
-                            </a>
-                            <form asp-action="ClientCancel" asp-route-id="@Model.Id" method="post" class="d-inline">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-danger"
-                                    onclick="return confirm('@App.Resources.Views.Booking.Details.CancelBookingConfirm')">
-                                    <i class="bi bi-x-circle"></i> @App.Resources.Views.Booking.Details.CancelBooking
-                                </button>
-                            </form>
-                        </div>
-                    }
-                    @if ((int)Model.Status == 1) // ConfirmedByProvider
-                    {
-                        <hr />
-                        <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="d-inline">
+                    <hr />
+
+                    <div class="d-flex gap-2">
+                        <a asp-controller="AllServices"
+                           asp-action="Details"
+                           asp-route-id="@Model.Id"
+                           class="btn btn-outline-primary">
+                            <i class="bi bi-info-circle"></i>
+                            @App.Resources.Views.Booking.Details.ViewService
+                        </a>
+
+                        <form asp-action="ClientCancel"
+                              asp-route-id="@Model.Id"
+                              method="post">
+
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-credit-card"></i> @string.Format(App.Resources.Views.Booking.Details.PayForBooking, Model.TotalPrice.ToString("F2"))
+
+                            <button type="submit"
+                                    class="btn btn-outline-danger"
+                                    onclick="return confirm('@App.Resources.Views.Booking.Details.CancelBookingConfirm')">
+                                <i class="bi bi-x-circle"></i>
+                                @App.Resources.Views.Booking.Details.CancelBooking
                             </button>
                         </form>
+                    </div>
+                    }
+
+                    @if (Model.Status == "ConfirmedByProvider")
+                    {
+                    <hr />
+
+                    <form asp-action="Pay"
+                          asp-route-id="@Model.Id"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-credit-card"></i>
+                            @string.Format(App.Resources.Views.Booking.Details.PayForBooking, Model.Price.ToString("F2"))
+                        </button>
+                    </form>
                     }
                 </div>
             </div>
         </div>
 
+        <!-- RIGHT SIDE -->
         <div class="col-lg-4">
-            <!-- Booking Timeline Card -->
+
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white">
                     <h5 class="mb-0">@App.Resources.Views.Booking.Details.BookingTimeline</h5>
                 </div>
+
                 <div class="card-body">
                     <ul class="timeline mb-0">
                         <li class="timeline-item mb-3">
-                            <span class="badge bg-primary">@App.Resources.Views.Booking.Details.Created</span>
-                            <small class="d-block text-muted">@Model.ScheduledAt.ToString("MMM d, yyyy HH:mm")</small>
+                            <span class="badge bg-primary">
+                                @App.Resources.Views.Booking.Details.Created
+                            </span>
+
+                            <small class="d-block text-muted">
+                                @Model.StartTime.ToString("MMM d, yyyy HH:mm")
+                            </small>
                         </li>
-                        @if (Model.Status == App.Domain.Enums.BookingStatus.ConfirmedByProvider)
+
+                        @if (Model.Status == "ConfirmedByProvider")
                         {
-                            <li class="timeline-item mb-3">
-                                <span class="badge bg-success">@App.Resources.Views.Booking.Details.Confirmed</span>
-                                <small class="d-block text-muted">@App.Resources.Views.Booking.Details.ByProvider</small>
-                            </li>
+                        <li class="timeline-item mb-3">
+                                <span class="badge bg-success">
+                                    @App.Resources.Views.Booking.Details.Confirmed
+                                </span>
+                        </li>
                         }
-                        @if (Model.Status == App.Domain.Enums.BookingStatus.Paid)
+
+                        @if (Model.Status == "Paid")
                         {
-                            <li class="timeline-item mb-3">
-                                <span class="badge bg-primary">@App.Resources.Views.Booking.Details.Paid</span>
-                                <small class="d-block text-muted">@Model.PaidAt?.ToString("MMM d, yyyy HH:mm")</small>
-                            </li>
+                        <li class="timeline-item mb-3">
+                                <span class="badge bg-primary">
+                                    @App.Resources.Views.Booking.Details.Paid
+                                </span>
+                        </li>
                         }
-                        @if (Model.Status == App.Domain.Enums.BookingStatus.Completed)
+
+                        @if (Model.Status == "Completed")
                         {
-                            <li class="timeline-item mb-3">
-                                <span class="badge bg-info">@App.Resources.Views.Booking.Details.Completed</span>
-                                <small class="d-block text-muted">@Model.CompletedAt?.ToString("MMM d, yyyy HH:mm")</small>
-                            </li>
+                        <li class="timeline-item mb-3">
+                                <span class="badge bg-info">
+                                    @App.Resources.Views.Booking.Details.Completed
+                                </span>
+                        </li>
                         }
-                        @if (Model.Status == App.Domain.Enums.BookingStatus.CancelledByClient)
+
+                        @if (Model.Status.Contains("Cancelled"))
                         {
-                            <li class="timeline-item">
-                                <span class="badge bg-danger">@App.Resources.Views.Booking.Details.Cancelled</span>
-                                <small class="d-block text-muted">@App.Resources.Views.Booking.Details.ByClient - @Model.CancelledAt?.ToString("MMM d, yyyy HH:mm")</small>
-                            </li>
-                        }
-                        @if (Model.Status == App.Domain.Enums.BookingStatus.CancelledByProvider)
-                        {
-                            <li class="timeline-item">
-                                <span class="badge bg-danger">@App.Resources.Views.Booking.Details.Cancelled</span>
-                                <small class="d-block text-muted">@App.Resources.Views.Booking.Details.ByProvider - @Model.CancelledAt?.ToString("MMM d, yyyy HH:mm")</small>
-                            </li>
+                        <li class="timeline-item">
+                                <span class="badge bg-danger">
+                                    @App.Resources.Views.Booking.Details.Cancelled
+                                </span>
+                        </li>
                         }
                     </ul>
                 </div>
             </div>
 
-            <!-- Help Card -->
+            <!-- HELP -->
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
                     <h5 class="mb-0">@App.Resources.Views.Booking.Details.NeedHelp</h5>
                 </div>
+
                 <div class="card-body">
-                    <p class="small text-muted mb-2">@App.Resources.Views.Booking.Details.NeedHelpDescription</p>
-                    @if (Model.Provider?.Profile != null)
-                    {
-                        <div class="d-grid gap-2">
-                            <a asp-controller="AllServices" asp-action="Details" asp-route-id="@Model.ServiceId" class="btn btn-outline-secondary btn-sm">
-                                <i class="bi bi-chat"></i> @App.Resources.Views.Booking.Details.ViewServiceDetails
-                            </a>
-                        </div>
-                    }
+                    <p class="small text-muted">
+                        @App.Resources.Views.Booking.Details.NeedHelpDescription
+                    </p>
+
+                    <a asp-controller="AllServices"
+                       asp-action="Details"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-outline-secondary btn-sm">
+                        @App.Resources.Views.Booking.Details.ViewServiceDetails
+                    </a>
                 </div>
             </div>
         </div>
-
-        <!-- Service Reviews Section -->
-        @if (Model.Service?.Reviews != null && Model.Service.Reviews.Any())
-        {
-            <div class="col-12 mt-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">@App.Resources.Views.Booking.Details.ServiceReviews</h5>
-                    </div>
-                    <div class="card-body">
-                        @{ 
-                            var avgRating = Model.Service.Reviews.Average(r => r.Rating);
-                        }
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <div>
-                                <span class="display-6 me-2">@avgRating.ToString("F1")</span>
-                                @for (int i = 1; i <= 5; i++)
-                                {
-                                    <i class="bi @(i <= (int)Math.Round(avgRating) ? "bi-star-fill" : "bi-star") text-warning"></i>
-                                }
-                                <span class="text-muted">@string.Format(App.Resources.Views.Booking.Details.ReviewCount, Model.Service.Reviews.Count)</span>
-                            </div>
-                            <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@Model.ServiceId" class="btn btn-outline-primary btn-sm">
-                                @App.Resources.Views.Booking.Details.ViewAllReviews <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-                        
-                        @foreach (var review in Model.Service.Reviews.OrderByDescending(r => r.CreatedAt).Take(3))
-                        {
-                            <div class="border-bottom py-3">
-                                <div class="d-flex justify-content-between align-items-start mb-2">
-                                    <div class="d-flex align-items-center">
-                                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; font-size: 14px;">
-                                            @(review.Client?.Profile?.FirstName?.FirstOrDefault() ?? review.Client?.UserName?.FirstOrDefault() ?? '?')
-                                        </div>
-                                        <span class="fw-medium">
-                                            @review.Client?.UserName
-                                        </span>
-                                    </div>
-                                    <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
-                                </div>
-                                <div class="mb-2">
-                                    <span class="badge bg-secondary me-2">@review.Rating</span>
-                                    @for (int i = 1; i <= 5; i++)
-                                    {
-                                        <i class="bi @(i <= review.Rating ? "bi-star-fill" : "bi-star") text-warning" style="font-size: 12px;"></i>
-                                    }
-                                </div>
-                                @if (!string.IsNullOrEmpty(review.Comment))
-                                {
-                                    <p class="mb-0 text-muted small">@review.Comment</p>
-                                }
-                            </div>
-                        }
-                    </div>
-                </div>
-            </div>
-        }
-        else
-        {
-            <div class="col-12 mt-4">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">@App.Resources.Views.Booking.Details.ServiceReviews</h5>
-                    </div>
-                    <div class="card-body text-center py-4">
-                        <i class="bi bi-chat-left-text display-6 text-muted mb-2"></i>
-                        <p class="text-muted mb-0">@App.Resources.Views.Booking.Details.NoReviews</p>
-                        <a asp-controller="ServiceReviews" asp-action="Index" asp-route-serviceId="@Model.ServiceId" class="btn btn-outline-primary btn-sm mt-2">
-                            @App.Resources.Views.Booking.Details.ViewAllReviews <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        }
     </div>
 </div>
 

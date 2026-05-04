@@ -3,7 +3,6 @@
     ViewData["Title"] = App.Resources.Views.MyOffice.Schedule.PageTitle;
     var upcomingBookings = (List<App.Domain.Booking>?)ViewData["UpcomingBookings"] ?? new List<App.Domain.Booking>();
     var pastBookings = (List<App.Domain.Booking>?)ViewData["PastBookings"] ?? new List<App.Domain.Booking>();
-    var upcomingSlots = (List<App.Domain.AvailabilitySlot>?)ViewData["UpcomingSlots"] ?? new List<App.Domain.AvailabilitySlot>();
 }
 
 <div class="row">
@@ -67,15 +66,6 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="timeslots-tab" data-bs-toggle="tab" data-bs-target="#timeslots" type="button" role="tab">
-                    <i class="bi bi-clock"></i> @App.Resources.Views.MyOffice.Schedule.TimeSlots
-                    @if (upcomingSlots.Any())
-                    {
-                        <span class="badge bg-primary">@upcomingSlots.Count</span>
-                    }
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
                 <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
                     <i class="bi bi-history"></i> @App.Resources.Views.MyOffice.Schedule.PastBookings
                 </button>
@@ -83,60 +73,6 @@
         </ul>
         
         <div class="tab-content pt-4" id="scheduleTabContent">
-            <!-- Time Slots Tab -->
-            <div class="tab-pane fade" id="timeslots" role="tabpanel">
-                @if (!upcomingSlots.Any())
-                {
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> @App.Resources.Views.MyOffice.Schedule.NoUpcomingTimeSlots
-                    </div>
-                }
-                else
-                {
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnDateTime</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnService</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnIsBooked</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var slot in upcomingSlots)
-                                {
-                                    <tr>
-                                        <td>
-                                            <strong>@slot.StartTime.ToString("ddd, MMM d, yyyy")</strong><br />
-                                            <small class="text-muted">@slot.StartTime.ToString("HH:mm") - @slot.EndTime.ToString("HH:mm")</small>
-                                        </td>
-                                        <td>
-                                            <strong>@slot.Service?.Title</strong><br />
-                                            <small class="text-muted">@slot.Service?.DurationMinutes @App.Resources.Views.MyOffice.Schedule.Minutes</small>
-                                        </td>
-                                        <td>
-                                            @if (slot.Bookings != null && slot.Bookings.Any())
-                                            {
-                                                var booking = slot.Bookings.FirstOrDefault();
-                                                @if (booking != null)
-                                                {
-                                                    <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="btn btn-sm btn-primary">
-                                                        <i class="bi bi-eye"></i> @App.Resources.Views.MyOffice.Schedule.ShowBookingDetails
-                                                    </a>
-                                                }
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-secondary">@App.Resources.Views.MyOffice.Schedule.NotBooked</span>
-                                            }
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
-            </div>
             
             <!-- Upcoming Bookings Tab -->
             <div class="tab-pane fade" id="upcoming" role="tabpanel">
@@ -175,7 +111,7 @@
                                         <td>
                                             @if (booking.Client?.Profile != null)
                                             {
-                                                <strong>@booking.Client.Profile.FirstName @booking.Client.Profile.LastName</strong>
+                                                <strong>@booking.Client.Profile.FirstName  @booking.Client.Profile.LastName</strong>
                                             }
                                             else
                                             {
@@ -194,11 +130,6 @@
                                                     @App.Resources.Views.MyOffice.Schedule.ColumnActions
                                                 </button>
                                                 <ul class="dropdown-menu" style="position: absolute; z-index: 1000; overflow: visible; max-height: none;">
-                                                    <li>
-                                                        <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="dropdown-item">
-                                                            <i class="bi bi-eye"></i> @App.Resources.Views.MyOffice.Schedule.Details
-                                                        </a>
-                                                    </li>
                                                     @if ((int)booking.Status == 0) // Pending
                                                     {
                                                         <li>
@@ -297,9 +228,6 @@
                                             </span>
                                         </td>
                                         <td>
-                                            <a asp-controller="MyOffice" asp-action="ScheduleDetails" asp-route-id="@booking.Id" class="btn btn-sm btn-outline-primary">
-                                                <i class="bi bi-eye"></i> @App.Resources.Views.MyOffice.Schedule.Details
-                                            </a>
                                             @if (booking.Status == App.Domain.Enums.BookingStatus.Completed)
                                             {
                                                 <a asp-controller="Reports" asp-action="Create" asp-route-bookingId="@booking.Id" asp-route-returnUrl="/MyOffice/Schedule" class="btn btn-sm btn-outline-danger">

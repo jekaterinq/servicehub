@@ -73,4 +73,13 @@
   <data name="Remove" xml:space="preserve">
     <value>Удалить</value>
   </data>
+  <data name="SuccessCreate" xml:space="preserve">
+    <value>Создано доступное время.</value>
+  </data>
+  <data name="SuccessDelete" xml:space="preserve">
+    <value>Время доступности удалено.</value>
+  </data>
+  <data name="ErrorDelete" xml:space="preserve">
+    <value>Не найден свободный слот.</value>
+  </data>
 </root>

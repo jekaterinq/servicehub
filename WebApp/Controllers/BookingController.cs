@@ -1,15 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
-using Contracts.DAL;
+using App.Domain.Identity;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
+using WebApp.ViewModels;
 
 namespace WebApp.Controllers;
 
@@ -18,299 +14,222 @@ namespace WebApp.Controllers;
 public class BookingController : Controller
 {
     private readonly BookingService _bookingService;
-    private readonly UserManager<App.Domain.Identity.AppUser> _userManager;
+    private readonly UserManager<AppUser> _userManager;
 
-    public BookingController(BookingService bookingService, UserManager<App.Domain.Identity.AppUser> userManager)
+    public BookingController(BookingService bookingService, UserManager<AppUser> userManager)
     {
         _bookingService = bookingService;
         _userManager = userManager;
     }
 
-    // GET: /Booking/Create/{serviceId}
+    // =========================
+    // CREATE (GET)
+    // =========================
     [HttpGet]
     public async Task<IActionResult> Create(Guid serviceId)
     {
-        var service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
-    
-        if (service == null)
-        {
-            return NotFound();
-        }
-    
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
-    
-        var now = DateTime.UtcNow;
-
-        var availableSlots = service.AvailabilitySlots!
-            .Where(s => s.IsAvailable && s.StartTime > now)
-            .ToList();
-        
-        var slotsByDate = availableSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
-    
-        ViewData["SlotsByDate"] = slotsByDate;
-        ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
-    
-        return View(service);
+        return await BuildCreateView(serviceId);
     }
 
-    // POST: /Booking/Create/{serviceId}
+    // =========================
+    // CREATE (POST)
+    // =========================
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Guid serviceId, Guid? slotId, DateTime? selectedDateTime, string? note)
+    public async Task<IActionResult> Create(BookingCreateViewModel vm)
     {
-        var service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
+        var service = await _bookingService.GetServiceWithSlotsAsync(vm.ServiceId);
 
         if (service == null)
-        {
             return NotFound();
-        }
 
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
             return Challenge();
-        }
 
-        // Validate slot selection
-        AvailabilitySlot? selectedSlot = null;
-        
-        if (slotId.HasValue)
+        // validate slot selected
+        if (vm.SelectedSlotId == Guid.Empty)
         {
-            selectedSlot = await _bookingService.GetSlotAsync(slotId.Value, serviceId);
-            
-            // Check if slot has a non-cancelled booking
-            if (selectedSlot != null && selectedSlot.Bookings != null && 
-                selectedSlot.Bookings.Any(b => b.Status != App.Domain.Enums.BookingStatus.CancelledByClient && b.Status != App.Domain.Enums.BookingStatus.CancelledByProvider))
-            {
-                selectedSlot = null;
-            }
+            ModelState.AddModelError("", "Please select a time slot.");
+            return await BuildCreateView(vm.ServiceId);
         }
 
-        if (selectedSlot == null)
+        var slot = await _bookingService.GetSlotAsync(vm.SelectedSlotId, vm.ServiceId);
+
+        // validate slot
+        if (slot == null || !slot.IsAvailable ||
+            (slot.Bookings != null && slot.Bookings.Any(b =>
+                b.Status != BookingStatus.CancelledByClient &&
+                b.Status != BookingStatus.CancelledByProvider)))
         {
-            ModelState.AddModelError("", "Please select a valid time slot.");
-            
-            // Reload service data for the view
-            service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
-
-            if (service != null)
-            {
-                var now = DateTime.UtcNow;
-
-                var availableSlots = service.AvailabilitySlots!
-                    .Where(s => s.IsAvailable && s.StartTime > now)
-                    .ToList();
-                var slotsByDate = availableSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
-
-                ViewData["SlotsByDate"] = slotsByDate;
-                ViewData["AvailableDates"] = slotsByDate.Keys.OrderBy(d => d).ToList();
-            }
-            
-            return View(service);
+            ModelState.AddModelError("", "Invalid or already booked slot.");
+            return await BuildCreateView(vm.ServiceId);
         }
 
-        // Check if slot is still available
-        if (!selectedSlot.IsAvailable)
-        {
-            ModelState.AddModelError("", "This time slot is no longer available.");
-            
-            // Reload service data
-            service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
-
-            if (service != null)
-            {
-                var now = DateTime.UtcNow;
-                var reloadedSlots = service.AvailabilitySlots!
-                    .Where(s => s.IsAvailable && s.StartTime > now)
-                    .ToList();
-                var reloadedSlotsByDate = reloadedSlots.GroupBy(s => s.StartTime.Date).ToDictionary(g => g.Key, g => g.ToList());
-
-                ViewData["SlotsByDate"] = reloadedSlotsByDate;
-                ViewData["AvailableDates"] = reloadedSlotsByDate.Keys.OrderBy(d => d).ToList();
-            }
-            
-            return View(service);
-        }
-
-        // Create the booking
         await _bookingService.CreateBookingAsync(
-            serviceId, 
-            service.ProviderId, 
-            currentUser.Id, 
-            selectedSlot.Id, 
+            vm.ServiceId,
+            service.ProviderId,
+            user.Id,
+            slot.Id,
             service.Price,
-            note);
+            vm.Note
+        );
 
-        TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCreatedSuccess;
+        TempData["SuccessMessage"] = "Booking created successfully";
+
         return RedirectToAction(nameof(MyBookings));
     }
 
-    // GET: /Booking/MyBookings - List of customer's bookings
+    // =========================
+    // MY BOOKINGS
+    // =========================
     [Route("MyBookings")]
     public async Task<IActionResult> MyBookings()
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
             return Challenge();
-        }
 
-        // Use service layer instead of direct repository access
-        var (upcoming, past) = await _bookingService.GetClientBookingsAsync(currentUser.Id);
+        var (upcoming, past) = await _bookingService.GetClientBookingsAsync(user.Id);
 
-        var viewModel = (Upcoming: upcoming, Past: past);
-        return View(viewModel);
+        var vm = new BookingListViewModel
+        {
+            Upcoming = upcoming.Select(b => new BookingListItemViewModel
+            {
+                Id = b.Id,
+                ServiceTitle = b.Service!.Title,
+                Category = b.Service.Category?.Name,
+                ScheduledAt = b.ScheduledAt,
+                Price = b.TotalPrice,
+                Status = b.Status.ToString(),
+                ProviderName = b.Provider?.Profile != null
+                    ? $"{b.Provider.Profile.FirstName} {b.Provider.Profile.LastName}"
+                    : null
+            }).ToList(),
+
+            Past = past.Select(b => new BookingListItemViewModel
+            {
+                Id = b.Id,
+                ServiceTitle = b.Service!.Title,
+                Category = b.Service.Category?.Name,
+                ScheduledAt = b.ScheduledAt,
+                Price = b.TotalPrice,
+                Status = b.Status.ToString(),
+                ProviderName = b.Provider?.Profile != null
+                    ? $"{b.Provider.Profile.FirstName} {b.Provider.Profile.LastName}"
+                    : null
+            }).ToList()
+        };
+
+        return View(vm);
     }
 
-    // GET: /Booking/Details/{id}
+    // =========================
+    // DETAILS
+    // =========================
     [Route("Details/{id}")]
     public async Task<IActionResult> Details(Guid id)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
             return Challenge();
-        }
 
-        var booking = await _bookingService.GetBookingDetailsAsync(id, currentUser.Id);
+        var booking = await _bookingService.GetBookingDetailsAsync(id, user.Id);
 
         if (booking == null)
-        {
             return NotFound();
-        }
 
-        return View(booking);
+        var vm = new BookingDetailsViewModel
+        {
+            Id = booking.Id,
+            ServiceTitle = booking.Service!.Title,
+            Category = booking.Service.Category?.Name,
+            Price = booking.TotalPrice,
+            StartTime = booking.ScheduledAt,
+            EndTime = booking.ScheduledAt.AddMinutes(booking.Service.DurationMinutes),
+            Status = booking.Status.ToString(),
+            ProviderName = booking.Provider?.Profile != null
+                ? $"{booking.Provider.Profile.FirstName} {booking.Provider.Profile.LastName}"
+                : null,
+            Note = booking.Note,
+            ProviderNote = booking.AvailabilitySlot?.Notes
+        };
+
+        return View(vm);
     }
 
-    // POST: /Booking/Cancel/{id}
+    // =========================
+    // ACTIONS
+    // =========================
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ClientCancel(Guid id)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
             return Challenge();
-        }
 
-        var success = await _bookingService.CancelBookingAsync(id, currentUser.Id, isProvider: false);
-        
-        if (success)
-        {
-            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelledSuccess;
-        }
-        else
-        {
-            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelError;
-        }
+        await _bookingService.CancelBookingAsync(id, user.Id, false);
 
         return RedirectToAction(nameof(MyBookings));
     }
 
-    // POST: just for simulation (NO NEED NOW)
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Pay(Guid id)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
             return Challenge();
-        }
 
-        var success = await _bookingService.MarkAsPaidAsync(id, currentUser.Id);
-
-        if (success)
-        {
-            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.PaymentSuccess;
-        }
-        else
-        {
-            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.PaymentError;
-        }
+        await _bookingService.MarkAsPaidAsync(id, user.Id);
 
         return RedirectToAction(nameof(MyBookings));
     }
 
-    // POST: /Booking/ProviderCancel - Provider cancels booking
-    [HttpPost]
-    [Route("ProviderCancel")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ProviderCancel(Guid id)
+    // =========================
+    // HELPER
+    // =========================
+    private async Task<IActionResult> BuildCreateView(Guid serviceId)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
+        var service = await _bookingService.GetServiceWithSlotsAsync(serviceId);
+
+        if (service == null)
+            return NotFound();
+
+        var now = DateTime.UtcNow;
+
+        var slots = service.AvailabilitySlots?
+            .Where(s => s.IsAvailable && s.StartTime > now)
+            .ToList() ?? new List<AvailabilitySlot>();
+
+        var grouped = slots
+            .GroupBy(s => s.StartTime.Date)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var vm = new BookingCreateViewModel
         {
-            return Challenge();
-        }
+            ServiceId = service.Id,
+            ServiceTitle = service.Title,
+            Price = service.Price,
+            DurationMinutes = service.DurationMinutes,
+            Category = service.Category?.Name,
+            ProviderName = service.Provider?.Profile != null
+                ? $"{service.Provider.Profile.FirstName} {service.Provider.Profile.LastName}"
+                : null,
+            AvailableDates = grouped.Keys.OrderBy(x => x).ToList(),
+            SlotsByDate = grouped.ToDictionary(
+                g => g.Key,
+                g => g.Value.Select(s => new BookingSlotViewModel
+                {
+                    Id = s.Id,
+                    StartTime = s.StartTime,
+                    EndTime = s.EndTime,
+                    Notes = s.Notes
+                }).ToList()
+            )
+        };
 
-        var success = await _bookingService.CancelBookingAsync(id, currentUser.Id, isProvider: true);
-
-        if (success)
-        {
-            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelledSuccess;
-        }
-        else
-        {
-            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingCancelError;
-        }
-
-        return RedirectToAction("Schedule", "MyOffice");
-    }
-
-    // POST: /Booking/ProviderConfirm - Provider confirms booking
-    [HttpPost]
-    [Route("ProviderConfirm")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ProviderConfirm(Guid id)
-    {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
-
-        var success = await _bookingService.ConfirmBookingAsync(id, currentUser.Id);
-
-        if (success)
-        {
-            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingConfirmedSuccess;
-        }
-        else
-        {
-            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingConfirmError;
-        }
-
-        return RedirectToAction("Schedule", "MyOffice");
-    }
-
-    // POST: /Booking/ProviderComplete - Provider marks booking as completed (for paid bookings)
-    [HttpPost]
-    [Route("ProviderComplete")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ProviderComplete(Guid id)
-    {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser == null)
-        {
-            return Challenge();
-        }
-
-        var success = await _bookingService.CompleteAsync(id, currentUser.Id);
-
-        if (success)
-        {
-            TempData["SuccessMessage"] = App.Resources.Views.Booking.MyBookings.BookingCompletedSuccess;
-        }
-        else
-        {
-            TempData["ErrorMessage"] = App.Resources.Views.Booking.MyBookings.BookingCompletedError;
-        }
-
-        return RedirectToAction("Schedule", "MyOffice");
+        return View("Create", vm);
     }
 }

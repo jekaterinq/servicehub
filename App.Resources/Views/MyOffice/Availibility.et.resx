@@ -73,4 +73,13 @@
   <data name="Remove" xml:space="preserve">
     <value>Eemalda</value>
   </data>
+  <data name="SuccessCreate" xml:space="preserve">
+    <value>Vaba aeg on loodud.</value>
+  </data>
+  <data name="SuccessDelete" xml:space="preserve">
+    <value>Vaba aeg kustutatud.</value>
+  </data>
+  <data name="ErrorDelete" xml:space="preserve">
+    <value>Vaba aega ei leitud.</value>
+  </data>
 </root>

@@ -54,30 +54,56 @@ public class MyOfficeController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        // Get bookings where user is provider (with date filter)
-        var (providerUpcoming, providerPast) = await _bookingService.GetProviderBookingsAsync(user.Id, startDate, endDate);
-        
-        // Schedule page should ONLY show provider bookings (not client bookings)
-        var allUpcoming = providerUpcoming.OrderBy(b => b.ScheduledAt).ToList();
-        var allPast = providerPast.OrderByDescending(b => b.ScheduledAt).ToList();
+        var (providerUpcoming, providerPast) =
+            await _bookingService.GetProviderBookingsAsync(user.Id, startDate, endDate);
 
-        // Get all upcoming availability slots (including bookings)
-        var slots = await _bookingService.GetProviderSlotsAsync(user.Id);
-        var upcomingSlots = slots.Where(s => s.StartTime > DateTime.UtcNow).OrderBy(s => s.StartTime).ToList();
+        var allUpcoming = providerUpcoming
+            .OrderBy(b => b.ScheduledAt)
+            .ToList();
 
-        ViewData["UpcomingBookings"] = allUpcoming;
-        ViewData["PastBookings"] = allPast;
-        ViewData["UpcomingSlots"] = upcomingSlots;
-        ViewData["StartDate"] = startDate?.ToString("yyyy-MM-dd");
-        ViewData["EndDate"] = endDate?.ToString("yyyy-MM-dd");
+        var allPast = providerPast
+            .OrderByDescending(b => b.ScheduledAt)
+            .ToList();
 
-        return View();
+        var vm = new ScheduleViewModel
+        {
+            StartDate = startDate,
+            EndDate = endDate,
+
+            Upcoming = allUpcoming.Select(b => new BookingScheduleItemViewModel
+            {
+                Id = b.Id,
+                ScheduledAt = b.ScheduledAt,
+                DurationMinutes = b.Service?.DurationMinutes ?? 60,
+                ServiceTitle = b.Service!.Title,
+                ClientName = b.Client?.Profile != null
+                    ? $"{b.Client.Profile.FirstName} {b.Client.Profile.LastName}"
+                    : b.Client?.UserName,
+                Price = b.TotalPrice,
+                Status = b.Status
+            }).ToList(),
+
+            Past = allPast.Select(b => new BookingScheduleItemViewModel
+            {
+                Id = b.Id,
+                ScheduledAt = b.ScheduledAt,
+                DurationMinutes = b.Service?.DurationMinutes ?? 60,
+                ServiceTitle = b.Service!.Title,
+                ClientName = b.Client?.Profile != null
+                    ? $"{b.Client.Profile.FirstName} {b.Client.Profile.LastName}"
+                    : b.Client?.UserName,
+                Price = b.TotalPrice,
+                Status = b.Status
+            }).ToList()
+        };
+
+        return View(vm);
     }
 
     // POST: /MyOffice/CreateAvailabilitySlot
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateAvailabilitySlot(Guid serviceId, DateTime startTime, string notes)
+    public async Task<IActionResult> CreateAvailabilitySlot(AvailabilityViewModel vm)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
@@ -85,19 +111,22 @@ public class MyOfficeController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        try
+        if (vm.SelectedServiceId == null || vm.StartTime == null)
         {
-            var slot = await _myServicesService.CreateAvailabilitySlotAsync(serviceId, user.Id, new AvailabilitySlot { StartTime = startTime, Notes = notes });
-            var service = (await _myServicesService.GetUserServicesAsync(user.Id)).FirstOrDefault(s => s.Id == serviceId);
-            var endTime = startTime.AddMinutes(service?.DurationMinutes ?? 60);
-            TempData["SuccessMessage"] = $"Created time slot: {startTime.ToString("HH:mm")} - {endTime.ToString("HH:mm")} for {service?.Title}.";
-        }
-        catch (Exception ex)
-        {
-            var innerMsg = ex.InnerException?.Message ?? "No inner exception";
-            TempData["ErrorMessage"] = "Service not found. Error: " + ex.Message + " | Inner: " + innerMsg;
+            TempData["ErrorMessage"] = "Invalid data";
+            return RedirectToAction(nameof(Availability));
         }
 
+        await _myServicesService.CreateAvailabilitySlotAsync(
+            vm.SelectedServiceId.Value,
+            user.Id,
+            new AvailabilitySlot
+            {
+                StartTime = vm.StartTime.Value,
+                Notes = vm.Notes
+            });
+
+        TempData["SuccessMessage"] = App.Resources.Views.MyOffice.Availibility.SuccessCreate;
         return RedirectToAction(nameof(Availability));
     }
 
@@ -116,56 +145,43 @@ public class MyOfficeController : Controller
 
         if (success)
         {
-            TempData["SuccessMessage"] = "Availability slot deleted.";
+            TempData["SuccessMessage"] = App.Resources.Views.MyOffice.Availibility.SuccessDelete;
         }
         else
         {
-            TempData["ErrorMessage"] = "Slot not found.";
+            TempData["ErrorMessage"] = App.Resources.Views.MyOffice.Availibility.ErrorDelete;
         }
 
         return RedirectToAction(nameof(Availability));
-    }
-
-    // GET: /MyOffice/ScheduleDetails/{id}
-    public async Task<IActionResult> ScheduleDetails(Guid id)
-    {
-        var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return RedirectToAction("Index", "Home");
-        }
-
-        // Get the booking details - only allow providers to view their own bookings
-        var (upcomingBookings, pastBookings) = await _bookingService.GetClientBookingsAsync(user.Id);
-        var allBookings = upcomingBookings.Concat(pastBookings);
-        var booking = allBookings.FirstOrDefault(b => b.Id == id);
-
-        if (booking == null)
-        {
-            return NotFound("Booking not found or you don't have access to it.");
-        }
-
-        return View(booking);
     }
 
     // GET: /MyOffice/Availability - Manage availability slots
     public async Task<IActionResult> Availability()
     {
         var user = await _userManager.GetUserAsync(User);
-        if (user == null)
-        {
-            return RedirectToAction("Index", "Home");
-        }
+        if (user == null) return RedirectToAction("Index", "Home");
 
-        // Get user's services
         var services = await _myServicesService.GetUserServicesAsync(user.Id);
+        var slots = await _bookingService.GetProviderSlotsAsync(user.Id);
 
-        // Get availability slots
-        var availabilitySlots = await _bookingService.GetProviderSlotsAsync(user.Id);
+        var vm = new AvailabilityViewModel
+        {
+            Services = services.Select(s => new ServiceItemViewModel
+            {
+                Id = s.Id,
+                Title = s.Title ?? "",
+                DurationMinutes = s.DurationMinutes
+            }).ToList(),
 
-        ViewData["Services"] = services.ToList();
-        ViewData["AvailabilitySlots"] = availabilitySlots.ToList();
+            Slots = slots.Select(s => new AvailabilitySlotViewModel
+            {
+                Id = s.Id,
+                StartTime = s.StartTime,
+                EndTime = s.EndTime,
+                IsAvailable = s.IsAvailable
+            }).ToList()
+        };
 
-        return View();
+        return View(vm);
     }
 }

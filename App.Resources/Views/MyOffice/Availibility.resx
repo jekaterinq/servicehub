@@ -73,4 +73,13 @@
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="SuccessDelete" xml:space="preserve">
+    <value>Availability slot deleted.</value>
+  </data>
+  <data name="SuccessCreate" xml:space="preserve">
+    <value>Availibility slot created.</value>
+  </data>
+  <data name="ErrorDelete" xml:space="preserve">
+    <value>Availability slot not found.</value>
+  </data>
 </root>

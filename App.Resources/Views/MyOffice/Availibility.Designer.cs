@@ -141,6 +141,15 @@ namespace App.Resources.Views.MyOffice {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Availability slot not found..
+        /// </summary>
+        public static string ErrorDelete {
+            get {
+                return ResourceManager.GetString("ErrorDelete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You need to create a service first before adding availability slots..
         /// </summary>
         public static string NeedServiceFirst {
@@ -218,6 +227,24 @@ namespace App.Resources.Views.MyOffice {
         public static string StartTime {
             get {
                 return ResourceManager.GetString("StartTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Availibility slot created..
+        /// </summary>
+        public static string SuccessCreate {
+            get {
+                return ResourceManager.GetString("SuccessCreate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Availability slot deleted..
+        /// </summary>
+        public static string SuccessDelete {
+            get {
+                return ResourceManager.GetString("SuccessDelete", resourceCulture);
             }
         }
         
