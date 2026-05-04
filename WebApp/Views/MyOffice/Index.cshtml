@@ -1,7 +1,5 @@
-@{
-    ViewData["Title"] = App.Resources.Views.MyOffice.Index.PageTitle;
-    var servicesCount = ViewData["ServicesCount"] ?? 0;
-}
+@model WebApp.ViewModels.MyOfficeViewModel
+
 
 <div class="row">
     <div class="col-12">
@@ -33,9 +31,12 @@
                                 </h5>
                                 <p class="card-text">
                                     @App.Resources.Views.MyOffice.Index.MyServicesDescription
-                                    @if ((int)servicesCount > 0)
+                                    @if (Model.ServicesCount > 0)
                                     {
-                                        <br /><strong>@string.Format(App.Resources.Views.MyOffice.Index.ServicesCount, servicesCount)</strong>
+                                        <br />
+                                        <strong>
+                                            @string.Format(App.Resources.Views.MyOffice.Index.ServicesCount, Model.ServicesCount)
+                                        </strong>
                                     }
                                 </p>
                                 <a asp-controller="MyServices" asp-action="Index" class="btn btn-success">

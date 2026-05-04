@@ -1,247 +1,167 @@
+@model WebApp.ViewModels.ScheduleViewModel
 @using App.Domain.Enums
+
 @{
     ViewData["Title"] = App.Resources.Views.MyOffice.Schedule.PageTitle;
-    var upcomingBookings = (List<App.Domain.Booking>?)ViewData["UpcomingBookings"] ?? new List<App.Domain.Booking>();
-    var pastBookings = (List<App.Domain.Booking>?)ViewData["PastBookings"] ?? new List<App.Domain.Booking>();
+
+    var upcomingBookings = Model.Upcoming;
+    var pastBookings = Model.Past;
 }
 
 <div class="row">
     <div class="col-12">
         <h2>@ViewData["Title"]</h2>
         <hr />
-        
-        <!-- Date Filter Form -->
+
+        <!-- Date Filter -->
         <div class="card mb-4">
             <div class="card-body">
                 <form asp-action="Schedule" method="get" class="row g-3 align-items-end">
                     <div class="col-md-4">
-                        <label for="startDate" class="form-label">@App.Resources.Views.MyOffice.Schedule.FromDate</label>
-                        <input type="date" id="startDate" name="startDate" class="form-control" 
-                               value="@ViewData["StartDate"]" />
+                        <label class="form-label">From</label>
+                        <input type="date" name="startDate" class="form-control"
+                               value="@(Model.StartDate?.ToString("yyyy-MM-dd"))" />
                     </div>
                     <div class="col-md-4">
-                        <label for="endDate" class="form-label">@App.Resources.Views.MyOffice.Schedule.ToDate</label>
-                        <input type="date" id="endDate" name="endDate" class="form-control" 
-                               value="@ViewData["EndDate"]" />
+                        <label class="form-label">To</label>
+                        <input type="date" name="endDate" class="form-control"
+                               value="@(Model.EndDate?.ToString("yyyy-MM-dd"))" />
                     </div>
                     <div class="col-md-4">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-filter"></i> @App.Resources.Views.MyOffice.Schedule.Filter
-                        </button>
-                        @if (ViewData["StartDate"] != null || ViewData["EndDate"] != null)
-                        {
-                            <a asp-action="Schedule" class="btn btn-outline-secondary w-100 mt-2">
-                                <i class="bi bi-x-circle"></i> @App.Resources.Views.MyOffice.Schedule.Clear
-                            </a>
-                        }
+                        <button class="btn btn-primary w-100">Filter</button>
                     </div>
                 </form>
             </div>
         </div>
-        
-        @if (TempData["SuccessMessage"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["SuccessMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        }
-        
-        @if (TempData["ErrorMessage"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                @TempData["ErrorMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        }
-        
-        <ul class="nav nav-tabs" id="scheduleTabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" id="upcoming-tab" data-bs-toggle="tab" data-bs-target="#upcoming" type="button" role="tab">
-                    <i class="bi bi-calendar-check"></i> @App.Resources.Views.MyOffice.Schedule.UpcomingBookings
-                    @if (upcomingBookings.Any())
-                    {
-                        <span class="badge bg-primary">@upcomingBookings.Count</span>
-                    }
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#upcoming">
+                    Upcoming
+                    <span class="badge bg-primary">@upcomingBookings.Count</span>
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" id="past-tab" data-bs-toggle="tab" data-bs-target="#past" type="button" role="tab">
-                    <i class="bi bi-history"></i> @App.Resources.Views.MyOffice.Schedule.PastBookings
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#past">
+                    Past
                 </button>
             </li>
         </ul>
-        
-        <div class="tab-content pt-4" id="scheduleTabContent">
-            
-            <!-- Upcoming Bookings Tab -->
-            <div class="tab-pane fade" id="upcoming" role="tabpanel">
+
+        <div class="tab-content pt-4">
+
+            <!-- UPCOMING -->
+            <div class="tab-pane fade show active" id="upcoming">
                 @if (!upcomingBookings.Any())
                 {
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> @App.Resources.Views.MyOffice.Schedule.NoUpcomingBookings
-                    </div>
+                    <div class="alert alert-info">No upcoming bookings</div>
                 }
                 else
                 {
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead class="table-light">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Service</th>
+                                <th>Client</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var b in upcomingBookings)
+                            {
                                 <tr>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnDateTime</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnService</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnClient</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnPrice</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnStatus</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnActions</th>
+                                    <td>
+                                        <strong>@b.ScheduledAt.ToString("dd.MM.yyyy")</strong><br />
+                                        <small>
+                                            @b.ScheduledAt.ToString("HH:mm") -
+                                            @b.ScheduledAt.AddMinutes(b.DurationMinutes).ToString("HH:mm")
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <strong>@b.ServiceTitle</strong><br />
+                                        <small>@b.DurationMinutes min</small>
+                                    </td>
+
+                                    <td>@b.ClientName</td>
+
+                                    <td>@b.Price €</td>
+
+                                    <td>
+                                        <span class="badge @GetStatusBadgeClass(b.Status)">
+                                            @b.Status
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (b.Status == BookingStatus.Pending)
+                                        {
+                                            <form asp-controller="Booking" asp-action="ProviderConfirm" method="post">
+                                                <input type="hidden" name="id" value="@b.Id" />
+                                                <button class="btn btn-sm btn-success">Confirm</button>
+                                            </form>
+                                            <form asp-controller="Booking" asp-action="ProviderCancel" method="post">
+                                                <input type="hidden" name="id" value="@b.Id" />
+                                                <button class="btn btn-sm btn-danger">Cancel</button>
+                                            </form>
+                                        }
+
+                                        @if (b.Status == BookingStatus.ConfirmedByProvider)
+                                        {
+                                            <form asp-controller="Booking" asp-action="ProviderCancel" method="post">
+                                                <input type="hidden" name="id" value="@b.Id" />
+                                                <button class="btn btn-sm btn-danger">Cancel</button>
+                                            </form>
+                                        }
+
+                                        @if (b.Status == BookingStatus.Paid)
+                                        {
+                                            <form asp-controller="Booking" asp-action="ProviderComplete" method="post">
+                                                <input type="hidden" name="id" value="@b.Id" />
+                                                <button class="btn btn-sm btn-primary">Complete</button>
+                                            </form>
+                                        }
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var booking in upcomingBookings)
-                                {
-                                    <tr>
-                                        <td>
-                                            <strong>@booking.ScheduledAt.ToString("ddd, MMM d, yyyy")</strong><br />
-                                            <small class="text-muted">@booking.ScheduledAt.ToString("HH:mm") - @booking.ScheduledAt.AddMinutes(booking.Service?.DurationMinutes ?? 60).ToString("HH:mm")</small>
-                                        </td>
-                                        <td>
-                                            <strong>@booking.Service?.Title</strong><br />
-                                            <small class="text-muted">@booking.Service?.DurationMinutes min</small>
-                                        </td>
-                                        <td>
-                                            @if (booking.Client?.Profile != null)
-                                            {
-                                                <strong>@booking.Client.Profile.FirstName  @booking.Client.Profile.LastName</strong>
-                                            }
-                                            else
-                                            {
-                                                <strong>@booking.Client?.UserName</strong>
-                                            }
-                                        </td>
-                                        <td>@booking.TotalPrice</td>
-                                        <td>
-                                            <span class="badge @GetStatusBadgeClass(booking.Status)">
-                                                @booking.Status
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <div class="dropdown" style="position: absolute; z-index: 9999;">
-                                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                                    @App.Resources.Views.MyOffice.Schedule.ColumnActions
-                                                </button>
-                                                <ul class="dropdown-menu" style="position: absolute; z-index: 1000; overflow: visible; max-height: none;">
-                                                    @if ((int)booking.Status == 0) // Pending
-                                                    {
-                                                        <li>
-                                                            <form asp-controller="Booking" asp-action="ProviderConfirm" asp-route-id="@booking.Id" method="post">
-                                                                @Html.AntiForgeryToken()
-                                                                <input type="hidden" name="id" value="@booking.Id" />
-                                                                <button type="submit" class="dropdown-item">
-                                                                    <i class="bi bi-check-circle text-success"></i> @App.Resources.Views.MyOffice.Schedule.Confirm
-                                                                </button>
-                                                            </form>
-                                                        </li>
-                                                    }
-                                                    @if ((int)booking.Status == 1) // ConfirmedByProvider
-                                                    {
-                                                        <li>
-                                                            <form asp-controller="Booking" asp-action="ProviderCancel" asp-route-id="@booking.Id" method="post">
-                                                                @Html.AntiForgeryToken()
-                                                                <input type="hidden" name="id" value="@booking.Id" />
-                                                                <button type="submit" class="dropdown-item">
-                                                                    <i class="bi bi-x-circle text-danger"></i> @App.Resources.Views.MyOffice.Schedule.Cancel
-                                                                </button>
-                                                            </form>
-                                                        </li>
-                                                    }
-                                                    @if ((int)booking.Status == 4) // Paid
-                                                    {
-                                                        <li>
-                                                            <form asp-controller="Booking" asp-action="ProviderComplete" asp-route-id="@booking.Id" method="post">
-                                                                @Html.AntiForgeryToken()
-                                                                <input type="hidden" name="id" value="@booking.Id" />
-                                                                <button type="submit" class="dropdown-item">
-                                                                    <i class="bi bi-check-all text-success"></i> @App.Resources.Views.MyOffice.Schedule.MarkCompleted
-                                                                </button>
-                                                            </form>
-                                                        </li>
-                                                    }
-                                                </ul>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+                            }
+                        </tbody>
+                    </table>
                 }
             </div>
-            
-            <!-- Past Bookings Tab -->
-            <div class="tab-pane fade" id="past" role="tabpanel">
+
+            <!-- PAST -->
+            <div class="tab-pane fade" id="past">
                 @if (!pastBookings.Any())
                 {
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> @App.Resources.Views.MyOffice.Schedule.NoPastBookings
-                    </div>
+                    <div class="alert alert-info">No past bookings</div>
                 }
                 else
                 {
-                    <div class="table-responsive">
-                        <table class="table table-hover">
-                            <thead class="table-light">
+                    <table class="table table-hover">
+                        <tbody>
+                            @foreach (var b in pastBookings)
+                            {
                                 <tr>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnDateTime</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnService</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnClient</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnPrice</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnStatus</th>
-                                    <th>@App.Resources.Views.MyOffice.Schedule.ColumnActions</th>
+                                    <td>@b.ScheduledAt.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@b.ServiceTitle</td>
+                                    <td>@b.ClientName</td>
+                                    <td>@b.Price €</td>
+                                    <td>
+                                        <span class="badge @GetStatusBadgeClass(b.Status)">
+                                            @b.Status
+                                        </span>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var booking in pastBookings)
-                                {
-                                    <tr>
-                                        <td>
-                                            <strong>@booking.ScheduledAt.ToString("ddd, MMM d, yyyy")</strong><br />
-                                            <small class="text-muted">@booking.ScheduledAt.ToString("HH:mm")</small>
-                                        </td>
-                                        <td>
-                                            <strong>@booking.Service?.Title</strong><br />
-                                            <small class="text-muted">@booking.Service?.DurationMinutes min</small>
-                                        </td>
-                                        <td>
-                                            @if (booking.Client?.Profile != null)
-                                            {
-                                                @booking.Client.Profile.FirstName @booking.Client.Profile.LastName
-                                            }
-                                            else
-                                            {
-                                                @booking.Client?.UserName
-                                            }
-                                        </td>
-                                        <td>@booking.TotalPrice</td>
-                                        <td>
-                                            <span class="badge @GetStatusBadgeClass(booking.Status)">
-                                                @booking.Status
-                                            </span>
-                                        </td>
-                                        <td>
-                                            @if (booking.Status == App.Domain.Enums.BookingStatus.Completed)
-                                            {
-                                                <a asp-controller="Reports" asp-action="Create" asp-route-bookingId="@booking.Id" asp-route-returnUrl="/MyOffice/Schedule" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-flag"></i> @App.Resources.Views.MyOffice.Schedule.Report
-                                                </a>
-                                            }
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+                            }
+                        </tbody>
+                    </table>
                 }
             </div>
+
         </div>
     </div>
 </div>
@@ -251,7 +171,7 @@
     {
         return status switch
         {
-            BookingStatus.Pending => "bg-warning text-dark",
+            BookingStatus.Pending => "bg-warning",
             BookingStatus.ConfirmedByProvider => "bg-info",
             BookingStatus.Completed => "bg-success",
             BookingStatus.CancelledByClient => "bg-danger",

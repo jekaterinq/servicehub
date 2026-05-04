@@ -186,6 +186,50 @@ public class BookingController : Controller
 
         return RedirectToAction(nameof(MyBookings));
     }
+    
+    
+    // =========================
+    // PROVIDER ACTIONS
+    // =========================
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProviderConfirm(Guid id)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return Challenge();
+
+        await _bookingService.ConfirmBookingAsync(id, user.Id);
+
+        return RedirectToAction("Schedule", "MyOffice");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProviderCancel(Guid id)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return Challenge();
+
+        await _bookingService.CancelBookingAsync(id, user.Id, true);
+
+        return RedirectToAction("Schedule", "MyOffice");
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ProviderComplete(Guid id)
+    {
+        var user = await _userManager.GetUserAsync(User);
+        if (user == null)
+            return Challenge();
+
+        await _bookingService.CompleteAsync(id, user.Id);
+
+        return RedirectToAction("Schedule", "MyOffice");
+    }
 
     // =========================
     // HELPER
@@ -232,4 +276,5 @@ public class BookingController : Controller
 
         return View("Create", vm);
     }
+    
 }

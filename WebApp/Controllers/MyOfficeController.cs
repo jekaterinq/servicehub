@@ -32,17 +32,18 @@ public class MyOfficeController : Controller
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
-        {
             return RedirectToAction("Index", "Home");
-        }
 
         await _profileService.GetOrCreateProfileAsync(user.Id);
 
         var servicesCount = await _profileService.GetUserServicesCountAsync(user.Id);
 
-        ViewData["ServicesCount"] = servicesCount;
-        
-        return View();
+        var vm = new MyOfficeViewModel
+        {
+            ServicesCount = servicesCount
+        };
+
+        return View(vm);
     }
 
     // GET: /MyOffice/Schedule - View schedule and bookings
