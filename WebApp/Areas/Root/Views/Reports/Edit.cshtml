@@ -1,4 +1,5 @@
-@model App.Domain.Report
+@using WebApp.Areas.Root.ViewModels
+@model ReportEditViewModel
 
 @{
     ViewData["Title"] = "Edit Report";
@@ -15,39 +16,41 @@
             <div class="card-body">
                 <dl class="row">
                     <dt class="col-sm-3">Target Type</dt>
-                    <dd class="col-sm-9">@Model.TargetType</dd>
+                    <dd class="col-sm-9">@Model.Report.TargetType</dd>
                     
                     <dt class="col-sm-3">Title</dt>
-                    <dd class="col-sm-9">@Model.Title</dd>
+                    <dd class="col-sm-9">@Model.Report.Title</dd>
                     
                     <dt class="col-sm-3">Reason</dt>
-                    <dd class="col-sm-9">@(Model.ReportReason?.Name.Translate() ?? "General")</dd>
+                    <dd class="col-sm-9">@(Model.Report.ReportReason?.Name.Translate() ?? "General")</dd>
                     
                     <dt class="col-sm-3">Description</dt>
-                    <dd class="col-sm-9">@Model.Description</dd>
+                    <dd class="col-sm-9">@Model.Report.Description</dd>
                     
                     <dt class="col-sm-3">Reported By</dt>
-                    <dd class="col-sm-9">@(Model.Reporter?.Profile != null ? $"{Model.Reporter.Profile.FirstName} {Model.Reporter.Profile.LastName}" : "N/A")</dd>
+                    <dd class="col-sm-9">@(Model.Report.Reporter?.Profile != null ? $"{Model.Report.Reporter.Profile.FirstName} {Model.Report.Reporter.Profile.LastName}" : "N/A")</dd>
                     
                     <dt class="col-sm-3">Created At</dt>
-                    <dd class="col-sm-9">@Model.CreatedAt.ToString("g")</dd>
+                    <dd class="col-sm-9">@Model.Report.CreatedAt.ToString("g")</dd>
                 </dl>
                 
                 <hr />
                 
+                <input type="hidden" name="id" value="@Model.Report.Id" />
+                
                 <div class="form-group">
-                    <label asp-for="Status" class="control-label">Status</label>
-                    <select asp-for="Status" class="form-control">
-                        <option value="0" selected="@(Model.Status == App.Domain.Enums.ReportStatus.Pending)">Pending</option>
-                        <option value="1" selected="@(Model.Status == App.Domain.Enums.ReportStatus.InProgress)">In Progress</option>
-                        <option value="2" selected="@(Model.Status == App.Domain.Enums.ReportStatus.Resolved)">Resolved</option>
-                        <option value="3" selected="@(Model.Status == App.Domain.Enums.ReportStatus.Rejected)">Rejected</option>
+                    <label asp-for="Report.Status" class="control-label">Status</label>
+                    <select name="Status" class="form-select">
+                        <option value="0" selected="@(Model.Report.Status == App.Domain.Enums.ReportStatus.Pending)">Pending</option>
+                        <option value="1" selected="@(Model.Report.Status == App.Domain.Enums.ReportStatus.InProgress)">In Progress</option>
+                        <option value="2" selected="@(Model.Report.Status == App.Domain.Enums.ReportStatus.Resolved)">Resolved</option>
+                        <option value="3" selected="@(Model.Report.Status == App.Domain.Enums.ReportStatus.Rejected)">Rejected</option>
                     </select>
                 </div>
                 
                 <div class="form-group mt-3">
-                    <label asp-for="AdminResponse" class="control-label">Admin Response</label>
-                    <textarea asp-for="AdminResponse" class="form-control" rows="4"></textarea>
+                    <label asp-for="Report.AdminResponse" class="control-label">Admin Response</label>
+                    <textarea name="AdminResponse" class="form-control" rows="4">@Model.Report.AdminResponse</textarea>
                 </div>
             </div>
         </div>

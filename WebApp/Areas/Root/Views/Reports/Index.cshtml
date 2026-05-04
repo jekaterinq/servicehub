@@ -1,8 +1,8 @@
-@model IEnumerable<App.Domain.Report>
+@using WebApp.Areas.Root.ViewModels
+@model ReportsIndexViewModel
 
 @{
     ViewData["Title"] = "All Reports";
-    var reasons = ViewData["Reasons"] as List<App.Domain.ReportReason>;
 }
 
 <div class="container">
@@ -21,40 +21,40 @@
             <form asp-action="Index" method="get" class="row g-3">
                 <div class="col-md-2">
                     <label class="form-label">Start Date</label>
-                    <input type="date" name="startDate" class="form-control" value="@ViewData["StartDate"]?.ToString()" />
+                    <input type="date" name="startDate" class="form-control" value="@Model.StartDate?.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">End Date</label>
-                    <input type="date" name="endDate" class="form-control" value="@ViewData["EndDate"]?.ToString()" />
+                    <input type="date" name="endDate" class="form-control" value="@Model.EndDate?.ToString("yyyy-MM-dd")" />
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Status</label>
-                    <select name="status" class="form-control">
+                    <select name="status" class="form-select">
                         <option value="" selected>-- All --</option>
-                        <option value="0" selected="@(ViewData["Status"]?.ToString() == "0")">Pending</option>
-                        <option value="1" selected="@(ViewData["Status"]?.ToString() == "1")">In Progress</option>
-                        <option value="2" selected="@(ViewData["Status"]?.ToString() == "2")">Resolved</option>
-                        <option value="3" selected="@(ViewData["Status"]?.ToString() == "3")">Rejected</option>
+                        <option value="0" selected="@(Model.Status?.ToString() == "0")">Pending</option>
+                        <option value="1" selected="@(Model.Status?.ToString() == "1")">In Progress</option>
+                        <option value="2" selected="@(Model.Status?.ToString() == "2")">Resolved</option>
+                        <option value="3" selected="@(Model.Status?.ToString() == "3")">Rejected</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Target Type</label>
-                    <select name="targetType" class="form-control">
+                    <select name="targetType" class="form-select">
                         <option value="" selected>-- All --</option>
-                        <option value="0" selected="@(ViewData["TargetType"]?.ToString() == "0")">Booking</option>
-                        <option value="1" selected="@(ViewData["TargetType"]?.ToString() == "1")">Service</option>
-                        <option value="2" selected="@(ViewData["TargetType"]?.ToString() == "2")">Profile</option>
+                        <option value="0" selected="@(Model.TargetType?.ToString() == "0")">Booking</option>
+                        <option value="1" selected="@(Model.TargetType?.ToString() == "1")">Service</option>
+                        <option value="2" selected="@(Model.TargetType?.ToString() == "2")">Profile</option>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Reason</label>
-                    <select name="reportReasonId" class="form-control">
+                    <select name="reportReasonId" class="form-select">
                         <option value="" selected>-- All --</option>
-                        @if (reasons != null)
+                        @if (Model.Reasons != null)
                         {
-                            foreach (var reason in reasons)
+                            foreach (var reason in Model.Reasons)
                             {
-                                <option value="@reason.Id" selected="@(ViewData["ReportReasonId"]?.ToString() == reason.Id.ToString())">@reason.Name.Translate()</option>
+                                <option value="@reason.Id" selected="@(Model.ReportReasonId?.ToString() == reason.Id.ToString())">@reason.Name.Translate()</option>
                             }
                         }
                     </select>
@@ -67,8 +67,8 @@
         </div>
     </div>
     
-    <table class="table table-striped">
-        <thead>
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
             <tr>
                 <th>Created At</th>
                 <th>Target Type</th>
@@ -81,7 +81,7 @@
             </tr>
         </thead>
         <tbody>
-            @if (!Model.Any())
+            @if (!Model.Reports.Any())
             {
                 <tr>
                     <td colspan="8" class="text-center">No reports found.</td>
@@ -89,7 +89,7 @@
             }
             else
             {
-                foreach (var report in Model)
+                foreach (var report in Model.Reports)
                 {
                     <tr>
                         <td>@report.CreatedAt.ToString("g")</td>

@@ -87,6 +87,7 @@ namespace WebApp.Areas.Root.Controllers
 
             var model = new ReportReasonViewModel
             {
+                Id = reason.Id,
                 NameEn = reason.Name.Translate("en") ?? "",
                 NameEt = reason.Name.Translate("et"),
                 NameRu = reason.Name.Translate("ru"),
@@ -95,8 +96,6 @@ namespace WebApp.Areas.Root.Controllers
                 DescriptionRu = reason.Description.Translate("ru"),
                 IsActive = reason.IsActive
             };
-            
-            ViewData["Id"] = reason.Id;
             return View(model);
         }
 

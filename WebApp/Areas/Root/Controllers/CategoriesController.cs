@@ -88,6 +88,7 @@ namespace WebApp.Areas.Root.Controllers
 
             var model = new CategoryViewModel
             {
+                Id = category.Id,
                 NameEn = category.Name.Translate("en") ?? "",
                 NameEt = category.Name.Translate("et"),
                 NameRu = category.Name.Translate("ru"),
@@ -97,8 +98,6 @@ namespace WebApp.Areas.Root.Controllers
                 Slug = category.Slug,
                 IsActive = category.IsActive
             };
-            
-            ViewData["Id"] = category.Id;
             return View(model);
         }
 

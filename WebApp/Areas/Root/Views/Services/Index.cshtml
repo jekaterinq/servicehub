@@ -1,17 +1,18 @@
-@model IEnumerable<App.Domain.Service>
+@using WebApp.Areas.Root.ViewModels
+@model ServicesIndexViewModel
 
 @{
     ViewData["Title"] = "Services";
-    var categories = ViewData["Categories"] as List<App.Domain.Category>;
 }
 
 <div class="container">
-    <h1>@ViewData["Title"]</h1>
-    
-    <div class="mb-3">
-        <a asp-area="Root" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Dashboard
-        </a>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3">@ViewData["Title"]</h1>
+        <div>
+            <a asp-area="Root" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
     </div>
 
     <!-- Filters -->
@@ -25,35 +26,35 @@
                     <label for="searchString">Search</label>
                     <input type="text" name="searchString" class="form-control" 
                            placeholder="Search title or description..."
-                           value="@ViewData["SearchString"]" />
+                           value="@Model.SearchString" />
                 </div>
                 <div class="col-md-3">
                     <label for="providerEmail">Provider Email</label>
                     <input type="text" name="providerEmail" class="form-control" 
                            placeholder="Search by provider..."
-                           value="@ViewData["ProviderEmail"]" />
+                           value="@Model.ProviderEmail" />
                 </div>
                 <div class="col-md-2">
                     <label for="categoryId">Category</label>
-                    <select name="categoryId" class="form-control">
-                        <option value="" selected="@(ViewData["CategoryId"] == null)">All Categories</option>
-                        @if (categories != null)
+                    <select name="categoryId" class="form-select">
+                        <option value="" selected="@(Model.CategoryId == null)">All Categories</option>
+                        @if (Model.Categories != null)
                         {
-                            foreach (var cat in categories)
+                            foreach (var cat in Model.Categories)
                             {
-                                <option value="@cat.Id" selected="@(ViewData["CategoryId"]?.ToString() == cat.Id.ToString())">
+                                <option value="@cat.Id" selected="@(Model.CategoryId?.ToString() == cat.Id.ToString())">
                                     @cat.Name
                                 </option>
                             }
                         }
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label for="isActive">Status</label>
-                    <select name="isActive" class="form-control">
-                        <option value="" selected="@(ViewData["IsActive"] == null)">All</option>
-                        <option value="true" selected="@(ViewData["IsActive"]?.ToString() == "True")">Active</option>
-                        <option value="false" selected="@(ViewData["IsActive"]?.ToString() == "False")">Inactive</option>
+                    <select name="isActive" class="form-select">
+                        <option value="" selected="@(Model.IsActive == null)">All</option>
+                        <option value="true" selected="@(Model.IsActive == true)">Active</option>
+                        <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -66,8 +67,8 @@
         </div>
     </div>
 
-    <table class="table table-striped">
-        <thead>
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
             <tr>
                 <th>Title</th>
                 <th>Provider</th>
@@ -79,9 +80,9 @@
             </tr>
         </thead>
         <tbody>
-            @if (Model.Any())
+            @if (Model.Services.Any())
             {
-                foreach (var service in Model)
+                foreach (var service in Model.Services)
                 {
                     <tr>
                         <td>
@@ -129,7 +130,7 @@
             else
             {
                 <tr>
-                    <td colspan="7" class="text-center text-muted">No services found.</td>
+                    <td colspan="7" class="text-center">No services found</td>
                 </tr>
             }
         </tbody>

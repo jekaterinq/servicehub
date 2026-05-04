@@ -2,6 +2,8 @@ namespace WebApp.Areas.Root.ViewModels;
 
 public class ReportReasonViewModel
 {
+    public Guid Id { get; set; }
+    
     public string NameEn { get; set; } = default!;
     public string? NameEt { get; set; }
     public string? NameRu { get; set; }

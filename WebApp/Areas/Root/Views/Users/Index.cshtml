@@ -2,13 +2,12 @@
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.Mvc.TagHelpers
 @using Microsoft.EntityFrameworkCore
-@model List<App.Domain.Identity.AppUser>
+@using WebApp.Areas.Root.ViewModels
+@model UsersIndexViewModel
 @inject UserManager<AppUser> UserManager
 @inject RoleManager<AppRole> RoleManager
 
-@{
-    ViewData["Title"] = "Users";
-
+@{ 
     var allRoles = await RoleManager.Roles.OrderBy(r => r.Name).ToListAsync();
 }
 
@@ -16,56 +15,71 @@
 
 <form asp-action="Index" method="get" class="mb-3">
     <div class="input-group">
-        <input type="text" name="search" class="form-control" placeholder="Search by username or email..." value="@ViewData["Search"]" />
+        <input type="text" name="search" class="form-control" placeholder="Search by username or email..." value="@Model.Search" />
         <button type="submit" class="btn btn-primary">Search</button>
-        @if (!string.IsNullOrEmpty(ViewData["Search"]?.ToString()))
+        @if (!string.IsNullOrEmpty(Model.Search))
         {
             <a asp-action="Index" class="btn btn-secondary">Clear</a>
         }
     </div>
 </form>
 
-<table class="table">
-    <thead>
+<table class="table table-striped table-hover">
+    <thead class="table-dark">
     <tr>
         <th>
-            @Html.DisplayNameFor(model => model[0].UserName)
+            @Html.DisplayNameFor(model => model.Users.First().UserName)
         </th>
         <th>
-            @Html.DisplayNameFor(model => model[0].Email)
+            @Html.DisplayNameFor(model => model.Users.First().Email)
         </th>
         <th>Roles</th>
         <th></th>
     </tr>
     </thead>
     <tbody>
-    @foreach (var item in Model)
+    @foreach (var item in Model.Users)
     {
         var userRoles = await UserManager.GetRolesAsync(item);
         <tr>
             <td>@Html.DisplayFor(modelItem => item.UserName)</td>
             <td>@Html.DisplayFor(modelItem => item.Email)</td>
             <td>
-                <ul>
+                <ul class="list-unstyled">
                     @foreach (var role in allRoles)
                     {
-                        <li>
-                            @role.Name
-                            @if (userRoles.Any(r => r == role.Name))
+                        <li class="mb-1">
+                            <span class="badge bg-secondary me-2">@role.Name</span>
+                            @if (item.Id.ToString() != UserManager.GetUserId(User))
                             {
-                                <a asp-action="RoleRemove" asp-route-userId="@item.Id" asp-route-role="@role">Remove</a>
-                            }
-                            else
-                            {
-                                <a asp-action="RoleAdd" asp-route-userId="@item.Id" asp-route-role="@role">Add</a>
+                                if (userRoles.Any(r => r == role.Name))
+                                {
+                                    <a asp-action="RoleRemove"
+                                       asp-route-userId="@item.Id"
+                                       asp-route-role="@role.Name"
+                                       class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Remove role?')">Remove</a>
+                                }
+                                else
+                                {
+                                    <a asp-action="RoleAdd"
+                                       asp-route-userId="@item.Id"
+                                       asp-route-role="@role.Name"
+                                       class="btn btn-sm btn-success">Add</a>
+                                }
                             }
                         </li>
                     }
                 </ul>
             </td>
             <td>
-                <a asp-action="PasswordLink" asp-route-id="@item.Id">Reset PWD</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                <div class="btn-group" role="group">
+                    <a asp-action="PasswordLink" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Reset PWD</a>
+                    @if (item.Id.ToString() != UserManager.GetUserId(User))
+                    {
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                    }
+                </div>
             </td>
         </tr>
     }

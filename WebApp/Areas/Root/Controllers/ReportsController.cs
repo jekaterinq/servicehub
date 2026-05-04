@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
+using WebApp.Areas.Root.ViewModels;
 
 namespace WebApp.Areas.Root.Controllers
 {
@@ -29,23 +30,27 @@ namespace WebApp.Areas.Root.Controllers
             Guid? reportReasonId,
             ReportTargetType? targetType)
         {
-        var reports = await _reportService.GetAllReportsFilteredAsync(
-            startDate,
-            endDate,
-            status,
-            reportReasonId,
-            targetType);
+            var reports = await _reportService.GetAllReportsFilteredAsync(
+                startDate,
+                endDate,
+                status,
+                reportReasonId,
+                targetType);
 
             var reasons = await _reportService.GetAllReasonsAsync();
 
-            ViewData["StartDate"] = startDate;
-            ViewData["EndDate"] = endDate;
-            ViewData["Status"] = status;
-            ViewData["ReportReasonId"] = reportReasonId;
-            ViewData["TargetType"] = targetType;
-            ViewData["Reasons"] = reasons.ToList();
+            var viewModel = new ReportsIndexViewModel
+            {
+                Reports = reports,
+                StartDate = startDate,
+                EndDate = endDate,
+                Status = status,
+                ReportReasonId = reportReasonId,
+                TargetType = targetType,
+                Reasons = reasons.ToList()
+            };
 
-            return View(reports);
+            return View(viewModel);
         }
 
         // GET: /Root/Reports/Details/{id}
@@ -71,9 +76,14 @@ namespace WebApp.Areas.Root.Controllers
             }
 
             var reasons = await _reportService.GetAllReasonsAsync();
-            ViewData["Reasons"] = reasons.ToList();
 
-            return View(report);
+            var viewModel = new ReportEditViewModel
+            {
+                Report = report,
+                Reasons = reasons.ToList()
+            };
+
+            return View(viewModel);
         }
 
         // POST: /Root/Reports/Edit/{id}
@@ -102,84 +112,12 @@ namespace WebApp.Areas.Root.Controllers
             }
 
             var reasons = await _reportService.GetAllReasonsAsync();
-            ViewData["Reasons"] = reasons.ToList();
-
-            return View(report);
-        }
-
-        // POST: /Root/Reports/DeleteService/{id}
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteService(Guid id)
-        {
-            var success = await _reportService.AdminDeleteServiceAsync(id);
-            if (!success)
+            var viewModel = new ReportEditViewModel
             {
-                return NotFound();
-            }
-
-            TempData["Success"] = "Service deleted successfully. Related bookings have been cancelled.";
-            return RedirectToAction("Index");
-        }
-
-        // POST: /Root/Reports/BlockProfile/{id}
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> BlockProfile(Guid id, string? blockReason)
-        {
-            var success = await _reportService.SetProfileBlockedAsync(id, true, blockReason);
-            if (!success)
-            {
-                return NotFound();
-            }
-
-            TempData["Success"] = "Profile has been blocked.";
-            return RedirectToAction("Index");
-        }
-
-        // POST: /Root/Reports/UnblockProfile/{id}
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UnblockProfile(Guid id)
-        {
-            var success = await _reportService.SetProfileBlockedAsync(id, false);
-            if (!success)
-            {
-                return NotFound();
-            }
-
-            TempData["Success"] = "Profile has been unblocked.";
-            return RedirectToAction("Index");
-        }
-
-        // POST: /Root/Reports/CancelBooking/{id}
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> CancelBooking(Guid id)
-        {
-            var success = await _reportService.CancelBookingAsync(id);
-            if (!success)
-            {
-                return NotFound();
-            }
-
-            TempData["Success"] = "Booking has been cancelled.";
-            return RedirectToAction("Index");
-        }
-
-        // POST: /Root/Reports/DeleteBooking/{id}
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteBooking(Guid id)
-        {
-            var success = await _reportService.DeleteBookingAsync(id);
-            if (!success)
-            {
-                return NotFound();
-            }
-
-            TempData["Success"] = "Booking has been deleted.";
-            return RedirectToAction("Index");
+                Report = report,
+                Reasons = reasons.ToList()
+            };
+            return View(viewModel);
         }
     }
 }

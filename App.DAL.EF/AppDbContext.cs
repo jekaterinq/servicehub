@@ -33,6 +33,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     {
         base.OnModelCreating(builder);
 
+        // Disable cascade delete globally - configurations can override individually
+        foreach (var relationship in builder.Model
+                     .GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
+        {
+            relationship.DeleteBehavior = DeleteBehavior.Restrict;
+        }
+
         // Apply all entity configurations from the current assembly
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
@@ -41,13 +48,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
         // Configure LangStr properties to use JSON converter
         ConfigureLangStr(builder);
-
-        // Disable cascade delete globally - configurations can override individually
-        foreach (var relationship in builder.Model
-                     .GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
-        {
-            relationship.DeleteBehavior = DeleteBehavior.Restrict;
-        }
     }
     
     /// <summary>

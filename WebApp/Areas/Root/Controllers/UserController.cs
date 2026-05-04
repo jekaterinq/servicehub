@@ -47,12 +47,19 @@ public class UsersController : Controller
         }
         
         var res = await query.OrderBy(u => u.Email).ToListAsync();
-        ViewData["Search"] = search;
-        return View(res);
+        var viewModel = new UsersIndexViewModel
+        {
+            Users = res,
+            Search = search
+        };
+        return View(viewModel);
     }
 
     public async Task<IActionResult> RoleRemove(Guid userId, string role)
     {
+        if (userId.ToString() == _userManager.GetUserId(User))
+            return Forbid();
+        
         var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user == null)
         {
@@ -117,6 +124,9 @@ public class UsersController : Controller
     // GET: Users/Delete/5
     public async Task<IActionResult> Delete(Guid? id)
     {
+        if (id.ToString() == _userManager.GetUserId(User))
+            return Forbid();
+        
         if (id == null)
         {
             return NotFound();

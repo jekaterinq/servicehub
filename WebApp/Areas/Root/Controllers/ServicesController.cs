@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using App.BLL.Services;
 using App.Domain;
 using App.Domain.Enums;
+using WebApp.Areas.Root.ViewModels;
 
 namespace WebApp.Areas.Root.Controllers
 {
@@ -61,13 +62,17 @@ namespace WebApp.Areas.Root.Controllers
             var filteredServices = await Task.FromResult(query.OrderByDescending(x => x.CreatedAt).ToList());
             var categories = await _serviceService.GetCategoriesAsync();
             
-            ViewData["Categories"] = categories.ToList();
-            ViewData["SearchString"] = searchString;
-            ViewData["ProviderEmail"] = providerEmail;
-            ViewData["CategoryId"] = categoryId;
-            ViewData["IsActive"] = isActive;
+            var viewModel = new ServicesIndexViewModel
+            {
+                Services = filteredServices,
+                Categories = categories.ToList(),
+                SearchString = searchString,
+                ProviderEmail = providerEmail,
+                CategoryId = categoryId,
+                IsActive = isActive
+            };
 
-            return View(filteredServices);
+            return View(viewModel);
         }
 
         // GET: /Root/Services/Details/{id}
