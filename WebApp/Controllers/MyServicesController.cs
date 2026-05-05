@@ -25,7 +25,6 @@ public class MyServicesController : Controller
         _tagService = tagService;
     }
 
-    // GET: /MyServices
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);

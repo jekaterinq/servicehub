@@ -31,15 +31,13 @@ public class TagService
     {
         var tagTitles = ExtractTags(text).ToList();
         if (!tagTitles.Any()) return new List<ServiceTag>();
-
-        // 🔥 1. Забираем ВСЕ нужные теги одним запросом
+        
         var existingTags = await _uow.Tags.Query()
             .Where(t => tagTitles.Contains(t.Title))
             .ToListAsync();
 
         var existingTitles = existingTags.Select(t => t.Title).ToHashSet();
 
-        // 🔥 2. Создаём только недостающие
         var newTags = tagTitles
             .Where(t => !existingTitles.Contains(t))
             .Select(t => new Tag
@@ -55,10 +53,8 @@ public class TagService
             await _uow.SaveChangesAsync();
         }
 
-        // 🔥 3. Объединяем
         var allTags = existingTags.Concat(newTags).ToList();
 
-        // 🔥 4. Создаём связи
         return allTags.Select(tag => new ServiceTag
         {
             ServiceId = serviceId,

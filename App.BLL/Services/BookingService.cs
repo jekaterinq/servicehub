@@ -14,7 +14,6 @@ public class BookingService
         _uow = uow;
     }
 
-    // 🔹 Получить сервис с слотами
     public async Task<Service?> GetServiceWithSlotsAsync(Guid serviceId)
     {
         var service = await _uow.Services.FirstOrDefaultAsync(
@@ -27,7 +26,7 @@ public class BookingService
 
         if (service == null) return null;
 
-        var now = DateTime.Now;
+        var now = DateTime.UtcNow;
 
         service.AvailabilitySlots = service.AvailabilitySlots!
             .Where(s => s.IsAvailable && s.StartTime > now)
@@ -37,7 +36,6 @@ public class BookingService
         return service;
     }
 
-    // 🔹 Получить конкретный слот
     public async Task<AvailabilitySlot?> GetSlotAsync(Guid slotId, Guid serviceId)
     {
         return await _uow.AvailabilitySlots.FirstOrDefaultAsync(
@@ -45,7 +43,6 @@ public class BookingService
         );
     }
 
-    // 🔹 Создать бронирование
     public async Task<Booking> CreateBookingAsync(
         Guid serviceId,
         Guid providerId,
@@ -58,7 +55,6 @@ public class BookingService
         if (slot == null || !slot.IsAvailable)
             throw new Exception("Slot is not available");
 
-        // Prevent booking slots in the past
         var now = DateTime.Now;
         if (slot.StartTime <= now)
             throw new Exception("Cannot book a slot that has already started or is in the past");
@@ -76,7 +72,6 @@ public class BookingService
             Note = note ?? string.Empty
         };
 
-        // ⚠️ важный момент — атомарность (упрощённо)
         slot.IsAvailable = false;
         _uow.AvailabilitySlots.Update(slot);
 
@@ -86,7 +81,6 @@ public class BookingService
         return booking;
     }
 
-    // 🔹 Получить бронирование с деталями (для клиента)
     public async Task<Booking?> GetBookingDetailsAsync(Guid bookingId, Guid clientId)
     {
         return await _uow.Bookings.Query()
@@ -99,7 +93,6 @@ public class BookingService
             .FirstOrDefaultAsync();
     }
 
-    // 🔹 Получить бронирование с деталями (для провайдера)
     public async Task<Booking?> GetBookingDetailsForProviderAsync(Guid bookingId, Guid providerId)
     {
         return await _uow.Bookings.Query()
@@ -112,7 +105,6 @@ public class BookingService
             .FirstOrDefaultAsync();
     }
 
-    // 🔹 Получить бронирование с деталями (универсальный - для клиента или провайдера)
     public async Task<Booking?> GetBookingDetailsForUserAsync(Guid bookingId, Guid userId)
     {
         return await _uow.Bookings.Query()
@@ -127,7 +119,6 @@ public class BookingService
             .FirstOrDefaultAsync();
     }
 
-    // 🔹 Отмена (универсальная)
     public async Task<bool> CancelBookingAsync(Guid bookingId, Guid userId, bool isProvider)
     {
         var booking = await _uow.Bookings.GetByIdAsync(bookingId);
@@ -140,7 +131,7 @@ public class BookingService
             ? BookingStatus.CancelledByProvider
             : BookingStatus.CancelledByClient;
 
-        // вернуть слот
+
         if (booking.AvailabilitySlotId.HasValue)
         {
             var slot = await _uow.AvailabilitySlots.GetByIdAsync(booking.AvailabilitySlotId.Value);
@@ -156,8 +147,7 @@ public class BookingService
 
         return true;
     }
-
-    // 🔹 Подтверждение провайдером
+    
     public async Task<bool> ConfirmBookingAsync(Guid bookingId, Guid providerId)
     {
         var booking = await _uow.Bookings.GetByIdAsync(bookingId);
@@ -171,7 +161,6 @@ public class BookingService
         return true;
     }
 
-    // 🔹 Оплата
     public async Task<bool> MarkAsPaidAsync(Guid bookingId, Guid clientId)
     {
         var booking = await _uow.Bookings.GetByIdAsync(bookingId);
@@ -185,7 +174,6 @@ public class BookingService
         return true;
     }
 
-    // 🔹 Завершение
     public async Task<bool> CompleteAsync(Guid bookingId, Guid providerId)
     {
         var booking = await _uow.Bookings.GetByIdAsync(bookingId);
@@ -201,7 +189,6 @@ public class BookingService
         return true;
     }
 
-    // 🔹 Список бронирований клиента (with date filter)
     public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetClientBookingsAsync(
         Guid clientId,
         DateTime? startDate = null,
@@ -219,7 +206,6 @@ public class BookingService
             
         var bookings = await query.ToListAsync();
 
-        // Apply date filtering
         if (startDate.HasValue)
         {
             bookings = bookings.Where(b => b.ScheduledAt >= startDate.Value).ToList();
@@ -246,7 +232,6 @@ public class BookingService
         return (upcoming, past);
     }
 
-    // 🔹 Список бронирований провайдера (with date filter)
     public async Task<(IEnumerable<Booking> Upcoming, IEnumerable<Booking> Past)> GetProviderBookingsAsync(
         Guid providerId,
         DateTime? startDate = null,
@@ -264,7 +249,6 @@ public class BookingService
             
         var bookings = await query.ToListAsync();
 
-        // Apply date filtering
         if (startDate.HasValue)
         {
             bookings = bookings.Where(b => b.ScheduledAt >= startDate.Value).ToList();
@@ -291,7 +275,6 @@ public class BookingService
         return (upcoming, past);
     }
 
-    // 🔹 Слоты провайдера
     public async Task<IEnumerable<AvailabilitySlot>> GetProviderSlotsAsync(Guid providerId)
     {
         var now = DateTime.Now;
@@ -305,7 +288,6 @@ public class BookingService
         );
     }
 
-    // 🔹 Создать слот
     public async Task<AvailabilitySlot> CreateAvailabilitySlotAsync(
         Guid serviceId,
         Guid providerId,
@@ -336,7 +318,6 @@ public class BookingService
         return slot;
     }
 
-    // 🔹 Удалить слот
     public async Task<bool> DeleteAvailabilitySlotAsync(Guid slotId, Guid providerId)
     {
         var slot = await _uow.AvailabilitySlots.FirstOrDefaultAsync(
@@ -351,7 +332,6 @@ public class BookingService
         return true;
     }
 
-    // 🔹 Отменить прошлые бронирования (вызывается фоновым сервисом)
     public async Task<int> CancelPastBookingsAsync()
     {
         var now = DateTime.Now;
@@ -369,8 +349,7 @@ public class BookingService
         {
             booking.Status = BookingStatus.CancelledBySystem;
             booking.CancelledAt = now;
-            
-            // вернуть слот
+
             if (booking.AvailabilitySlotId.HasValue)
             {
                 var slot = await _uow.AvailabilitySlots.GetByIdAsync(booking.AvailabilitySlotId.Value);

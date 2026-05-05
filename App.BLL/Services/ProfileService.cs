@@ -59,27 +59,20 @@ public class ProfileService
     {
         return await _uow.Services.CountAsync(s => s.ProviderId == userId);
     }
-
-    /// <summary>
-    /// Deletes a user and all their related data (reviews, bookings, profile, services, slots)
-    /// </summary>
+    
     public async Task<bool> DeleteUserWithRelatedDataAsync(Guid userId)
     {
         var user = await _userManager.FindByIdAsync(userId.ToString());
         if (user == null) return false;
 
-        // Delete related reviews where user is client or provider
         var reviews = await _uow.Reviews.FindAsync(r => r.ClientId == userId || r.ProviderId == userId);
         _uow.Reviews.RemoveRange(reviews);
 
-        // Delete related bookings where user is client or provider
         var bookings = await _uow.Bookings.FindAsync(b => b.ClientId == userId || b.ProviderId == userId);
         _uow.Bookings.RemoveRange(bookings);
 
-        // Save changes before deleting user (cascade will handle profile, services, availability slots)
         await _uow.SaveChangesAsync();
 
-        // Delete the user (cascade deletes Profile, Services, AvailabilitySlots via EF Core relationships)
         var result = await _userManager.DeleteAsync(user);
         return result.Succeeded;
     }

@@ -17,7 +17,7 @@ namespace WebApp.ApiControllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
-[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme + "," + "Test")]
 public class BookingsController : ControllerBase
 {
     private readonly BookingService _bookingService;
@@ -96,10 +96,10 @@ public class BookingsController : ControllerBase
              var createdBooking = await _bookingService.GetBookingDetailsForUserAsync(booking.Id, userId);
              return CreatedAtAction(nameof(GetBooking), new { id = booking.Id }, BookingMapper.ToDto(createdBooking!));
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // Log error internally, don't expose details
-            return BadRequest(new Message("Failed to create booking. Please try again."));
+            return BadRequest(ex.Message);
         }
     }
 

@@ -2,13 +2,11 @@
 
 namespace WebApp.ViewModels;
 
-// ---------- INDEX ----------
 public class ReportsIndexViewModel
 {
     public List<ReportItemViewModel> Reports { get; set; } = new();
 }
 
-// ---------- DETAILS ----------
 public class ReportDetailsViewModel
 {
     public Guid Id { get; set; }
@@ -20,7 +18,6 @@ public class ReportDetailsViewModel
     public string? AdminResponse { get; set; }
 }
 
-// ---------- CREATE ----------
 public class ReportCreateViewModel
 {
     public Guid TargetId { get; set; }
@@ -36,7 +33,6 @@ public class ReportCreateViewModel
     public string CreateDescription { get; set; } = default!;
 }
 
-// ---------- SHARED ----------
 public class ReportItemViewModel
 {
     public Guid Id { get; set; }

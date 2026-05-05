@@ -106,7 +106,6 @@ public class ServiceService
         return await _uow.Categories.FindAsync(c => c.IsActive);
     }
 
-    // Get availability slots for a public service (no auth required)
     public async Task<IEnumerable<AvailabilitySlot>> GetServiceAvailabilitySlotsAsync(
         Guid serviceId,
         DateTime? startDate = null,
@@ -128,10 +127,7 @@ public class ServiceService
             .OrderBy(s => s.StartTime)
             .ToListAsync();
     }
-
-    /// <summary>
-    /// Gets all services with full details for admin view
-    /// </summary>
+    
     public async Task<IEnumerable<Service>> GetAllServicesWithDetailsAsync()
     {
         return await _uow.Services.Query()
@@ -147,10 +143,7 @@ public class ServiceService
             .OrderByDescending(s => s.CreatedAt)
             .ToListAsync();
     }
-
-    /// <summary>
-    /// Gets a service by ID with full details for admin
-    /// </summary>
+    
     public async Task<Service?> GetServiceWithDetailsAsync(Guid id)
     {
         return await _uow.Services.Query()
@@ -164,16 +157,12 @@ public class ServiceService
             .ThenInclude(st => st.Tag)
             .FirstOrDefaultAsync(s => s.Id == id);
     }
-
-    /// <summary>
-    /// Admin deletes a service and cancels related active bookings
-    /// </summary>
+    
     public async Task<bool> AdminDeleteServiceAsync(Guid serviceId)
     {
         var service = await _uow.Services.GetByIdAsync(serviceId);
         if (service == null) return false;
 
-        // Cancel related active bookings (not completed or already cancelled)
         var relatedBookings = await _uow.Bookings.FindAsync(b => b.ServiceId == serviceId);
         foreach (var booking in relatedBookings)
         {
@@ -191,10 +180,7 @@ public class ServiceService
         await _uow.SaveChangesAsync();
         return true;
     }
-
-    /// <summary>
-    /// Admin toggles service active status
-    /// </summary>
+    
     public async Task<bool> AdminToggleActiveAsync(Guid serviceId)
     {
         var service = await _uow.Services.GetByIdAsync(serviceId);

@@ -13,7 +13,6 @@ public class ReviewService
         _uow = uow;
     }
 
-    // 🔹 Сервис с провайдером
     public async Task<Service?> GetServiceWithProviderAsync(Guid serviceId)
     {
         return await _uow.Services.FirstOrDefaultAsync(
@@ -22,7 +21,6 @@ public class ReviewService
         );
     }
 
-    // 🔹 Все отзывы сервиса
     public async Task<IEnumerable<Review>> GetServiceReviewsAsync(Guid serviceId)
     {
         var reviews = await _uow.Reviews.GetAllAsync(
@@ -33,7 +31,6 @@ public class ReviewService
         return reviews.OrderByDescending(r => r.CreatedAt);
     }
 
-    // 🔹 Проверка существующего отзыва
     public async Task<Review?> GetExistingReviewAsync(Guid serviceId, Guid clientId)
     {
         return await _uow.Reviews.FirstOrDefaultAsync(
@@ -41,7 +38,6 @@ public class ReviewService
         );
     }
 
-    // 🔹 Проверка, был ли booking
     public async Task<Booking?> GetCompletedBookingAsync(Guid serviceId, Guid clientId)
     {
         return await _uow.Bookings.FirstOrDefaultAsync(b =>
@@ -51,14 +47,12 @@ public class ReviewService
         );
     }
 
-    // 🔥 UPSERT (главный метод)
     public async Task<Review> CreateOrUpdateReviewAsync(
         Guid serviceId,
         Guid clientId,
         int rating,
         string? comment)
     {
-        // проверка booking
         var booking = await GetCompletedBookingAsync(serviceId, clientId);
         if (booking == null)
             throw new Exception("User has not completed this service");
@@ -67,7 +61,6 @@ public class ReviewService
 
         if (existing != null)
         {
-            // update
             existing.Rating = rating;
             existing.Comment = comment;
             existing.UpdatedAt = DateTime.UtcNow;
@@ -78,12 +71,10 @@ public class ReviewService
             return existing;
         }
 
-        // Получаем сервис для получения ProviderId
         var service = await GetServiceWithProviderAsync(serviceId);
         if (service == null || service.ProviderId == Guid.Empty)
             throw new Exception("Service or provider not found");
 
-        // create
         var review = new Review
         {
             Id = Guid.NewGuid(),
@@ -102,7 +93,6 @@ public class ReviewService
         return review;
     }
 
-    // 🔹 Статистика
     public static (double Average, int[] Distribution) CalculateRatingStats(IEnumerable<Review> reviews)
     {
         var reviewList = reviews.ToList();

@@ -15,7 +15,6 @@ public class MyServicesService
         _tagService = tagService;
     }
 
-    // 🔹 Все сервисы пользователя
     public async Task<IEnumerable<Service>> GetUserServicesAsync(Guid userId)
     {
         return await _uow.Services.Query(s => s.Category!, s => s.Currency!, s => s.Country!)
@@ -24,7 +23,6 @@ public class MyServicesService
             .ToListAsync();
     }
 
-    // 🔹 Один сервис пользователя
     public async Task<Service?> GetServiceAsync(Guid id, Guid userId)
     {
         return await _uow.Services.FirstOrDefaultAsync(
@@ -35,7 +33,6 @@ public class MyServicesService
         );
     }
 
-    // 🔹 Сервис пользователя с категорией (алиас для совместимости)
     public async Task<Service?> GetServiceWithCategoryAsync(Guid id, Guid userId)
     {
         return await _uow.Services.FirstOrDefaultAsync(
@@ -46,7 +43,6 @@ public class MyServicesService
         );
     }
 
-    // 🔹 Сервис с категориями и слотами
     public async Task<Service?> GetServiceWithSlotsAsync(Guid id, Guid userId)
     {
         return await _uow.Services.FirstOrDefaultAsync(
@@ -56,7 +52,6 @@ public class MyServicesService
         );
     }
 
-    // 🔹 Создание сервиса
     public async Task<Service> CreateServiceAsync(Service service, string? tagsText = null)
     {
         await _uow.Services.AddAsync(service);
@@ -75,7 +70,6 @@ public class MyServicesService
         return service;
     }
 
-    // 🔹 Обновление сервиса
     public async Task UpdateServiceAsync(Service service, string? tagsText = null)
     {
         _uow.Services.Update(service);
@@ -95,7 +89,6 @@ public class MyServicesService
         await _uow.SaveChangesAsync();
     }
 
-    // 🔹 Удаление сервиса
     public async Task<bool> DeleteServiceAsync(Guid id, Guid userId)
     {
         var service = await _uow.Services.FirstOrDefaultAsync(s => s.Id == id && s.ProviderId == userId);
@@ -103,15 +96,9 @@ public class MyServicesService
         if (service == null)
             return false;
 
-        // 🔥 1. Загружаем связанные ServiceTags
         var serviceTags = await _uow.ServiceTags.FindAsync(t => t.ServiceId == id);
         _uow.ServiceTags.RemoveRange(serviceTags);
-
-        // 🔥 2. (если есть ещё зависимости — добавь сюда)
-        // например:
-        // bookings, reviews и т.д.
-
-        // 🔥 3. Удаляем сам сервис
+        
         _uow.Services.Remove(service);
 
         await _uow.SaveChangesAsync();
@@ -119,7 +106,6 @@ public class MyServicesService
         return true;
     }
 
-    // 🔹 Получить слоты сервиса (с фильтрами)
     public async Task<IEnumerable<AvailabilitySlot>> GetAvailabilitySlotsAsync(
         Guid serviceId,
         DateTime? startDate = null,
@@ -139,7 +125,6 @@ public class MyServicesService
             .ToListAsync();
     }
 
-    // 🔹 Создать слот
     public async Task<AvailabilitySlot> CreateAvailabilitySlotAsync(Guid serviceId, Guid providerId, AvailabilitySlot slot)
     {
         var service = await _uow.Services.FirstOrDefaultAsync(
@@ -159,14 +144,12 @@ public class MyServicesService
         return slot;
     }
 
-    // 🔹 Обновить слот
     public async Task UpdateAvailabilitySlotAsync(AvailabilitySlot slot)
     {
         _uow.AvailabilitySlots.Update(slot);
         await _uow.SaveChangesAsync();
     }
 
-    // 🔹 Удалить слот
     public async Task DeleteAvailabilitySlotAsync(Guid slotId, Guid serviceId, Guid providerId)
     {
         var slot = await _uow.AvailabilitySlots.FirstOrDefaultAsync(
@@ -179,7 +162,6 @@ public class MyServicesService
         await _uow.SaveChangesAsync();
     }
 
-    // 🔹 Категории для dropdown
     public async Task<IEnumerable<Category>> GetCategoriesAsync()
     {
         return await _uow.Categories.Query()
@@ -188,7 +170,6 @@ public class MyServicesService
             .ToListAsync();
     }
     
-    // 🔹 Валюты для dropdown
     public async Task<IEnumerable<Currency>> GetCurrenciesAsync()
     {
         return await _uow.Currencies.Query()
@@ -196,7 +177,6 @@ public class MyServicesService
             .ToListAsync();
     }
     
-    // 🔹 Страны для dropdown
     public async Task<IEnumerable<Country>> GetCountriesAsync()
     {
         return await _uow.Countries.Query()
@@ -204,7 +184,6 @@ public class MyServicesService
             .ToListAsync();
     }
     
-    // 🔹 Города для dropdown (по стране)
     public async Task<IEnumerable<City>> GetCitiesAsync(Guid? countryId = null)
     {
         IQueryable<City> query = _uow.Cities.Query().Include(c => c.Country);

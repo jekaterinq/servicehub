@@ -15,7 +15,7 @@ public class ReportReasonService
     public async Task<IEnumerable<ReportReason>> GetReportReasonsAsync()
     {
         var reasons = await _uow.ReportReasons.GetAllAsync();
-        return reasons.OrderBy(r => r.Name.ToString()); // или нормальный LangStr helper
+        return reasons.OrderBy(r => r.Name.ToString());
     }
 
     public async Task<IEnumerable<ReportReason>> GetActiveReportReasonsAsync()

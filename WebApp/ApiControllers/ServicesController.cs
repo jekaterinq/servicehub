@@ -17,6 +17,7 @@ namespace WebApp.ApiControllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [ApiController]
+[Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme + "," + "Test")]
 public class ServicesController : ControllerBase
 {
     private readonly ServiceService _serviceService;

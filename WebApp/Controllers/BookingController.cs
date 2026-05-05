@@ -21,19 +21,13 @@ public class BookingController : Controller
         _bookingService = bookingService;
         _userManager = userManager;
     }
-
-    // =========================
-    // CREATE (GET)
-    // =========================
+    
     [HttpGet]
     public async Task<IActionResult> Create(Guid serviceId)
     {
         return await BuildCreateView(serviceId);
     }
 
-    // =========================
-    // CREATE (POST)
-    // =========================
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(BookingCreateViewModel vm)
@@ -79,10 +73,7 @@ public class BookingController : Controller
 
         return RedirectToAction(nameof(MyBookings));
     }
-
-    // =========================
-    // MY BOOKINGS
-    // =========================
+    
     [Route("MyBookings")]
     public async Task<IActionResult> MyBookings()
     {

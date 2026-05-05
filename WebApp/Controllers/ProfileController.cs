@@ -92,20 +92,20 @@ public class ProfileController : Controller
             return View(viewModel);
         }
 
-        // 🔐 SECURITY: Verify user can only edit their own profile
+        // verify user can only edit their own profile
         if (profile.AppUserId != user.Id)
         {
             return Forbid();
         }
 
-        // Update profile
+        // update profile
         profile.FirstName = viewModel.FirstName;
         profile.LastName = viewModel.LastName;
         profile.Description = viewModel.Description;
 
         await _profileService.UpdateProfileAsync(profile);
         
-        // Update username if changed
+        // update username if changed
         if (!string.Equals(user.UserName, viewModel.Username, StringComparison.OrdinalIgnoreCase))
         {
             var result = await _userManager.SetUserNameAsync(user, viewModel.Username);

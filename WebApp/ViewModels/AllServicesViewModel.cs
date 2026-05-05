@@ -3,9 +3,7 @@ using System.Collections.Generic;
 
 namespace WebApp.ViewModels;
 
-// =========================
-// LIST PAGE
-// =========================
+
 public class ServiceListViewModel
 {
     public List<ServiceListItemViewModel> Services { get; set; } = new();
@@ -40,10 +38,6 @@ public class ServiceListItemViewModel
     public string? ProviderName { get; set; }
 }
 
-
-// =========================
-// DETAILS PAGE
-// =========================
 public class ServiceDetailsViewModel
 {
     public Guid Id { get; set; }
@@ -72,20 +66,12 @@ public class ServiceReviewViewModel
     public DateTime CreatedAt { get; set; }
 }
 
-
-// =========================
-// CATEGORY
-// =========================
 public class ServiceCategoryViewModel
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = default!;
 }
 
-
-// =========================
-// TAG
-// =========================
 public class TagViewModel
 {
     public Guid Id { get; set; }

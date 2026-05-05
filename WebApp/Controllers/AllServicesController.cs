@@ -24,10 +24,7 @@ public class AllServicesController : Controller
         _tagService = tagService;
         _userManager = userManager;
     }
-
-    // =========================
-    // INDEX
-    // =========================
+    
     [Route("Index")]
     public async Task<IActionResult> Index(
         int page = 1,
@@ -93,10 +90,7 @@ public class AllServicesController : Controller
 
         return View(vm);
     }
-
-    // =========================
-    // DETAILS
-    // =========================
+    
     [Route("Details/{id}")]
     public async Task<IActionResult> Details(Guid id)
     {

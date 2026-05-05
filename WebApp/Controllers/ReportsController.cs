@@ -25,7 +25,6 @@ public class ReportsController : Controller
         _userManager = userManager;
     }
 
-    // ---------- INDEX ----------
     public async Task<IActionResult> Index()
     {
         var user = await _userManager.GetUserAsync(User);
@@ -48,7 +47,6 @@ public class ReportsController : Controller
         return View(vm);
     }
 
-    // ---------- CREATE GET ----------
     [HttpGet]
     public async Task<IActionResult> Create(Guid bookingId)
     {
@@ -86,7 +84,6 @@ public class ReportsController : Controller
         return View(vm);
     }
 
-    // ---------- CREATE POST ----------
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Guid bookingId, ReportCreateViewModel vm)
@@ -133,7 +130,6 @@ public class ReportsController : Controller
         return RedirectToAction("Index");
     }
 
-    // ---------- DETAILS ----------
     public async Task<IActionResult> Details(Guid id)
     {
         var user = await _userManager.GetUserAsync(User);

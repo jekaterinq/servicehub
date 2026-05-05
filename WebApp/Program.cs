@@ -14,7 +14,10 @@ var builder = WebApplication.CreateBuilder(args);
 // Identity is configured in AddAppIdentity() in IdentitySetupExtensions.cs
 
 // Service registration
-builder.Services.AddAppDatabase(builder.Configuration, builder.Environment);
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddAppDatabase(builder.Configuration, builder.Environment);
+}
 builder.Services.AddAppIdentity();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -81,7 +84,11 @@ builder.Services.AddAuthentication(options =>
 // Build and configure pipeline
 var app = builder.Build();
 
-app.SetupAppData();
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    app.SetupAppData();
+}
+
 app.UseAppMiddleware();
 app.UseAppSwagger();
 app.MapAppEndpoints();
