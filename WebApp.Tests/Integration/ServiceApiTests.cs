@@ -187,4 +187,41 @@ public class ServiceApiTests : IClassFixture<TestApplicationFactory>
 
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+    
+    [Fact]
+    public async Task CreateService_ShouldReturn401_WhenUnauthorized()
+    {
+        var dto = new
+        {
+            Title = "Unauthorized Service",
+            Description = "Test",
+            Price = 100,
+            DurationMinutes = 60
+        };
+
+        var response = await _client.PostAsync(
+            "/api/v1/services",
+            new StringContent(
+                JsonSerializer.Serialize(dto),
+                Encoding.UTF8,
+                "application/json")
+        );
+
+        response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+    
+    [Fact]
+    public async Task GetService_ShouldReturn404_WhenNotFound()
+    {
+        var userId = Guid.NewGuid();
+
+        await SeedMinimalData(userId);
+        SetUser(userId);
+
+        var response = await _client.GetAsync(
+            $"/api/v1/services/{Guid.NewGuid()}"
+        );
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
 }
