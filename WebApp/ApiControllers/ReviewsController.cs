@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using App.BLL.Services;
-using App.DTO.v1;
-using App.DTO.v1.Reviews;
-using App.BLL.Mappers;
+using App.Application.DTOs.v1;
+using App.Application.DTOs.v1.Reviews;
+using App.Application.Services;
+using App.Application.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;

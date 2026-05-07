@@ -1,5 +1,5 @@
-﻿using App.DAL.EF;
-using Contracts.DAL;
+﻿using App.Application.Interfaces;
+using App.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

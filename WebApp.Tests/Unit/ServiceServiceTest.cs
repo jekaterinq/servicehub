@@ -1,7 +1,7 @@
-﻿using App.BLL.Services;
+﻿using App.Application.Interfaces;
+using App.Application.Services;
 using App.Domain;
-using Contracts.DAL;
-using Contracts.DAL.Repositories;
+using App.Domain.Entities;
 using Moq;
 using Xunit;
 

@@ -1,4 +1,5 @@
-﻿using App.DAL.EF;
+﻿using App.Infrastructure;
+using App.Infrastructure.Persistence;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;

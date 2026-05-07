@@ -1,4 +1,6 @@
-﻿namespace App.Domain.Identity;
+﻿using App.Domain.Common;
+
+namespace App.Domain.Identity;
 
 public class AppRefreshToken: BaseEntity
 {

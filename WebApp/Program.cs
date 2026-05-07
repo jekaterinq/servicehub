@@ -1,8 +1,10 @@
 using System.Text;
 using WebApp.Helpers;
 using WebApp.Setup;
-using App.DAL.EF;
-using App.BLL;
+using App.Infrastructure;
+using App.Application;
+using App.Application.Extensions;
+using App.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -56,7 +58,8 @@ builder.Services.AddAppCors();
 builder.Services.AddAppApiVersioning();
 builder.Services.AddAppSwagger();
 builder.Services.AddAppLocalization(builder.Configuration);
-builder.Services.AddAppBllServices();
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices();
 
 // 🔥 ВАЖНО: берём ключ из appsettings.json
 var jwtKey = builder.Configuration["JWT:Key"];

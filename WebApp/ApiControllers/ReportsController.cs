@@ -1,11 +1,12 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using App.BLL.Services;
-using App.DTO.v1;
-using App.DTO.v1.Reports;
+using App.Application.DTOs.v1;
+using App.Application.DTOs.v1.Reports;
+using App.Application.Services;
 using App.Domain.Enums;
-using App.BLL.Mappers;
+using App.Application.Mappers;
+using App.Domain.Entities;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -91,7 +92,7 @@ public class ReportsController : ControllerBase
         }
     }
 
-    private ReportDto MapToReportDto(App.Domain.Report report)
+    private ReportDto MapToReportDto(Report report)
     {
         return ReportMapper.ToDto(report) ?? new ReportDto
         {

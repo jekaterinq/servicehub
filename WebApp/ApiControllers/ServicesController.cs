@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using App.BLL.Services;
-using App.DTO.v1;
-using App.DTO.v1.Services;
-using App.BLL.Mappers;
+using App.Application.DTOs.v1.Services;
+using App.Application.Services;
+using App.Application.Mappers;
+using App.Domain.Entities;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -87,7 +87,7 @@ public class ServicesController : ControllerBase
     {
         var userId = User.UserId();
 
-        var service = new App.Domain.Service
+        var service = new Service
         {
             Id = Guid.NewGuid(),
             Title = createDto.Title,

@@ -1,3 +1,4 @@
+@using App.Domain.Entities
 @using WebApp.Areas.Root.ViewModels
 @model ReportsIndexViewModel
 
@@ -142,20 +143,20 @@
         };
     }
     
-    string GetTargetDisplay(App.Domain.Report report)
+    string GetTargetDisplay(Report report)
     {
         if (report.TargetEntity == null) return "N/A";
         
         switch (report.TargetType)
         {
             case App.Domain.Enums.ReportTargetType.Booking:
-                var booking = report.TargetEntity as App.Domain.Booking;
+                var booking = report.TargetEntity as Booking;
                 return booking?.Service?.Title ?? "N/A";
             case App.Domain.Enums.ReportTargetType.Service:
-                var service = report.TargetEntity as App.Domain.Service;
+                var service = report.TargetEntity as Service;
                 return service?.Title ?? "N/A";
             case App.Domain.Enums.ReportTargetType.Profile:
-                var profile = report.TargetEntity as App.Domain.Profile;
+                var profile = report.TargetEntity as Profile;
                 return profile != null ? $"{profile.FirstName} {profile.LastName}" : "N/A";
             default:
                 return "N/A";

@@ -1,7 +1,8 @@
 ﻿using System.Threading;
-using App.DAL.EF;
-using App.DAL.EF.Seeding;
+using App.Infrastructure;
+using App.Infrastructure.Seeding;
 using App.Domain.Identity;
+using App.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;

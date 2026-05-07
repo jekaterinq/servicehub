@@ -1,11 +1,12 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using App.BLL.Services;
-using App.DTO.v1;
-using App.DTO.v1.Availability;
+using App.Application.DTOs.v1;
+using App.Application.DTOs.v1.Availability;
+using App.Application.Services;
 using App.Domain;
-using App.BLL.Mappers;
+using App.Application.Mappers;
+using App.Domain.Entities;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -198,7 +199,7 @@ public class AvailabilityController : ControllerBase
         }
     }
 
-    private AvailabilitySlotDto MapToAvailabilitySlotDto(AvailabilitySlot slot, App.Domain.Service service)
+    private AvailabilitySlotDto MapToAvailabilitySlotDto(AvailabilitySlot slot, Service service)
     {
         return AvailabilityMapper.ToDto(slot, service) ?? new AvailabilitySlotDto
         {

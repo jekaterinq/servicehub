@@ -19,6 +19,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 using App.Domain;
+using App.Domain.Entities;
 using App.Domain.Identity;
 
 namespace WebApp.Areas.Identity.Pages.Account

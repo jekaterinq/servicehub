@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using App.BLL.Services;
-using App.DTO.v1;
-using App.DTO.v1.Profile;
+using App.Application.DTOs.v1.Profile;
+using App.Application.Services;
+using App.Domain.Entities;
 using App.Domain.Identity;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -68,7 +68,7 @@ public class ProfileController : ControllerBase
         var profile = await _profileService.GetUserProfileAsync(userId);
         if (profile == null)
         {
-            profile = new App.Domain.Profile
+            profile = new Profile
             {
                 AppUserId = userId,
                 FirstName = updateDto.FirstName,

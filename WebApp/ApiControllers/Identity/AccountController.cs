@@ -4,10 +4,12 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using App.Application.DTOs.v1;
+using App.Application.DTOs.v1.Identity;
+using App.Application.Interfaces;
 using App.Domain;
+using App.Domain.Entities;
 using App.Domain.Identity;
-using App.DTO.v1;
-using App.DTO.v1.Identity;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -15,7 +17,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Contracts.DAL;
 using WebApp.Helpers;
 
 namespace WebApp.ApiControllers.Identity;
@@ -70,7 +71,7 @@ public class AccountController : ControllerBase
     [Produces("application/json")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(JWTResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(Message), StatusCodes.Status404NotFound)]
     [HttpPost]
     public async Task<ActionResult<JWTResponse>> Login(
         [FromBody]
@@ -87,7 +88,7 @@ public class AccountController : ControllerBase
         {
             _logger.LogWarning("WebApi login failed, email {} not found", loginDtoInfo.Email);
             await Task.Delay(_random.Next(RandomDelayMin, RandomDelayMax));
-            return NotFound(new App.DTO.v1.Message(UserPassProblem));
+            return NotFound(new Message(UserPassProblem));
         }
 
         // verify password
@@ -97,7 +98,7 @@ public class AccountController : ControllerBase
             _logger.LogWarning("WebApi login failed, password {} for email {} was wrong", loginDtoInfo.Password,
                 loginDtoInfo.Email);
             await Task.Delay(_random.Next(RandomDelayMin, RandomDelayMax));
-            return NotFound(new App.DTO.v1.Message(UserPassProblem));
+            return NotFound(new Message(UserPassProblem));
         }
 
         var claimsPrincipal = await _signInManager.CreateUserPrincipalAsync(appUser);
@@ -147,7 +148,7 @@ public class AccountController : ControllerBase
     [Produces("application/json")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(JWTResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(Message), StatusCodes.Status400BadRequest)]
     [HttpPost]
     public async Task<ActionResult<JWTResponse>> Register(
         [FromBody]
@@ -162,7 +163,7 @@ public class AccountController : ControllerBase
         if (appUser != null)
         {
             _logger.LogWarning(" User {User} already registered", registerDtoModel.Email);
-            return BadRequest(new App.DTO.v1.Message("User already registered"));
+            return BadRequest(new Message("User already registered"));
         }
 
         var refreshToken = new AppRefreshToken()
@@ -212,7 +213,7 @@ public class AccountController : ControllerBase
         }
 
         var errors = result.Errors.Select(error => error.Description).ToList();
-        return BadRequest(new App.DTO.v1.Message() { Messages = errors });
+        return BadRequest(new Message() { Messages = errors });
     }
 
     /// <summary>
@@ -225,7 +226,7 @@ public class AccountController : ControllerBase
     [Produces("application/json")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(JWTResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(Message), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
     [HttpPost]
     public async Task<ActionResult<JWTResponse>> RenewRefreshToken(
@@ -244,12 +245,12 @@ public class AccountController : ControllerBase
             jwtToken = new JwtSecurityTokenHandler().ReadJwtToken(refreshTokenModelDto.Jwt);
             if (jwtToken == null)
             {
-                return BadRequest(new App.DTO.v1.Message("No token"));
+                return BadRequest(new Message("No token"));
             }
         }
         catch (Exception e)
         {
-            return BadRequest(new App.DTO.v1.Message($"Cant parse the token, {e.Message}"));
+            return BadRequest(new Message($"Cant parse the token, {e.Message}"));
         }
 
         // validate jwt, ignore expiration date
@@ -266,7 +267,7 @@ public class AccountController : ControllerBase
         var userEmail = jwtToken.Claims.FirstOrDefault(x => x.Type == ClaimTypes.Email)?.Value;
         if (userEmail == null)
         {
-            return BadRequest(new App.DTO.v1.Message("No email in jwt"));
+            return BadRequest(new Message("No email in jwt"));
         }
 
         // get user and tokens
@@ -336,7 +337,7 @@ public class AccountController : ControllerBase
 
     [Produces("application/json")]
     [Consumes("application/json")]
-    [ProducesResponseType(typeof(App.DTO.v1.Message), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(Message), StatusCodes.Status404NotFound)]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [HttpPost]
     public async Task<ActionResult> Logout([FromBody] LogoutInfoDto logout)

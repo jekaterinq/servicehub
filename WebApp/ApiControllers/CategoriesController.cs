@@ -1,9 +1,8 @@
 using System.Linq;
 using System.Threading.Tasks;
-using App.BLL.Services;
-using App.DTO.v1;
-using App.DTO.v1.Categories;
-using App.BLL.Mappers;
+using App.Application.DTOs.v1.Categories;
+using App.Application.Services;
+using App.Application.Mappers;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using App.Domain.Common;
+using App.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace App.Domain.Identity;
 

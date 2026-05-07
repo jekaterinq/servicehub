@@ -1,4 +1,4 @@
-﻿using App.DAL.EF;
+﻿using App.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;

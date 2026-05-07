@@ -1,5 +1,6 @@
-﻿using App.DAL.EF;
+﻿using App.Infrastructure;
 using App.Domain.Identity;
+using App.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 

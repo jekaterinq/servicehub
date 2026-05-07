@@ -2,8 +2,9 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using App.DAL.EF;
+using App.Infrastructure.Persistence;
 using App.Domain;
+using App.Domain.Entities;
 using App.Domain.Identity;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;

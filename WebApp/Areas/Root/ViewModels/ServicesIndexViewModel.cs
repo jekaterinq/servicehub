@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using App.Domain;
+using App.Domain.Entities;
 
 namespace WebApp.Areas.Root.ViewModels;
 
